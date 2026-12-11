@@ -293,12 +293,13 @@ export function CloseScene({ step, onJudges }: { step: number; onJudges: () => v
           <p className="mt-6 text-[28px] text-[var(--p-ink2)] max-w-[1180px] leading-snug">{t('closeLine')}</p>
         </Reveal>
       </div>
-      <Reveal show={step >= 2} className="absolute end-[110px] top-[250px] text-end">
+      <Reveal show={step >= 2} className="absolute end-[110px] top-[226px] text-end">
         <p className="text-[92px] font-extrabold tracking-[0.06em] leading-none">TALAFI</p>
-        <p className="text-[76px] font-bold leading-[1.2]" lang="ar">
+        {/* Arabic dots sit below the baseline: the taller line box keeps them clear of the slogan. */}
+        <p className="text-[76px] font-bold leading-[1.45] font-arabic" lang="ar">
           تلافي
         </p>
-        <p className="mt-3 text-[34px] font-bold text-[var(--p-jade-bright)]">{t('slogan')}</p>
+        <p className="mt-5 text-[34px] font-bold leading-[1.4] text-[var(--p-jade-bright)]">{t('slogan')}</p>
       </Reveal>
       <Reveal show={step >= 2} delay={0.6} className="absolute end-[110px] bottom-[52px]">
         <button onClick={onJudges} className="pres-btn h-12 px-5 rounded-full border border-[var(--p-line)] text-[19px] font-semibold text-[var(--p-ink2)] hover:text-[var(--p-ink)]">
