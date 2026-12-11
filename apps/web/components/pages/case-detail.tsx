@@ -204,7 +204,7 @@ export function CaseDetailView({ data: d, role, isDemo }: { data: Detail; role: 
     }
   }
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <Link href="/exceptions" className="press inline-flex items-center gap-1.5 h-9 -ms-2 px-2 mb-2 rounded-control text-dense font-semibold text-ink-3 hover:text-ink hover:bg-surface-2"><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{t('cases.title')}</Link>
       <PageHeader
         title={<span className="inline-flex flex-wrap items-center gap-3"><Ltr>{c.caseNo}</Ltr><StateChip kind="case" value={c.state} /></span>}

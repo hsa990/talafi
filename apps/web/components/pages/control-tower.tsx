@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, ClipboardList, ShieldCheck } from 'lucide-react';
 import { useI18n } from '@/components/i18n';
-import { Chip, cx, EmptyState, Ltr, PageHeader, Panel } from '@/components/ui/primitives';
+import { Chip, cx, EmptyState, Ltr, PageHeader, Panel, Status } from '@/components/ui/primitives';
 import { LINE_TONE, Qty, StateChip, ThreeTruths } from '@/components/ui/data';
 import { ageLabel, fmtDateTime, fmtInt, fmtTime } from '@/lib/format';
 import type { ControlTowerData } from '@/lib/server/services/dashboard';
@@ -67,7 +67,7 @@ export function ControlTowerView({ data: d, role }: { data: ControlTowerData; ro
   const { t, locale } = useI18n();
   const canPlan = role !== 'TENANT_ADMIN';
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader
         title={t('tower.title')}
         scope={d.run ? t('tower.scope', { time: fmtDateTime(d.now, locale)!, cutoff: fmtDateTime(d.run.cutoffAt, locale)! }) : t('tower.noRunScope')}
@@ -89,7 +89,7 @@ export function ControlTowerView({ data: d, role }: { data: ControlTowerData; ro
       ) : (
         <div className="flex flex-col gap-5">
           <Readiness d={d} />
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid gap-5 items-start xl:grid-cols-[minmax(0,1fr)_21.25rem]">
             <Panel
               id="risk"
               title={t('tower.riskTitle')}
@@ -133,10 +133,10 @@ export function ControlTowerView({ data: d, role }: { data: ControlTowerData; ro
                           </td>
                           <td className="px-3 text-end num font-semibold">
                             <Qty value={r.qty} />
-                            {r.shortQty > 0 && <span className="block text-meta font-semibold text-danger">{t('tower.shortN', { n: r.shortQty })}</span>}
+                            {r.shortQty > 0 && <span className="block text-meta font-semibold text-danger whitespace-nowrap">{t('tower.shortN', { n: r.shortQty })}</span>}
                           </td>
                           <td className="px-3">
-                            <Chip tone={LINE_TONE[r.state]}>{t(`enum.line.${r.state}`)}</Chip>
+                            <Status tone={LINE_TONE[r.state]}>{t(`enum.line.${r.state}`)}</Status>
                           </td>
                           <td className="px-4 py-2">
                             <ThreeTruths compact erp={r.erp} wms={r.wms} shelf={r.shelf} shelfState={r.physicalState === 'STALE' ? 'STALE' : r.physicalState === 'PARTIAL' ? 'PARTIAL' : 'NOT_COUNTED'} />
@@ -207,18 +207,34 @@ export function ControlTowerView({ data: d, role }: { data: ControlTowerData; ro
                 ) : (
                   <p className="text-dense text-ink-2">{t('tower.noPlan')}</p>
                 )}
+                <div className="mt-4 pt-3 border-t border-border text-dense">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-ink">{t('nav.agent')}</span>
+                    <Link href={d.agent ? `/agent?run=${d.agent.id}` : '/agent'} className="font-semibold text-accent-ink hover:underline">{t('tower.agentOpen')}</Link>
+                  </div>
+                  {d.agent ? (
+                    <p className="mt-1 text-ink-2">
+                      <Status tone={d.agent.status === 'PROPOSED' ? 'accent' : d.agent.status === 'FAILED' ? 'danger' : 'neutral'}>{t(`agent.status.${d.agent.status}`)}</Status>
+                      {d.agent.staticLines !== null && d.agent.protectedLines !== null && d.agent.linesInScope !== null && (
+                        <span className="block mt-0.5">{t('tower.agentLine', { from: d.agent.staticLines, to: d.agent.protectedLines, total: d.agent.linesInScope })}</span>
+                      )}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-ink-3">{t('tower.agentNone')}</p>
+                  )}
+                </div>
               </Panel>
 
               {d.reports.length > 0 && (
                 <Panel title={t('tower.fieldTitle')}>
                   <ul className="flex flex-col gap-2 text-dense">
                     {d.reports.map((r) => (
-                      <li key={r.id} className="flex items-center gap-2">
-                        <StateChip kind="report" value={r.status} />
+                      <li key={r.id} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
                         <span className="text-ink-2">
                           {t(`enum.reportKind.${r.kind}`)} · <Ltr className="font-semibold text-ink">{r.skuCode}</Ltr> · <span className="num">{r.quantity}</span>
                         </span>
-                        {!r.sourceAck && r.kind === 'DAMAGE' && <span className="ms-auto text-meta font-semibold text-warning">{t('tower.noSourceAck')}</span>}
+                        <StateChip kind="report" value={r.status} />
+                        {!r.sourceAck && r.kind === 'DAMAGE' && <span className="col-span-2 text-meta text-warning">{t('tower.noSourceAck')}</span>}
                       </li>
                     ))}
                   </ul>

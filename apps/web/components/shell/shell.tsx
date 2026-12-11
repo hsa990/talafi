@@ -172,7 +172,7 @@ export function Shell({ items, info, children }: { items: NavItem[]; info: Shell
   const freshTone = (s: string) => (s === 'ok' ? 'text-success' : s === 'stale' ? 'text-warning' : 'text-unknown');
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[232px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[14.5rem_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[60] focus:bg-surface focus:px-3 focus:py-2 focus:rounded-control focus:shadow-float">
         {t('shell.skip')}
       </a>
@@ -210,12 +210,12 @@ export function Shell({ items, info, children }: { items: NavItem[]; info: Shell
               </span>
             </div>
             {info.isDemo && (
-              <span className="hidden sm:inline-flex items-center whitespace-nowrap h-7 px-2.5 rounded-chip bg-sand text-[#5b4a22] text-meta font-semibold border border-[#e2d5b6]" title={t('shell.demoHint')}>
+              <span className="hidden xl:inline-flex items-center whitespace-nowrap h-7 px-2.5 rounded-chip bg-sand text-[#5b4a22] text-meta font-semibold border border-[#e2d5b6]" title={t('shell.demoHint')}>
                 {t('shell.demoLabel')}
               </span>
             )}
             {info.isDemo && (
-              <span className="sm:hidden inline-flex items-center h-7 px-2 whitespace-nowrap shrink-0 rounded-chip bg-sand text-[#5b4a22] text-meta font-semibold border border-[#e2d5b6]" title={t('shell.demoLabel')}>
+              <span className="xl:hidden inline-flex items-center h-7 px-2 whitespace-nowrap shrink-0 rounded-chip bg-sand text-[#5b4a22] text-meta font-semibold border border-[#e2d5b6]" title={t('shell.demoLabel')}>
                 {t('shell.demoShort')}
               </span>
             )}
@@ -233,7 +233,7 @@ export function Shell({ items, info, children }: { items: NavItem[]; info: Shell
                 <span className="grid place-items-center size-7 rounded-full bg-accent-soft text-accent-ink">
                   <UserRound className="size-4" aria-hidden />
                 </span>
-                <span className="hidden md:block text-start leading-tight">
+                <span className="hidden xl:block text-start leading-tight">
                   <span className="block text-dense font-semibold text-ink whitespace-nowrap">{info.userName}</span>
                   <span className="block text-meta text-ink-3 whitespace-nowrap">{t(`role.${info.role}`)}</span>
                 </span>

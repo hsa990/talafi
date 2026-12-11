@@ -166,7 +166,7 @@ export function OrdersViewUi({ data, role, initialLine, initialFilter }: { data:
   const sel = data.rows.find((r) => r.lineId === selId) ?? null;
   const s = data.summary;
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader title={t('orders.title')} scope={t('orders.scope', { lines: s.lines, risk: s.atRiskLines })} />
       {!data.available ? (
         <Panel><EmptyState title={t('orders.unavailableTitle')}>{t('orders.unavailableBody')}</EmptyState></Panel>

@@ -200,19 +200,29 @@ export function PlanPage({ data, role }: { data: PlanView; role: string }) {
   const r = plan?.result;
   const name = (u: { name: string; nameAr: string } | null) => (u ? (locale === 'ar' ? u.nameAr : u.name) : '—');
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader title={t('plan.title')} scope={t('plan.scope')} />
       <div className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)] items-start">
         <Panel title={t('plan.formTitle')}><PlanForm data={data} onDone={() => router.refresh()} /></Panel>
         {!plan || !r ? (
-          <Panel><EmptyState title={t('plan.emptyTitle')}>{t('plan.emptyBody')}</EmptyState></Panel>
+          <Panel bodyClass="p-5 sm:p-6">
+            <h2 className="text-panel font-semibold text-ink">{t('plan.emptyTitle')}</h2>
+            <p className="mt-1 max-w-[68ch] text-body text-ink-2">{t('plan.emptyBody')}</p>
+            <dl className="mt-5 grid gap-4 sm:grid-cols-3">
+              {(['what', 'who', 'proof'] as const).map((k) => (
+                <div key={k} className="border-t border-border pt-3">
+                  <dt className="text-dense font-semibold text-ink">{t(`plan.empty.${k}.title`)}</dt>
+                  <dd className="mt-0.5 text-dense text-ink-2">{t(`plan.empty.${k}.body`)}</dd>
+                </div>
+              ))}
+            </dl>
+          </Panel>
         ) : (
           <div className="flex flex-col gap-5 min-w-0">
             <Panel bodyClass="p-5 flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Chip tone={plan.status === 'APPROVED' ? 'success' : 'warning'}>{t(`enum.plan.${plan.status}`)}</Chip>
-                <Chip tone="neutral">{t(`plan.policies.${plan.policy}.name`)}</Chip>
-                <Chip tone="neutral"><Ltr>{plan.solver === 'CPSAT' ? 'OR-Tools CP-SAT' : plan.solver === 'EXACT_TS' ? t('plan.solverExact') : plan.policy === 'LARGEST_GAP' ? t('plan.solverRule') : t('plan.solverGreedy')}</Ltr> · {t(`plan.status.${plan.solverStatus}`)}</Chip>
+                <span className="text-dense text-ink-2">{t(`plan.policies.${plan.policy}.name`)} <span className="text-ink-3">·</span> <Ltr>{plan.solver === 'CPSAT' ? 'OR-Tools CP-SAT' : plan.solver === 'EXACT_TS' ? t('plan.solverExact') : plan.policy === 'LARGEST_GAP' ? t('plan.solverRule') : t('plan.solverGreedy')}</Ltr> <span className="text-ink-3">·</span> {t(`plan.status.${plan.solverStatus}`)}</span>
                 <span className="ms-auto text-dense text-ink-3">{t('plan.madeBy', { name: name(plan.createdBy), time: fmtDateTime(plan.createdAt, locale)! })}{plan.approvedBy && ` · ${t('plan.approvedBy', { name: name(plan.approvedBy) })}`}</span>
               </div>
               <h2 className="text-panel font-semibold text-ink text-pretty">{t('plan.headline', { covered: r.coveredLineIds.length, total: r.totalLines, used: r.minutesUsed, budget: plan.budgetMins })}</h2>

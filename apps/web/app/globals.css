@@ -69,6 +69,13 @@ html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+/* Large displays (presentation screens, wall monitors): scale the whole rem-based system, layout included. */
+@media (min-width: 1800px) {
+  html { font-size: 112.5%; }
+}
+@media (min-width: 2400px) {
+  html { font-size: 131.25%; }
+}
 html[lang='ar'] {
   --font-sans: 'IBM Plex Sans Arabic', 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
 }

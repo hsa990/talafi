@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Download, FileUp, Play, Printer, Search, FileSpreadsheet } from 'lucide-react';
 import { useI18n } from '@/components/i18n';
-import { Button, Chip, cx, EmptyState, inputCls, Label, Ltr, Notice, PageHeader, Panel } from '@/components/ui/primitives';
+import { Button, Chip, cx, EmptyState, inputCls, Label, Ltr, Notice, PageHeader, Panel, Status } from '@/components/ui/primitives';
 import { CLASS_TONE, Delta, Qty, StateChip, ThreeTruths } from '@/components/ui/data';
 import { Drawer } from '@/components/ui/drawer';
 import { useToast } from '@/components/ui/toast';
@@ -292,7 +292,7 @@ export function ReconciliationView({ report, batches, canImport, isDemo, initial
   const wmsB = report?.batches.find((b) => b.kind === 'WMS_SNAPSHOT');
 
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader
         title={t('recon.title')}
         scope={report ? t('recon.scope', { cutoff: fmtDateTime(report.run.cutoffAt, locale)!, erp: erpB?.fileName ?? '—', wms: wmsB?.fileName ?? '—' }) : t('recon.noRun')}
@@ -406,7 +406,7 @@ export function ReconciliationView({ report, batches, canImport, isDemo, initial
                       <td className="px-3 text-ink-2">{fmtDateTime(b.cutoffAt, locale) ?? '—'}</td>
                       <td className="px-3 text-end num">{fmtInt(b.accepted, locale)}</td>
                       <td className="px-3 text-end num">{b.rejected ? <a href={`/api/v1/imports/${b.id}/errors`} className="font-semibold text-danger underline">{fmtInt(b.rejected, locale)}</a> : '0'}</td>
-                      <td className="px-4"><Chip tone={b.status === 'ACCEPTED' ? 'success' : b.status === 'PARTIAL' ? 'warning' : b.status === 'DUPLICATE' ? 'neutral' : 'danger'}>{t(`imports.status.${b.status}`)}</Chip></td>
+                      <td className="px-4"><Status tone={b.status === 'ACCEPTED' ? 'success' : b.status === 'PARTIAL' ? 'warning' : b.status === 'DUPLICATE' ? 'neutral' : 'danger'}>{t(`imports.status.${b.status}`)}</Status></td>
                     </tr>
                   ))}
                 </tbody>

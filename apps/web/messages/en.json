@@ -187,7 +187,10 @@
   "noPlan": "No verification plan for this shift yet.",
   "fieldTitle": "Floor reports awaiting decision",
   "noSourceAck": "No source acknowledgment",
-  "pickAt": "pick {time}"
+  "pickAt": "pick {time}",
+  "agentOpen": "Open agent",
+  "agentLine": "Order lines protected: {from} → {to} of {total}",
+  "agentNone": "Not run this shift. Run it when a count is deferred or an urgent order arrives."
  },
  "enum": {
   "line": {
@@ -623,6 +626,20 @@
    "changes": "Approving it changes assigned counts. Kept with the same operator: {kept}. Moved to another operator: {moved}. Cancelled: {cancelled}. Added: {added}. Counts in progress are not touched, and a case waiting only on a cancelled count goes back to triage.",
    "topUpBody": "Approving it adds counts only. Every assigned count stays as it is.",
    "openRun": "See how the agent decided"
+  },
+  "empty": {
+   "what": {
+    "title": "Which shelves",
+    "body": "The positions whose counts protect the most order lines before their pick time."
+   },
+   "who": {
+    "title": "Who and when",
+    "body": "A qualified operator and a start time for each count, inside safety and access windows."
+   },
+   "proof": {
+    "title": "Compared with a baseline",
+    "body": "The same minutes spent on the largest record gaps, so the difference is visible."
+   }
   }
  },
  "uom": {
@@ -1215,6 +1232,26 @@
   "signalsBasis": {
    "RUN": "Since the last agent run",
    "PLAN": "Since the morning plan was approved"
+  },
+  "how": {
+   "title": "How a run works",
+   "s1": {
+    "title": "Read what changed",
+    "body": "Deferred counts, submitted counts and new imports since the last plan."
+   },
+   "s2": {
+    "title": "Check the evidence",
+    "body": "Source pairing, reconciliation and order exposure, with your role's permissions."
+   },
+   "s3": {
+    "title": "Compare three options",
+    "body": "Carry on unchanged, use free minutes only, or re-plan counts nobody has started."
+   },
+   "s4": {
+    "title": "Propose, then stop",
+    "body": "A draft plan with measured numbers. Only a supervisor can approve it."
+   },
+   "note": "Every step is stored and audited."
   }
  }
 }

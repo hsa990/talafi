@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Ban, Check, CircleSlash, Lock, Play, Split, X } from 'lucide-react';
 import { useI18n } from '@/components/i18n';
-import { Button, Chip, cx, EmptyState, Ltr, Notice, PageHeader, Panel, type Tone } from '@/components/ui/primitives';
+import { Button, Chip, cx, EmptyState, Ltr, Notice, PageHeader, Panel, type Tone, Status } from '@/components/ui/primitives';
 import { useToast } from '@/components/ui/toast';
 import { api, errText } from '@/lib/client-api';
 import { fmtDateTime, fmtInt, fmtTime } from '@/lib/format';
@@ -190,11 +190,11 @@ export function AgentPage({ data: initial, role }: { data: AgentView; role: stri
   const sig = data.signals;
   const changed = !!sig && (sig.deferred > 0 || sig.imports > 0 || sig.submitted > 0);
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader
         title={t('agent.title')}
         scope={t('agent.scope')}
-        actions={<Button variant="primary" onClick={run} loading={busy}><Play className="size-4" aria-hidden />{t('agent.run')}</Button>}
+        actions={data.run ? <Button variant="primary" onClick={run} loading={busy}><Play className="size-4" aria-hidden />{t('agent.run')}</Button> : undefined}
       />
       {sig && (
         <div className="mb-5">
@@ -203,15 +203,36 @@ export function AgentPage({ data: initial, role }: { data: AgentView; role: stri
           </Notice>
         </div>
       )}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px] items-start">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_23.75rem] items-start">
         <div className="flex flex-col gap-5 min-w-0">
           {!r ? (
-            <Panel><EmptyState title={t('agent.emptyTitle')} action={<Button variant="primary" onClick={run} loading={busy}>{t('agent.run')}</Button>}>{t('agent.emptyBody')}</EmptyState></Panel>
+            <Panel bodyClass="p-5 sm:p-6">
+              <h2 className="text-panel font-semibold text-ink">{t('agent.emptyTitle')}</h2>
+              <p className="mt-1 max-w-[68ch] text-body text-ink-2">{t('agent.emptyBody')}</p>
+              <ol className="mt-6 grid gap-4 md:grid-cols-4 md:gap-0" aria-label={t('agent.how.title')}>
+                {(['s1', 's2', 's3', 's4'] as const).map((k, i) => (
+                  <li key={k} className="relative flex gap-3 md:flex-col md:gap-3 md:pe-5">
+                    <span className="flex items-center gap-0 md:w-full">
+                      <span className={cx('grid place-items-center size-8 shrink-0 rounded-full text-dense font-bold num', i === 3 ? 'bg-primary text-white' : 'bg-accent-soft text-accent-ink')}>{i + 1}</span>
+                      {i < 3 && <span aria-hidden className="hidden md:block h-px flex-1 bg-border-strong ms-2" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-dense font-semibold text-ink">{t(`agent.how.${k}.title`)}</span>
+                      <span className="block mt-0.5 text-dense text-ink-2">{t(`agent.how.${k}.body`)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Button variant="primary" onClick={run} loading={busy}><Play className="size-4" aria-hidden />{t('agent.run')}</Button>
+                <span className="text-dense text-ink-3">{t('agent.how.note')}</span>
+              </div>
+            </Panel>
           ) : (
             <>
               <Panel title={t('agent.runTitle')} bodyClass="p-5">
                 <div className="flex flex-wrap items-center gap-2 mb-4">
-                  <Chip tone={RUN_TONE[r.status] ?? 'neutral'}>{t(`agent.status.${r.status}`)}</Chip>
+                  <Status tone={RUN_TONE[r.status] ?? 'neutral'}>{t(`agent.status.${r.status}`)}</Status>
                   <span className="text-dense text-ink-3">{t('agent.startedBy', { name: name(r.startedBy), time: fmtTime(r.startedAt, locale)! })}</span>
                 </div>
                 <Steps run={r} fresh={fresh} />
@@ -243,7 +264,7 @@ export function AgentPage({ data: initial, role }: { data: AgentView; role: stri
                 {data.runs.map((x) => (
                   <li key={x.id}>
                     <Link href={`/agent?run=${x.id}`} className={cx('flex items-center gap-2 px-4 py-2.5 text-dense hover:bg-surface-2', r?.id === x.id && 'bg-surface-2')}>
-                      <Chip tone={RUN_TONE[x.status] ?? 'neutral'}>{t(`agent.status.${x.status}`)}</Chip>
+                      <Status tone={RUN_TONE[x.status] ?? 'neutral'}>{t(`agent.status.${x.status}`)}</Status>
                       <span className="text-ink-2 truncate">{x.choice && x.choice !== 'NONE' ? t(`agent.choice.${x.choice}`) : x.status === 'NO_ACTION' ? t('agent.choice.NONE') : ''}</span>
                       <span className="ms-auto text-ink-3 whitespace-nowrap">{name(x.startedBy)} · {fmtTime(x.startedAt, locale)}</span>
                     </Link>

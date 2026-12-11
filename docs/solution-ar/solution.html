@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تلافي | TALAFI — نظرة عامة على الحل</title>
+<style>
+/*FONTS*/
+@page { size: A4; margin: 0; }
+:root {
+  --green: #102D2B; --jade: #569F8C; --jade-ink: #2A6656; --jade-soft: #E5F1ED;
+  --sand: #F1E9D7; --sand-2: #F7F2E6; --ivory: #FBFBF8; --ink: #192321; --ink-2: #4B5854; --ink-3: #66726E;
+  --rule: #DFE3DE; --danger: #A8251C; --danger-soft: #FBECEA; --warn: #8A5300; --warn-soft: #FCF1DB;
+  --erp: #3D6A92; --wms: #2A6656; --shelf: #9A6F22;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #e9ece8; }
+body { font-family: 'IBM Plex Sans Arabic', sans-serif; color: var(--ink); font-size: 10.4pt; line-height: 1.75; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.num { font-feature-settings: "tnum"; }
+
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; background: var(--ivory); page-break-after: always; break-after: page; padding: 20mm 18mm 22mm; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+@media screen { .page { margin: 10mm auto; box-shadow: 0 2px 12px rgba(0,0,0,.12); } }
+
+/* running header and footer */
+.run { position: absolute; inset-inline: 18mm; top: 9mm; display: flex; justify-content: space-between; align-items: center; font-size: 8pt; color: var(--ink-3); }
+.run .mark { display: flex; align-items: center; gap: 2.2mm; color: var(--green); font-weight: 700; }
+.run .mark i { width: 3.4mm; height: 3.4mm; border-radius: 1mm; background: var(--green); display: inline-block; position: relative; }
+.run .mark i::after { content: ""; position: absolute; inset: .9mm .7mm auto .7mm; height: .45mm; background: var(--jade); box-shadow: 0 .9mm 0 var(--jade); }
+.foot { position: absolute; inset-inline: 18mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 7.6pt; color: var(--ink-3); border-top: .25mm solid var(--rule); padding-top: 2.4mm; }
+.foot .synth { color: var(--warn); }
+
+/* type */
+.kicker { color: var(--jade-ink); font-weight: 600; font-size: 9.6pt; margin-bottom: 2mm; display: flex; gap: 2.5mm; align-items: baseline; }
+.kicker b { font-weight: 700; color: var(--green); }
+h1 { font-size: 23pt; line-height: 1.32; font-weight: 700; color: var(--green); letter-spacing: 0; margin-bottom: 5mm; max-width: 160mm; }
+h2 { font-size: 12.6pt; font-weight: 700; color: var(--green); margin: 6mm 0 2.4mm; }
+h3 { font-size: 10.6pt; font-weight: 700; color: var(--ink); margin-bottom: 1mm; }
+p { color: var(--ink-2); max-width: 165mm; }
+p + p { margin-top: 2.4mm; }
+.lead { font-size: 11.6pt; line-height: 1.8; color: var(--ink); max-width: 160mm; }
+small, .meta { font-size: 8.4pt; color: var(--ink-3); }
+strong { color: var(--ink); font-weight: 600; }
+
+/* blocks */
+.grid { display: grid; gap: 4mm; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.card { background: #fff; border: .25mm solid var(--rule); border-radius: 2.4mm; padding: 4.2mm 4.6mm; }
+.card p { font-size: 9.4pt; line-height: 1.7; }
+.rule-box { background: var(--green); color: var(--sand); border-radius: 3mm; padding: 6mm 7mm; font-size: 13pt; line-height: 1.75; font-weight: 500; }
+.rule-box .who { display: block; font-size: 8.6pt; color: #9DB5AE; margin-top: 2mm; font-weight: 400; }
+.note { border-inline-start: 1mm solid var(--jade); background: var(--jade-soft); padding: 3.2mm 4.4mm; border-radius: 0 1.6mm 1.6mm 0; font-size: 9.2pt; color: var(--ink); }
+[dir=rtl] .note { border-radius: 1.6mm 0 0 1.6mm; }
+.note.warn { border-color: var(--warn); background: var(--warn-soft); }
+.stat { display: flex; flex-direction: column; gap: .6mm; }
+.stat .v { font-size: 26pt; font-weight: 700; color: var(--green); line-height: 1.1; }
+.stat .v small { font-size: 11pt; color: var(--ink-3); font-weight: 500; }
+.stat .l { font-size: 8.8pt; color: var(--ink-2); line-height: 1.55; }
+.chip { display: inline-block; font-size: 7.8pt; padding: .4mm 2.2mm; border-radius: 1mm; background: var(--jade-soft); color: var(--jade-ink); font-weight: 600; line-height: 1.6; }
+.chip.d { background: var(--danger-soft); color: var(--danger); }
+.chip.w { background: var(--warn-soft); color: var(--warn); }
+.chip.g { background: #EEF0F2; color: #56606A; }
+ul.ticks { list-style: none; display: grid; gap: 2mm; }
+ul.ticks li { position: relative; padding-inline-start: 6mm; color: var(--ink-2); font-size: 9.4pt; line-height: 1.65; }
+ul.ticks li::before { content: ""; position: absolute; inset-inline-start: 1mm; top: 1.2mm; width: 1.5mm; height: 2.9mm; border-right: .55mm solid var(--jade); border-bottom: .55mm solid var(--jade); transform: rotate(45deg); }
+ul.ticks li strong { color: var(--ink); }
+hr.sp { border: 0; height: 0; margin: 5mm 0; }
+
+/* ---------- cover ---------- */
+.cover { background: var(--green); color: var(--sand); padding: 22mm 20mm; }
+.cover .top { display: flex; justify-content: space-between; align-items: center; font-size: 9pt; color: #9DB5AE; }
+.cover .badge { border: .3mm solid #C9A55A; color: #F1D9A6; border-radius: 1.2mm; padding: .8mm 3mm; font-size: 8.4pt; }
+.cover .name { margin-top: 34mm; font-size: 64pt; font-weight: 700; line-height: 1; color: var(--sand); }
+.cover .name .lat { font-size: 20pt; letter-spacing: .32em; color: var(--jade); font-weight: 600; margin-inline-start: 4mm; vertical-align: middle; }
+.cover .sub { margin-top: 8mm; font-size: 17pt; line-height: 1.6; font-weight: 500; color: #fff; max-width: 150mm; }
+.cover .tag { margin-top: 5mm; font-size: 11pt; color: #C9D8D3; max-width: 145mm; line-height: 1.8; }
+.truths { position: absolute; inset-inline: 20mm; bottom: 48mm; }
+.truths .cap { font-size: 8.6pt; color: #9DB5AE; margin-bottom: 3.5mm; }
+.truth { display: grid; grid-template-columns: 38mm 1fr 14mm; align-items: center; gap: 4mm; margin-bottom: 3mm; }
+.truth .lb { font-size: 9.6pt; color: #E4ECE9; white-space: nowrap; }
+.truth .bar { height: 5mm; border-radius: .8mm; }
+.truth .q { font-size: 12pt; font-weight: 700; color: #fff; text-align: end; }
+.cover .bottom { position: absolute; inset-inline: 20mm; bottom: 18mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 8.6pt; color: #9DB5AE; border-top: .25mm solid #2B4A47; padding-top: 4mm; }
+
+/* problem bars */
+.sku { background: #fff; border: .25mm solid var(--rule); border-radius: 2.4mm; padding: 4.6mm 5mm; }
+.sku .row { display: grid; grid-template-columns: 31mm 1fr 10mm; white-space: nowrap; gap: 3mm; align-items: center; margin-top: 2.4mm; font-size: 9.2pt; }
+.sku .track { height: 4.2mm; background: #F2F4F0; border-radius: .8mm; overflow: hidden; }
+.sku .fill { height: 100%; border-radius: .8mm; }
+.sku .q { font-weight: 700; text-align: end; }
+
+/* flow */
+.phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 3mm; }
+.phase { background: #fff; border: .25mm solid var(--rule); border-radius: 2.4mm; overflow: hidden; }
+.phase .hd { background: var(--green); color: var(--sand); padding: 2.6mm 3.6mm; font-weight: 700; font-size: 10.4pt; display: flex; justify-content: space-between; align-items: baseline; }
+.phase .hd span { font-size: 8pt; color: #9DB5AE; font-weight: 500; }
+.phase ol { list-style: none; padding: 2.6mm 3.6mm 3.4mm; counter-reset: s; }
+.phase li { font-size: 9pt; color: var(--ink); padding: 1.3mm 0; border-bottom: .2mm dashed var(--rule); display: flex; gap: 2mm; align-items: baseline; }
+.phase li:last-child { border-bottom: 0; }
+.phase li .n { font-size: 7.6pt; color: var(--jade-ink); font-weight: 700; min-width: 4.5mm; }
+.isnt { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.isnt .card h3 { display: flex; gap: 2mm; align-items: center; }
+.isnt .no h3 { color: var(--danger); }
+.isnt .yes h3 { color: var(--jade-ink); }
+
+/* modules */
+.mods { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm; }
+.mod { background: #fff; border: .25mm solid var(--rule); border-radius: 2.4mm; padding: 3.4mm 4.2mm; display: grid; grid-template-columns: 1fr auto; gap: .6mm 3mm; }
+.mod h3 { margin: 0; }
+.mod p { grid-column: 1 / -1; font-size: 9pt; line-height: 1.62; }
+.mod .who { font-size: 7.6pt; color: var(--ink-3); align-self: center; }
+.mod.star { border-color: var(--jade); background: linear-gradient(0deg, #fff, #fff), var(--jade-soft); box-shadow: inset 0 0 0 .25mm var(--jade); }
+
+/* agent */
+.steps { list-style: none; position: relative; }
+.steps::before { content: ""; position: absolute; inset-inline-start: 3.1mm; top: 2mm; bottom: 2mm; width: .3mm; background: var(--rule); }
+.steps li { position: relative; padding-inline-start: 10mm; padding-block: 1.05mm; font-size: 9.1pt; color: var(--ink-2); line-height: 1.55; }
+.steps li .dot { position: absolute; inset-inline-start: 0; top: 1.3mm; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: #fff; border: .3mm solid var(--jade); color: var(--jade-ink); font-size: 7.4pt; font-weight: 700; display: grid; place-items: center; line-height: 1; }
+.steps li.dec .dot { background: var(--green); border-color: var(--green); color: var(--sand); }
+.steps li strong { color: var(--ink); display: block; font-size: 9.5pt; }
+.steps .eff { font-size: 7.2pt; margin-inline-start: 1.5mm; vertical-align: 1px; }
+.opts { display: grid; gap: 3.4mm; }
+.opt { padding: 3.2mm 4mm; border-radius: 2.2mm; background: #fff; border: .25mm solid var(--rule); }
+.opt.pick { background: var(--jade-soft); border-color: var(--jade); }
+.opt .t { display: flex; justify-content: space-between; align-items: baseline; font-size: 9.4pt; font-weight: 600; }
+.opt .t .v { font-size: 15pt; font-weight: 700; color: var(--green); }
+.opt .t .v small { font-size: 9pt; color: var(--ink-3); font-weight: 500; }
+.opt .track { height: 3.2mm; background: #EEF1EC; border-radius: .7mm; margin: 2mm 0 1.4mm; overflow: hidden; }
+.opt .fill { height: 100%; background: #9AA6A2; border-radius: .7mm; }
+.opt.pick .fill { background: var(--green); }
+.opt .h { font-size: 8.2pt; color: var(--ink-2); line-height: 1.5; }
+
+/* evidence */
+.ev { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.cmp { margin-top: 2mm; }
+.cmp .row { display: grid; grid-template-columns: 30mm 1fr 12mm; gap: 3mm; align-items: center; font-size: 8.8pt; margin-top: 2mm; }
+.cmp .track { height: 4mm; background: #F2F4F0; border-radius: .8mm; overflow: hidden; }
+.cmp .fill { height: 100%; border-radius: .8mm; background: #A7B1AD; }
+.cmp .fill.best { background: var(--green); }
+.cmp .q { font-weight: 700; text-align: end; }
+table.t { width: 100%; border-collapse: collapse; font-size: 8.9pt; margin-top: 2mm; }
+table.t th { text-align: start; font-weight: 600; color: var(--ink-3); font-size: 8pt; padding: 1.6mm 2mm; border-bottom: .3mm solid var(--rule); }
+table.t td.nw, table.t th.nw, .chip { white-space: nowrap; }
+table.t td { padding: 1.9mm 2mm; border-bottom: .2mm solid var(--rule); color: var(--ink); vertical-align: top; }
+table.t tr:last-child td { border-bottom: 0; }
+
+/* governance */
+.gov { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4mm; }
+.gov .card { display: grid; grid-template-columns: 9mm 1fr; gap: 3mm; align-items: start; padding: 3.8mm 4.2mm; }
+.gov .ic { width: 9mm; height: 9mm; border-radius: 2mm; background: var(--jade-soft); display: grid; place-items: center; }
+.gov .ic svg { width: 5mm; height: 5mm; stroke: var(--jade-ink); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* closing */
+.pilot { background: var(--sand-2); border: .25mm solid #E6DABE; border-radius: 3mm; padding: 5mm 6mm; }
+.hyp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 3mm; }
+.hyp div { background: #fff; border-radius: 2mm; padding: 3mm; border: .25mm solid #E6DABE; }
+.hyp .v { display: block; text-align: right; font-size: 15pt; font-weight: 700; color: var(--green); }
+.hyp .l { display: block; font-size: 8pt; color: var(--ink-2); line-height: 1.5; }
+.t.risk{width:100%;font-size:7.9pt}.t.risk th{text-align:right;font-weight:700;color:var(--ink)}.t.risk td{vertical-align:top;padding:1.4mm 2mm 1.4mm 3mm;line-height:1.38}.t.risk td:first-child{width:27%}
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page cover">
+  <div class="top">
+    <span>نظرة عامة على الحل · ديسمبر <span class="ltr num">2026</span></span>
+    <span class="badge">بيانات تجريبية</span>
+  </div>
+  <div class="name">تلافي<span class="lat ltr">TALAFI</span></div>
+  <p class="sub">منصّة تنبؤية لضمان المخزون والطلبات في مراكز التوزيع</p>
+  <p class="tag">نكتشف عدم اليقين في المخزون مبكرًا، ونختار ما يُعدّ أولًا بالدقائق المتاحة، لنحمي الشحنة القادمة قبل أن يتعثّر الطلب.</p>
+
+  <div class="truths">
+    <div class="cap">صنف واحد، ثلاث حقائق: <span class="ltr">SKU-70015</span></div>
+    <div class="truth"><span class="lb">نظام العميل <span class="ltr">ERP</span></span><div class="bar" style="width:100%;background:#7FA6C7"></div><span class="q num">15</span></div>
+    <div class="truth"><span class="lb">نظام المستودع <span class="ltr">WMS</span></span><div class="bar" style="width:80%;background:var(--jade)"></div><span class="q num">12</span></div>
+    <div class="truth"><span class="lb">العدّ على الرف</span><div class="bar" style="width:66.7%;background:#D9B66E"></div><span class="q num">10</span></div>
+  </div>
+
+  <div class="bottom">
+    <span>طبقة ضمان مستقلة: لا تكتب في <span class="ltr">ERP</span> ولا <span class="ltr">WMS</span>، ولا تعدّل المخزون تلقائيًا.</span>
+    <span>كل الأرقام من مستأجر تجريبي مصطنع.</span>
+  </div>
+</section>
+
+<!-- 2. Problem -->
+<section class="page">
+  <div class="run"><span class="mark"><i></i>تلافي</span><span>المشكلة</span></div>
+  <div class="kicker"><b>01</b> المشكلة</div>
+  <h1>ثلاث حقائق لا تتطابق، والطلبات تدفع الثمن</h1>
+  <p class="lead">يسجّل نظام العميل رصيدًا، ويسجّل نظام المستودع رصيدًا آخر، وما على الرف قد يخالف الاثنين. تتأخر الترحيلات، وتتكرّر الحركات، ويُوعَد بالمخزون نفسه لأكثر من طلب. النتيجة سطور طلبات تُلتزم للعميل ثم تتعثّر عند الالتقاط.</p>
+
+  <div class="grid g3" style="margin-top:7mm">
+    <div class="card stat"><span class="v num">30<small> / 57</small></span><span class="l">سطر طلب مفتوح يحتاج دليلًا قبل التقاطه في صباح العرض التجريبي</span></div>
+    <div class="card stat"><span class="v num">9</span><span class="l">وحدات نقصها مؤكد بعدّ حديث، وليس بتقدير</span></div>
+    <div class="card stat"><span class="v num">48<small> ساعة</small></span><span class="l">نافذة التزام الشحن التي يجب التحقق قبلها</span></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:6mm; align-items:start">
+    <div>
+      <h2>لماذا لا تكفي أدوات اليوم</h2>
+      <ul class="ticks">
+        <li><strong>الجرد الدوري لا يعرف الطلبات.</strong> يعدّ الأصناف حسب الدورية أو القيمة، لا حسب السطر الذي سيُلتقط بعد ساعتين.</li>
+        <li><strong>المطابقة تخفي المجهول.</strong> القيمة المفقودة أو القديمة تتحوّل إلى صفر، فيبدو الفرق أصغر أو أكبر مما هو.</li>
+        <li><strong>دقائق العدّ محدودة وليست كلها آمنة.</strong> الممرات النشطة والرفوف العلوية لها شروط سلامة وتأهيل.</li>
+        <li><strong>التصحيح لا يعني الحل.</strong> تعديل الرصيد دون دليل يخفي السبب، ويعود الفرق في الشهر التالي.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="sku">
+        <h3>مثال: <span class="ltr">SKU-70015</span></h3>
+        <small>السيناريو A في البيانات التجريبية</small>
+        <div class="row"><span>نظام العميل <span class="ltr">ERP</span></span><div class="track"><div class="fill" style="width:100%;background:var(--erp)"></div></div><span class="q num">15</span></div>
+        <div class="row"><span>نظام المستودع <span class="ltr">WMS</span></span><div class="track"><div class="fill" style="width:80%;background:var(--wms)"></div></div><span class="q num">12</span></div>
+        <div class="row"><span>العدّ على الرف</span><div class="track"><div class="fill" style="width:66.7%;background:var(--shelf)"></div></div><span class="q num">10</span></div>
+        <p style="margin-top:3mm;font-size:8.8pt">يعرض تلافي الحقائق الثلاث جنبًا إلى جنب، ولا يحسب غير المعدود صفرًا: يظهر «لم يُعدّ».</p>
+      </div>
+      <div class="note" style="margin-top:4mm">السؤال الحقيقي ليس «أين الخطأ؟» بل: <strong>ماذا نعدّ أولًا، ومن يعدّه، قبل أن يُلتقط الطلب؟</strong></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:7mm">مؤشرات النجاح الأربعة</h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:3mm">
+    <div class="card"><h3>دقة المخزون</h3><p>نسبة المواقع التي يطابق فيها العدّ السجل</p></div>
+    <div class="card"><h3>السطور المباعة دون مخزون</h3><p>عدد سطور الطلبات التي وُعد بها ولم تتوفر، شهريًا</p></div>
+    <div class="card"><h3>قيمة التسويات</h3><p>إجمالي قيمة تعديلات المخزون بالريال</p></div>
+    <div class="card"><h3>زمن حل الفروقات</h3><p>من اكتشاف الفرق حتى إغلاقه بدليل</p></div>
+  </div>
+  <div class="foot"><span>تلافي · نظرة عامة على الحل</span><span class="synth">بيانات تجريبية</span><span class="num">2</span></div>
+</section>
+
+<!-- 3. Solution -->
+<section class="page">
+  <div class="run"><span class="mark"><i></i>تلافي</span><span>الحل</span></div>
+  <div class="kicker"><b>02</b> الحل</div>
+  <h1>طبقة ضمان مستقلة، لا دفتر مخزون رابع</h1>
+  <p class="lead">يقرأ تلافي الصادرات اليومية من نظامي العميل والمستودع، ويطابقها مع أدلة الرف، ويبيّن أي سطور الطلبات معرّضة للخطر، ثم يختار مهام تحقق آمنة بالدقائق المتاحة. التصحيحات تُصدَّر تعليماتٍ للمصدر، ولا تُغلق الحالة إلا حين تتفق اللقطة التالية.</p>
+
+  <div class="rule-box" style="margin-top:6mm">
+    الذكاء الاصطناعي يتوقّع، والتحسين يرتّب الأولويات، والدليل الحتمي يتحقق، والأشخاص المخوّلون يقرّرون.
+    <span class="who">القاعدة الحاكمة لكل قرار في المنصّة</span>
+  </div>
+
+  <h2>دورة العمل اليومية</h2>
+  <div class="phases">
+    <div class="phase"><div class="hd">اكتشف<span>ماذا تغيّر؟</span></div>
+      <ol><li><span class="n">1</span>استيراد الصادرات</li><li><span class="n">2</span>المطابقة بين الحقائق الثلاث</li><li><span class="n">3</span>تعرّض سطور الطلبات</li><li><span class="n">4</span>ترتيب المخاطر</li></ol></div>
+    <div class="phase"><div class="hd">رتّب<span>ماذا نعدّ أولًا؟</span></div>
+      <ol><li><span class="n">5</span>خطة تحقق بالمُحسِّن</li><li><span class="n">6</span>تكليف آمن ومؤهّل</li><li><span class="n">7</span>إعادة التخطيط أثناء الوردية</li></ol></div>
+    <div class="phase"><div class="hd">تحقّق<span>ما الدليل؟</span></div>
+      <ol><li><span class="n">8</span>عدّ أعمى على الهاتف</li><li><span class="n">9</span>تحقيق في الحالة</li><li><span class="n">10</span>اعتماد بفصل المهام</li><li><span class="n">11</span>إقرار المصدر <span class="chip w">محاكى</span></li><li><span class="n">12</span>إعادة التحقق</li></ol></div>
+    <div class="phase"><div class="hd">تعلّم<span>هل نجح؟</span></div>
+      <ol><li><span class="n">13</span>التقارير والمؤشرات</li><li><span class="n">14</span>مقارنة السياسات في المختبر</li></ol></div>
+  </div>
+
+  <h2 style="margin-top:7mm">ما هو تلافي، وما ليس كذلك</h2>
+  <div class="isnt">
+    <div class="card yes"><h3>هو</h3>
+      <ul class="ticks">
+        <li>طبقة ضمان تقرأ ولا تكتب في الأنظمة المصدر</li>
+        <li>مُحسِّن يوزّع دقائق العدّ على السطور الأهم قبل وقت التقاطها</li>
+        <li>سجل حالات بأدلة واعتمادات وسجل تدقيق غير قابل للتعديل</li>
+        <li>واجهة عربية وإنجليزية للإدارة، وواجهة هاتف للعاملين على الأرضية</li>
+      </ul></div>
+    <div class="card no"><h3>ليس</h3>
+      <ul class="ticks">
+        <li>نظام إدارة مستودع ولا دفتر مخزون</li>
+        <li>أداة تعدّل الأرصدة تلقائيًا أو تتجاوز موافقة المشرف</li>
+        <li>نموذجًا يُصدَّق دون دليل: الأرقام من تشغيلات محفوظة فقط</li>
+        <li>نظامًا يتوقف إذا تعطّلت خدمة الذكاء الاصطناعي</li>
+      </ul></div>
+  </div>
+  <div class="foot"><span>تلافي · نظرة عامة على الحل</span><span class="synth">بيانات تجريبية</span><span class="num">3</span></div>
+</section>
+
+<!-- 4. Modules -->
+<section class="page">
+  <div class="run"><span class="mark"><i></i>تلافي</span><span>الوحدات</span></div>
+  <div class="kicker"><b>03</b> المنصّة</div>
+  <h1>شاشة لكل قرار، ودور لكل شخص</h1>
+  <p class="lead" style="margin-bottom:6mm">كل دور مستخدم مستقل في العرض: من يقترح لا يعتمد، والمسؤول لا يتجاوز قواعد السلامة.</p>
+  <div class="mods">
+    <div class="mod"><h3>برج المراقبة</h3><span class="who">مدير العمليات</span><p>كم سطرًا يحتاج دليلًا قبل الالتقاط، وما النقص المؤكد، وما الحالات المفتوحة الآن.</p></div>
+    <div class="mod"><h3>المطابقة</h3><span class="who">مراقب المخزون</span><p>مقارنة نظام العميل ونظام المستودع والرف لكل صنف. المجهول والقديم وغير القابل للمقارنة لا يصبح صفرًا.</p></div>
+    <div class="mod"><h3>تعرّض الطلبات</h3><span class="who">مراقب المخزون</span><p>الطلب التراكمي حسب الأولوية والموعد، فلا يُوعد بالمخزون المشترك مرتين. لكل سطر حالة جاهزية وسبب.</p></div>
+    <div class="mod"><h3>ترتيب المخاطر</h3><span class="who">الإدارة</span><p>نموذج مدرّب على بيانات تجريبية يرتّب المواقع غير المؤكدة، مع بطاقة نموذج وتنبيه عند خروج المدخلات عن التوزيع.</p></div>
+    <div class="mod"><h3>خطة التحقق</h3><span class="who">المراقب يقترح · المشرف يعتمد</span><p>المُحسِّن <span class="ltr">OR-Tools CP-SAT</span> يختار المواقع والعاملين والأوقات لتغطية أكبر عدد من السطور قبل التقاطها.</p></div>
+    <div class="mod star"><h3>وكيل الوردية <span class="chip">جديد</span></h3><span class="who">الإدارة</span><p>يعيد التخطيط حين تتغيّر الوردية، ويقارن الخيارات بأرقام مقيسة، ويقترح مسودة لا يعتمدها إلا المشرف.</p></div>
+    <div class="mod"><h3>مهام الأرضية</h3><span class="who">العامل على الهاتف</span><p>عدّ أعمى: لا تظهر الكمية المتوقعة أبدًا. فحوص السلامة شرط للإرسال، والتأجيل لسبب سلامة متاح دائمًا.</p></div>
+    <div class="mod"><h3>الاستثناءات</h3><span class="who">المراقب · المشرف</span><p>حالة لكل فرق: فرز، تحقيق، مسودة تصحيح، اعتماد من شخص آخر، تصدير تعليمات، ثم إعادة تحقق.</p></div>
+    <div class="mod"><h3>التقارير</h3><span class="who">الإدارة · العميل</span><p>المؤشرات الأربعة مع حجم العينة والطريقة، و«غير مقيس» حيث تنقص البيانات. العميل يرى مخزونه فقط.</p></div>
+    <div class="mod"><h3>مختبر السياسات</h3><span class="who">مدير العمليات</span><p>مستودع مُحاكى بالأرقام العشوائية نفسها لكل سياسة، لمقارنة طرق العدّ بالعمالة نفسها وفترات ثقة.</p></div>
+  </div>
+  <h2 style="margin-top:7mm">ستة أدوار، وحدود واضحة لكل منها</h2>
+  <table class="t roles">
+    <thead><tr><th>الدور</th><th>يستطيع</th><th>لا يستطيع</th></tr></thead>
+    <tbody>
+      <tr><td><strong>مدير العمليات</strong></td><td>قراءة المؤشرات، تشغيل وكيل الوردية، مختبر السياسات</td><td>المطابقة، اعتماد ما يقترحه</td></tr>
+      <tr><td><strong>مراقب المخزون</strong></td><td>الاستيراد، المطابقة، اقتراح الخطط، صياغة التصحيحات</td><td>اعتماد خطته أو تصحيحه</td></tr>
+      <tr><td><strong>المشرف</strong></td><td>اعتماد الخطط والتصحيحات التي لم يقترحها، حلّ الحالات</td><td>اعتماد ما اقترحه بنفسه</td></tr>
+      <tr><td><strong>العامل على الأرضية</strong></td><td>العدّ الأعمى، التأجيل لسبب سلامة</td><td>رؤية الكمية المتوقعة</td></tr>
+      <tr><td><strong>مشاهد العميل</strong></td><td>طلبات عميله ومخزونه</td><td>رؤية أرقام <span class="ltr">ERP</span> و<span class="ltr">WMS</span> أو بيانات غيره</td></tr>
+      <tr><td><strong>مسؤول النظام</strong></td><td>القواعد، الربط، سجل التدقيق</td><td>أي اعتماد، أو تجاوز السلامة</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>تلافي · نظرة عامة على الحل</span><span class="synth">بيانات تجريبية</span><span class="num">4</span></div>
+</section>
+
+<!-- 5. Shift agent -->
+<section class="page">
+  <div class="run"><span class="mark"><i></i>تلافي</span><span>وكيل الوردية</span></div>
+  <div class="kicker"><b>04</b> الابتكار الرئيسي</div>
+  <h1>حين تتغيّر الوردية، تتغيّر الخطة، بموافقة المشرف</h1>
+  <p class="lead">خطة الصباح هي الأفضل عند الثامنة، لكن الوردية لا تبقى كما كانت: عدّ يؤجَّل لسبب سلامة، أو طلب عاجل يصل، أو عدّ يكشف فرقًا. الأنظمة التقليدية تواصل تنفيذ الخطة القديمة. وكيل الوردية يقرأ ما تغيّر، ويشغّل أدوات تلافي نفسها، ويقارن الخيارات بمُحسِّن دقيق، ثم يتوقف عند مسودة.</p>
+
+  <div class="grid" style="grid-template-columns: 1fr 1.08fr; gap:7mm; margin-top:5mm; align-items:start">
+    <div>
+      <h2 style="margin-top:0">خطوات التشغيل كما تُسجَّل</h2>
+      <ol class="steps">
+        <li><span class="dot num">1</span><strong>يقرأ ما تغيّر في الوردية <span class="chip g eff">قراءة</span></strong>التأجيلات والأعداد المرسلة والملفات المستوردة</li>
+        <li><span class="dot num">2</span><strong>يتحقق من تطابق الصادرات <span class="chip g eff">قراءة</span></strong>لقطتا <span class="ltr">ERP</span> و<span class="ltr">WMS</span> بالتوقيت نفسه</li>
+        <li><span class="dot num">3</span><strong>يطابق السجلات <span class="chip eff">تحليل</span></strong>للمراقب والمشرف فقط؛ يُمنع للمدير ويُسجَّل ذلك</li>
+        <li><span class="dot num">4</span><strong>يقيس تعرّض الطلبات <span class="chip g eff">قراءة</span></strong></li>
+        <li><span class="dot num">5</span><strong>يحلّ خيار «الدقائق الحرة فقط» <span class="chip eff">تحليل</span></strong>كل عدّ مكلَّف يبقى كما هو</li>
+        <li><span class="dot num">6</span><strong>يحلّ خيار «إعادة تخطيط ما لم يبدأ» <span class="chip eff">تحليل</span></strong></li>
+        <li class="dec"><span class="dot num">7</span><strong>يقرّر بقاعدة ثابتة</strong>لا شيء إن لم يتفوّق أي خيار؛ إعادة التخطيط فقط إن حمت سطرًا إضافيًا على الأقل</li>
+        <li><span class="dot num">8</span><strong>يقترح مسودة خطة <span class="chip w eff">اقتراح</span></strong></li>
+        <li class="dec"><span class="dot num">9</span><strong>يتوقف ويسلّم للمشرف</strong></li>
+      </ol>
+    </div>
+    <div>
+      <h2 style="margin-top:0">النتيجة المقيسة: سيناريو التعطّل</h2>
+      <p style="font-size:8.8pt;margin-bottom:3mm">اعتُمدت خطة الصباح، ثم أُرسل عدّان، وأُجّل عدّ بسبب رافعة في الممر، ووصل طلب عاجل بثلاثة سطور. من أصل <span class="num">52</span> سطرًا ما زالت تحتاج دليلًا:</p>
+      <div class="opts">
+        <div class="opt"><div class="t"><span>الاستمرار دون تغيير</span><span class="v num">38<small> / 52</small></span></div><div class="track"><div class="fill" style="width:73.1%"></div></div><div class="h">خط الأساس التقليدي. السطور العاجلة المحمية: <span class="num">0</span> من <span class="num">3</span></div></div>
+        <div class="opt"><div class="t"><span>الدقائق الحرة فقط</span><span class="v num">39<small> / 52</small></span></div><div class="track"><div class="fill" style="width:75%"></div></div><div class="h">لا يتغيّر أي عدّ مكلَّف. الدقائق الحرة: <span class="num">9</span></div></div>
+        <div class="opt pick"><div class="t"><span>إعادة تخطيط ما لم يبدأ <span class="chip">مقترَح</span></span><span class="v num">41<small> / 52</small></span></div><div class="track"><div class="fill" style="width:78.8%"></div></div><div class="h">السطور العاجلة المحمية: <span class="num">3</span> من <span class="num">3</span>. بقي مع العامل نفسه <span class="num">18</span>، نُقل <span class="num">2</span>، أُلغي <span class="num">2</span>، أُضيف <span class="num">4</span>.</div></div>
+      </div>
+      <p style="font-size:8.6pt;margin-top:3mm">يتخلّى عن سطر واحد هو <span class="ltr">SO-20006/1</span>، ويعرضه باللون الأحمر قبل الاعتماد. صافي المكسب <span class="ltr num">+3</span> سطور. النتائج متطابقة في إعادتي تشغيل متتاليتين.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:5mm">ضمانات مبنية في الكود، ومختبرة</h2>
+  <div class="grid g2" style="gap:2.6mm 6mm">
+    <ul class="ticks">
+      <li><strong>يعمل بصلاحيات من شغّله.</strong> الأداة غير المسموحة تُسجَّل «غير مسموح» ويُكمل.</li>
+      <li><strong>لا يملك أداة</strong> لاعتماد خطة أو عدّ أو تصحيح أو تصدير أو تعديل مخزون أو إغلاق حالة.</li>
+      <li><strong>الأعداد الجارية لا تُمس،</strong> والعمل الجديد يبدأ بعد التزامات كل عامل.</li>
+    </ul>
+    <ul class="ticks">
+      <li><strong>يفضّل الاستقرار:</strong> بالتغطية نفسها انخفضت التنقلات بين العاملين من <span class="num">6</span> إلى <span class="num">1</span>.</li>
+      <li><strong>يُرفض الاعتماد</strong> إن بدأ أي عدّ ستغيّره الخطة بعد اقتراحها.</li>
+      <li><strong>بلا نموذج لغوي:</strong> قواعد ثابتة فوق أرقام مسجّلة، وكل خطوة مخزّنة ومدقّقة.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>تلافي · نظرة عامة على الحل</span><span class="synth">بيانات تجريبية</span><span class="num">5</span></div>
+</section>
+
+<!-- 6. Evidence -->
+<section class="page">
+  <div class="run"><span class="mark"><i></i>تلافي</span><span>الأدلة</span></div>
+  <div class="kicker"><b>05</b> الأدلة</div>
+  <h1>أرقام من تشغيلات محفوظة، لا ادعاءات</h1>
+  <p class="lead">لا رقم في المنصّة إلا من تشغيل محفوظ يمكن إعادته، ونقارن دائمًا بخطوط أساس قوية: طرق العدّ المعتادة بالدقائق والعمالة نفسها.</p>
+
+  <div class="ev" style="margin-top:6mm">
+    <div class="card">
+      <h3>خطة التحقق: <span class="num">180</span> دقيقة، كل المناطق</h3>
+      <small>سطور تُغطّى قبل وقت التقاطها، من أصل <span class="num">50</span></small>
+      <div class="cmp">
+        <div class="row"><span>تلافي <span class="ltr">CP-SAT</span></span><div class="track"><div class="fill best" style="width:84%"></div></div><span class="q num">42</span></div>
+        <div class="row"><span>أكبر فرق أولًا</span><div class="track"><div class="fill" style="width:40%"></div></div><span class="q num ltr">19–20</span></div>
+      </div>
+      <p style="font-size:8.6pt;margin-top:3mm">حل أمثل بـ <span class="num">25</span> عدًّا. يتغيّر خط الأساس بين <span class="num">19</span> و<span class="num">20</span> حسب دقيقة إعداد الخطة.</p>
+    </div>
+    <div class="card">
+      <h3>خطة التحقق: <span class="num">60</span> دقيقة</h3>
+      <small>حين تكون الدقائق شحيحة يتسع الفارق</small>
+      <div class="cmp">
+        <div class="row"><span>تلافي <span class="ltr">CP-SAT</span></span><div class="track"><div class="fill best" style="width:48%"></div></div><span class="q num">24</span></div>
+        <div class="row"><span>أكبر فرق أولًا</span><div class="track"><div class="fill" style="width:14%"></div></div><span class="q num">7</span></div>
+      </div>
+      <p style="font-size:8.6pt;margin-top:3mm"><span class="num">24</span> من <span class="num">50</span> سطرًا بـ <span class="num">9</span> أعداد فقط، حل أمثل.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:7mm">مختبر السياسات: <span class="num">20</span> بذرة × <span class="num">14</span> يومًا، بالعمالة نفسها</h2>
+  <div class="grid" style="grid-template-columns: .72fr 1.28fr; gap:5mm; align-items:start">
+    <div class="card stat" style="padding:5mm">
+      <span class="l">سطور الطلبات الناقصة لكل <span class="num">14</span> يومًا</span>
+      <span class="v num"><span class="ltr">4.9 → 3.2</span></span>
+      <span class="l">من عدم توجيه أي عدّ إلى قواعد تراعي الطلبات. هذا هو مصدر القيمة الأساسي.</span>
+    </div>
+    <table class="t">
+      <thead><tr><th>المقارنة</th><th>الفرق في السطور الناقصة</th><th class="nw">فترة الثقة <span class="num">95%</span></th><th>الحكم</th></tr></thead>
+      <tbody>
+        <tr><td>القواعد مقابل أكبر فرق أولًا</td><td><span class="ltr num">−1.65</span></td><td class="nw"><span class="ltr num">[−2.32, −0.98]</span></td><td><span class="chip">دال</span></td></tr>
+        <tr><td>القواعد مقابل تصنيف <span class="ltr">ABC</span></td><td><span class="ltr num">−0.80</span></td><td class="nw"><span class="ltr num">[−1.28, −0.32]</span></td><td><span class="chip">دال</span></td></tr>
+        <tr><td>القواعد مع النموذج مقابل القواعد</td><td><span class="ltr num">−0.15</span></td><td class="nw"><span class="ltr num">[−0.31, 0.01]</span></td><td><span class="chip g">غير دال</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 style="margin-top:7mm">صدق بشأن الذكاء الاصطناعي</h2>
+  <div class="grid g2" style="align-items:stretch">
+    <div class="card stat"><span class="v num">0.442<small> مقابل 0.292</small></span><span class="l">دقة الترتيب <span class="ltr">PR-AUC</span> للنموذج مقابل مؤشر القواعد، على عيّنات تدقيق عشوائية محجوزة. النموذج يرتّب أفضل فعلًا.</span></div>
+    <div class="note warn" style="display:flex;align-items:center">لكنه لم يخفّض السطور الناقصة بفارق دال في المحاكاة. لذلك القواعد هي الإعداد الافتراضي، والنموذج خيار مع أدلته، والمنصّة تقول ذلك على الشاشة.</div>
+  </div>
+  <div class="foot"><span>تلافي · نظرة عامة على الحل</span><span class="synth">بيانات تجريبية</span><span class="num">6</span></div>
+</section>
+
+<!-- 7. Governance -->
+<section class="page">
+  <div class="run"><span class="mark"><i></i>تلافي</span><span>الأمان والحوكمة</span></div>
+  <div class="kicker"><b>06</b> الأمان والحوكمة</div>
+  <h1>الأشخاص يقرّرون، والنظام يثبت</h1>
+  <p class="lead" style="margin-bottom:6mm">كل قاعدة أدناه مطبّقة في الخادم وقاعدة البيانات، لا في الواجهة فقط، ولها اختبار آلي.</p>
+  <div class="gov">
+    <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><path d="M3 3l18 18"/></svg></span><div><h3>العدّ الأعمى حقيقي</h3><p>الكمية المتوقعة لا تغادر الخادم أبدًا إلى العامل: لا في واجهة البرمجة ولا في صفحة الهاتف. اختُبر بفحص كل الاستجابات.</p></div></div>
+    <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M10.5 10.5l3 3"/></svg></span><div><h3>فصل المهام</h3><p>من يقترح لا يعتمد، بقيد في قاعدة البيانات. مسؤول النظام لا يملك أي اعتماد ولا يتجاوز السلامة.</p></div></div>
+    <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg></span><div><h3>السلامة أولًا</h3><p>الممر النشط دون نافذة معتمدة لا يُجدول. الرفوف العلوية لمشغّل رافعة مؤهّل داخل نافذة الوصول فقط.</p></div></div>
+    <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><h3>سجل تدقيق لا يُعدَّل</h3><p>كل كتابة مهمة تُسجَّل بالفاعل والكيان والقيمة السابقة واللاحقة والسبب. قاعدة البيانات ترفض التعديل والحذف.</p></div></div>
+    <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15l3 3-3 3"/></svg></span><div><h3>لا كتابة في المصدر</h3><p>لا تعديلات مخزون تلقائية. التصحيحات تُصدَّر تعليماتٍ، وإقرار المصدر في العرض محاكى ومعلَّم بذلك.</p></div></div>
+    <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12h6"/></svg></span><div><h3>المجهول ليس صفرًا</h3><p>المفقود والقديم وغير القابل للمقارنة يُعرض بحالته، ولا يُحسب صفرًا. الكميات أعداد صحيحة والمبالغ بالهللة.</p></div></div>
+    <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg></span><div><h3>عزل المستأجرين</h3><p>المستأجر والموقع والدور تأتي من جلسة الخادم فقط، ولا يُوثق بما يرسله المتصفح. العميل يرى بياناته فقط.</p></div></div>
+    <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-5l2-2v6h-6l2-2a4 4 0 1 0 1 5"/></svg></span><div><h3>يعمل عند تعطّل الذكاء الاصطناعي</h3><p>الاستيراد والمطابقة والتعرّض والتخطيط والحالات تعمل دون خدمة بايثون؛ ينتقل المُحسِّن إلى بديل داخلي ويقول ذلك.</p></div></div>
+  </div>
+  <div class="note" style="margin-top:6mm">لا تُرسل أي بيانات إلى نموذج لغوي خارجي، ولا توجد أسرار في المتصفح أو السجلات. كل البيانات في هذا العرض مصطنعة ومعلَّمة على كل صفحة.</div>
+  <div class="foot"><span>تلافي · نظرة عامة على الحل</span><span class="synth">بيانات تجريبية</span><span class="num">7</span></div>
+</section>
+
+<!-- 8. Readiness & pilot -->
+<section class="page">
+  <div class="run"><span class="mark"><i></i>تلافي</span><span>الجاهزية والخطوة التالية</span></div>
+  <div class="kicker"><b>07</b> الجاهزية</div>
+  <h1>يعمل اليوم على حاسوب واحد، وجاهز لتجربة في وضع الظل</h1>
+
+  <div class="grid g2" style="margin-top:4mm; align-items:start">
+    <div class="card">
+      <h3>التقنية</h3>
+      <table class="t">
+        <tr><td>التطبيق</td><td><span class="ltr">Next.js · TypeScript · PostgreSQL / Prisma</span></td></tr>
+        <tr><td>الذكاء والتحسين</td><td><span class="ltr">Python FastAPI · OR-Tools CP-SAT · scikit-learn · CatBoost</span></td></tr>
+        <tr><td>البديل عند التعطّل</td><td>مُحسِّن داخلي مكتوب بـ <span class="ltr">TypeScript</span></td></tr>
+        <tr><td>اللغات</td><td>العربية من اليمين إلى اليسار، والإنجليزية</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>الاختبارات بعد آخر تعديل</h3>
+      <div class="grid g3" style="gap:3mm;margin-top:2.6mm">
+        <div class="stat"><span class="v num" style="font-size:20pt">57</span><span class="l">اختبار وحدة وتكامل</span></div>
+        <div class="stat"><span class="v num" style="font-size:20pt">13</span><span class="l">اختبار بايثون</span></div>
+        <div class="stat"><span class="v num" style="font-size:20pt">47</span><span class="l">اختبار شامل في المتصفح</span></div>
+      </div>
+      <p style="font-size:8.6pt;margin-top:2.4mm">تشمل إمكانية الوصول بالعربية والإنجليزية، والصلاحيات، والعدّ الأعمى. كلها ناجحة.</p>
+    </div>
+  </div>
+
+  <div class="pilot" style="margin-top:5mm">
+    <h2 style="margin-top:0">التجربة المقترحة</h2>
+    <p style="color:var(--ink)">منطقة واحدة، ملفات <span class="ltr">CSV</span> للقراءة فقط، من <span class="num">4</span> إلى <span class="num">6</span> أسابيع في وضع الظل. تُسجَّل الأعداد مع الرصيد الدفتري، مع حصة ثابتة من التدقيق العشوائي للقياس العادل.</p>
+    <small style="display:block;margin-top:3mm">فرضيات للاختبار، وليست نتائج:</small>
+    <div class="hyp">
+      <div><span class="v ltr num">+2</span><span class="l"> نقطة مئوية في دقة العدّ</span></div>
+      <div><span class="v ltr num">−25%</span><span class="l"> في معدل السطور المباعة دون مخزون</span></div>
+      <div><span class="v ltr num">−15%</span><span class="l"> في إجمالي قيمة التسويات المعيارية</span></div>
+      <div><span class="v ltr num">−30%</span><span class="l"> في وسيط زمن حل الفروقات</span></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:5mm">مخاطر قبل الإنتاج، وكيف نعالجها</h2>
+  <table class="t risk">
+    <tr><th>الخطر</th><th>ما يعالجه اليوم</th><th>قبل الإنتاج</th></tr>
+    <tr><td><strong>البيانات مصطنعة</strong>، ومكسب وكيل الوردية من سيناريو تجريبي واحد.</td><td>كل نتيجة معلَّمة ومحسوبة من تشغيل محفوظ، مع فواصل ثقة.</td><td>تجربة ظل، ثم إعادة المختبر والوكيل على ورديات حقيقية قبل اعتماد أي ترتيب.</td></tr>
+    <tr><td><strong>تأخر الترحيل</strong> بين صادرات <span class="ltr">ERP</span> و<span class="ltr">WMS</span> الدورية.</td><td>مقارنة زوجين بنفس وقت القطع فقط، وعمر كل مصدر ظاهر. القديم «غير معروف» لا صفر.</td><td>صادرات كل ساعة في التجربة، ثم قراءة مباشرة للقراءة فقط عند الحاجة.</td></tr>
+    <tr><td><strong>لا عمل دون اتصال</strong> لهواتف الأرضية.</td><td>فشل الإرسال يظهر صراحة مع إعادة المحاولة، ومفتاح عدم التكرار يجعلها آمنة.</td><td>طابور محلي على الجهاز بنفس المفتاح، والتحقق من العدّ الأعمى يبقى على الخادم.</td></tr>
+    <tr><td><strong>لا اختبار اختراق ولا نشر إنتاجي</strong> بعد.</td><td>كل قراءة وكتابة مقيّدة بالمستأجر من الجلسة، مع اختبار عزل وفصل صلاحيات وتدقيق.</td><td>اختبار اختراق مستقل، وقاعدة بيانات مُدارة بنسخ احتياطي، وإدارة أسرار، ومراقبة.</td></tr>
+  </table>
+  <p style="margin-top:2mm;font-size:8pt;color:var(--ink-3)">وأيضاً: إقرار الأنظمة المصدر محاكى في العرض، ولا نموذج لغوي بقرار، ويبدأ كل تشغيل للوكيل بشخص.</p>
+  <div class="foot"><span>تلافي · نظرة عامة على الحل</span><span class="synth">بيانات تجريبية</span><span class="num">8</span></div>
+</section>
+
+</body>
+</html>

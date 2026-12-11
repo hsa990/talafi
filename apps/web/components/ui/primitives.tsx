@@ -54,10 +54,29 @@ export function Chip({ tone = 'neutral', children, className, title }: { tone?: 
   );
 }
 
-/** Isolate IDs, SKUs and numbers as LTR inside RTL text. */
+/**
+ * Status indicator for dense views (tables, lists): a dot plus the label in the tone's ink, no fill or border.
+ * Filled Chips stay for the few places a state must stand out on its own.
+ */
+const DOT: Record<Tone, string> = {
+  danger: 'bg-danger', warning: 'bg-[#c98a1b]', success: 'bg-success', info: 'bg-info', unknown: 'border border-dashed border-unknown bg-transparent', neutral: 'bg-ink-3/60', accent: 'bg-accent',
+};
+const STATUS_INK: Record<Tone, string> = {
+  danger: 'text-danger', warning: 'text-warning', success: 'text-success', info: 'text-info', unknown: 'text-unknown', neutral: 'text-ink-2', accent: 'text-accent-ink',
+};
+export function Status({ tone = 'neutral', children, className, title }: { tone?: Tone; children: React.ReactNode; className?: string; title?: string }) {
+  return (
+    <span title={title} className={cx('inline-flex items-center gap-1.5 text-dense font-medium whitespace-nowrap', STATUS_INK[tone], className)}>
+      <span aria-hidden className={cx('size-2 shrink-0 rounded-full', DOT[tone])} />
+      {children}
+    </span>
+  );
+}
+
+/** Isolate IDs, SKUs and numbers as LTR inside RTL text. Codes never break across lines. */
 export function Ltr({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <bdi dir="ltr" className={className}>
+    <bdi dir="ltr" className={cx('whitespace-nowrap', className)}>
       {children}
     </bdi>
   );

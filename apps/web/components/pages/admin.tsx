@@ -139,10 +139,10 @@ function AuditTable({ initial }: { initial: AuditLog }) {
 export function AdminPage({ data, initialLog }: { data: AdminView; initialLog: AuditLog }) {
   const { t, locale } = useI18n();
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader title={t('admin.title')} scope={t('admin.scope')} />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start">
-        <Panel title={t('admin.people')} bodyClass="p-0">
+        <Panel title={t('admin.people')} bodyClass="p-0 overflow-x-auto">
           <table className="w-full text-dense">
             <thead className="bg-surface-2 text-ink-3"><tr><th className="h-9 px-4 text-start font-semibold">{t('admin.col.person')}</th><th className="px-3 text-start font-semibold">{t('admin.col.role')}</th><th className="px-4 text-start font-semibold">{t('admin.col.scope')}</th></tr></thead>
             <tbody>
@@ -161,7 +161,7 @@ export function AdminPage({ data, initialLog }: { data: AdminView; initialLog: A
           {data.sites.map((s) => (
             <Panel key={s.id} title={t('admin.siteRules', { site: locale === 'ar' ? s.nameAr : s.name })} bodyClass="p-5"><SiteRules site={s} canEdit={data.canEdit} /></Panel>
           ))}
-          <Panel title={t('admin.mappings')} bodyClass="p-0">
+          <Panel title={t('admin.mappings')} bodyClass="p-0 overflow-x-auto">
             <table className="w-full text-dense">
               <thead className="bg-surface-2 text-ink-3"><tr><th className="h-9 px-4 text-start font-semibold">{t('admin.col.source')}</th><th className="px-3 text-start font-semibold">{t('admin.col.raw')}</th><th className="px-4 text-start font-semibold">{t('admin.col.meaning')}</th></tr></thead>
               <tbody>{data.mappings.map((m) => (

@@ -1,7 +1,7 @@
 'use client';
 import { useI18n } from '@/components/i18n';
 import { fmtInt, fmtSigned } from '@/lib/format';
-import { cx, Chip, Ltr, type Tone } from './primitives';
+import { cx, Chip, Ltr, Status, type Tone } from './primitives';
 
 /** A quantity, or an explicit unknown marker. Never renders unknown as zero. */
 export function Qty({ value, unknownLabel, className }: { value: number | null | undefined; unknownLabel?: string; className?: string }) {
@@ -43,7 +43,7 @@ export function ThreeTruths({ erp, wms, shelf, shelfState, compact }: { erp: num
     },
   ];
   return (
-    <div className={cx('grid', compact ? 'gap-0.5 w-[228px]' : 'gap-1.5')} role="group" aria-label={t('truths.aria')}>
+    <div className={cx('grid', compact ? 'gap-0.5 w-[14.25rem]' : 'gap-1.5')} role="group" aria-label={t('truths.aria')}>
       {rows.map((r) => (
         <div key={r.key} className={cx('grid items-center gap-2', compact ? 'grid-cols-[2.5rem_4.5rem_1fr] h-4' : 'grid-cols-[3.25rem_1fr_auto]')}>
           <span className={cx('font-semibold text-ink-2', compact ? 'text-[11px] leading-none' : 'text-meta')}>{r.label}</span>
@@ -111,9 +111,9 @@ export const CASE_TONE: Record<string, Tone> = {
   CANCELLED: 'neutral',
 };
 
-export function StateChip({ kind, value }: { kind: 'line' | 'class' | 'phys' | 'case' | 'task' | 'report'; value: string }) {
+export function StateChip({ kind, value, emphasis }: { kind: 'line' | 'class' | 'phys' | 'case' | 'task' | 'report'; value: string; emphasis?: boolean }) {
   const { t } = useI18n();
   const map = kind === 'line' ? LINE_TONE : kind === 'class' ? CLASS_TONE : kind === 'phys' ? PHYS_TONE : kind === 'case' ? CASE_TONE : {};
   const tone: Tone = map[value] ?? (value === 'SUBMITTED' || value === 'RELEASED_SELLABLE' ? 'success' : value === 'DEFERRED_SAFETY' || value === 'QUARANTINED' ? 'warning' : value === 'PENDING_INSPECTION' ? 'info' : 'neutral');
-  return <Chip tone={tone}>{t(`enum.${kind}.${value}`)}</Chip>;
+  return emphasis ? <Chip tone={tone}>{t(`enum.${kind}.${value}`)}</Chip> : <Status tone={tone}>{t(`enum.${kind}.${value}`)}</Status>;
 }

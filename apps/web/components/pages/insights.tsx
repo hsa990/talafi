@@ -39,7 +39,7 @@ export function InsightsPage({ data, role }: { data: Insights; role: string }) {
   }, {})).sort((a, b) => b[1].lines - a[1].lines);
   const r = data.readiness;
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader title={t('reports.title')} scope={t('reports.scope')} />
       <Panel bodyClass="p-0">
         <div className={cx('grid divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-border', internal ? 'sm:grid-cols-2 xl:grid-cols-4' : 'sm:grid-cols-2')}>
@@ -64,7 +64,7 @@ export function InsightsPage({ data, role }: { data: Insights; role: string }) {
                           return v ? <span key={st} className={STATUS_COLOR[st]} style={{ height: `${(v / totals[i]!) * 100}%` }} /> : null;
                         })}
                       </div>
-                      <span className="text-meta text-ink-3 num">{mo.slice(5)}</span>
+                      <span className="text-meta text-ink-3">{new Date(`${mo}-01T00:00:00Z`).toLocaleDateString(locale === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { month: 'short', timeZone: 'UTC' })}</span>
                     </div>
                   ))}
                 </div>
@@ -87,7 +87,13 @@ export function InsightsPage({ data, role }: { data: Insights; role: string }) {
             <div><dt className="text-meta text-ink-3">{t('reports.medianAge')}</dt><dd className="text-section font-bold num mt-1.5">{data.cases.medianAgeHours === null ? '—' : ageLabel(Math.round(data.cases.medianAgeHours), t)}</dd></div>
           </dl>
           <ul className="flex flex-col gap-2">
-            {Object.entries(data.cases.byState).sort((a, b) => b[1] - a[1]).map(([s, n]) => <li key={s} className="flex items-center justify-between text-dense"><StateChip kind="case" value={s} /><span className="num font-semibold">{n}</span></li>)}
+            {Object.entries(data.cases.byState).sort((a, b) => b[1] - a[1]).map(([s, n]) => (
+              <li key={s} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 text-dense">
+                <StateChip kind="case" value={s} />
+                <span aria-hidden className="h-1.5 rounded-full bg-surface-2 overflow-hidden"><span className="block h-full rounded-full bg-ink-3/50" style={{ width: `${(n / Math.max(1, data.cases.open + data.cases.resolved)) * 100}%` }} /></span>
+                <span className="num font-semibold">{n}</span>
+              </li>
+            ))}
           </ul>
         </Panel>
       </div>

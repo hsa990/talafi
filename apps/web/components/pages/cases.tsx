@@ -35,7 +35,7 @@ export function CaseList({ cases, state, role }: { cases: CaseRow[]; state: stri
   const [busy, setBusy] = useState(false);
   const awaiting = cases.filter((c) => c.state === 'AWAITING_APPROVAL').length;
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader
         title={t('cases.title')}
         scope={t('cases.scope')}

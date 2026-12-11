@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Play } from 'lucide-react';
 import { useI18n } from '@/components/i18n';
-import { Button, Chip, cx, EmptyState, inputCls, Label, Notice, PageHeader, Panel } from '@/components/ui/primitives';
+import { Button, Chip, cx, EmptyState, inputCls, Label, Notice, PageHeader, Panel, Status } from '@/components/ui/primitives';
 import { useToast } from '@/components/ui/toast';
 import { api, errText } from '@/lib/client-api';
 import { fmtDateTime } from '@/lib/format';
@@ -60,7 +60,7 @@ function PairTable({ rows }: { rows: Paired[] }) {
               <td className="px-3 text-end num font-semibold" dir="ltr">{f2(p.mean_diff)}</td>
               <td className="px-3 text-end num text-ink-2 whitespace-nowrap" dir="ltr">[{f2(p.ci95[0])}, {f2(p.ci95[1])}]</td>
               <td className="px-3 text-end num text-ink-2">{p.a_better_seeds}/{p.n}</td>
-              <td className="px-4">{signif(p) ? <Chip tone={(p.metric === 'short_lines' || p.metric === 'short_units') === p.mean_diff < 0 ? 'success' : 'warning'}>{t('lab.significant')}</Chip> : <Chip tone="neutral">{t('lab.notSignificant')}</Chip>}</td>
+              <td className="px-4">{signif(p) ? <Status tone={(p.metric === 'short_lines' || p.metric === 'short_units') === p.mean_diff < 0 ? 'success' : 'warning'}>{t('lab.significant')}</Status> : <Status tone="neutral">{t('lab.notSignificant')}</Status>}</td>
             </tr>
           ))}
         </tbody>
@@ -114,7 +114,7 @@ export function LabPage({ data }: { data: LabView }) {
   const { t, locale } = useI18n();
   const s = data.saved?.result;
   const [regime, setRegime] = useState<string>('normal');
-  if (!s) return <div className="mx-auto max-w-[1440px]"><PageHeader title={t('lab.title')} /><Panel><EmptyState title={t('lab.emptyTitle')}>{t('lab.emptyBody')}</EmptyState></Panel></div>;
+  if (!s) return <div className="mx-auto max-w-[90rem]"><PageHeader title={t('lab.title')} /><Panel><EmptyState title={t('lab.emptyTitle')}>{t('lab.emptyBody')}</EmptyState></Panel></div>;
   const normal = s.experiments.normal!;
   const mlDet = normal.paired.find((p) => p.metric === 'short_lines' && p.a === 'ML_ENHANCED' && p.b === 'DETERMINISTIC');
   const detGap = normal.paired.find((p) => p.metric === 'short_lines' && p.a === 'DETERMINISTIC' && p.b === 'LARGEST_GAP');
@@ -123,7 +123,7 @@ export function LabPage({ data }: { data: LabView }) {
   const e = s.experiments[regime] ?? normal;
   const cfg = normal.config as { horizon_days?: number; budget_mins_per_day?: number; random_audit_mins_per_day?: number };
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader title={t('lab.title')} scope={t('lab.scope', { model: s.model_version, time: fmtDateTime(s.generated_at, locale)! })} />
       <div className="mb-5"><Notice tone="warning" title={t('lab.syntheticTitle')}>{t('lab.syntheticBody')}</Notice></div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] items-start">
@@ -175,7 +175,7 @@ export function LabPage({ data }: { data: LabView }) {
               <ul className="divide-y divide-border">
                 {data.live.map((r) => (
                   <li key={r.id} className="px-4 py-3 text-dense flex flex-col gap-1.5">
-                    <div className="flex items-center gap-2"><Chip tone={r.status === 'COMPLETED' ? 'success' : r.status === 'FAILED' ? 'danger' : 'info'}>{t(`lab.status.${r.status}`)}</Chip><span className="text-ink-3">{fmtDateTime(r.createdAt, locale)}</span></div>
+                    <div className="flex items-center gap-2"><Status tone={r.status === 'COMPLETED' ? 'success' : r.status === 'FAILED' ? 'danger' : 'info'}>{t(`lab.status.${r.status}`)}</Status><span className="text-ink-3">{fmtDateTime(r.createdAt, locale)}</span></div>
                     <p className="text-ink-2">{t(`regime.${String((r.config as { regime?: string }).regime ?? 'normal')}`)} · {((r.config as { seeds?: number[] }).seeds ?? []).length} {t('lab.seedsShort')} · {String((r.config as { horizonDays?: number }).horizonDays)} {t('lab.daysShort')}</p>
                     {r.result?.summary && (
                       <p className="num text-ink-2">{ORDER.filter((p) => r.result!.summary[p]).map((p) => `${t(`policy.${p}`)} ${r.result!.summary[p]!.short_lines!.mean.toFixed(1)}`).join(' · ')}</p>

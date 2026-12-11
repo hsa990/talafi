@@ -33,7 +33,7 @@ export function PredictPage({ data, canRefresh }: { data: PredictView; canRefres
     }
   }
   return (
-    <div className="mx-auto max-w-[1440px]">
+    <div className="mx-auto max-w-[90rem]">
       <PageHeader
         title={t('predict.title')}
         scope={data.asOf ? t('predict.scope', { model: data.modelVersion ?? '', time: fmtDateTime(data.asOf, locale)! }) : t('predict.noScores')}
@@ -67,7 +67,7 @@ export function PredictPage({ data, canRefresh }: { data: PredictView; canRefres
                         <td className="py-2.5 px-3 text-end num text-ink-2">{r.band ? <span title={t('predict.bandHint', { bin: r.band.bin, n: r.band.n })}>{fmtPct(r.band.observed, locale, 0)}</span> : '—'}</td>
                         <td className="py-2.5 px-3 text-end num text-ink-2">{r.ruleScore === null ? '—' : fmtPct(r.ruleScore, locale)}</td>
                         <td className="py-2.5 px-4 text-ink-2 min-w-[240px]">
-                          {r.issues.length > 0 && <span className="flex flex-wrap gap-1 mb-1">{r.issues.map((i) => <Chip key={i} tone="warning">{t(`dq.${i}`)}</Chip>)}</span>}
+                          {r.issues.length > 0 && <span className="block mb-0.5 text-dense font-medium text-warning">{r.issues.map((i) => t(`dq.${i}`)).join(' · ')}</span>}
                           {r.drivers.length ? r.drivers.map((d) => t(`feature.${d.feature}`, { v: fx(d.value) })).join(' · ') : <span className="text-ink-3">—</span>}
                         </td>
                       </tr>

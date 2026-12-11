@@ -82,4 +82,10 @@ historical counts with timestamps **and the book quantity at count time**, SKU/s
     - Audited steps and an execution page in EN and AR.
     - Scenario I, live: 38 → 41 order lines protected, all three urgent lines included, one line given up and shown.
     - No language model; a person starts each run.
+14. Design refinement pass (2026-12-11). Done, Tested:
+    - Quiet `<Status>` indicator replaces filled chips in dense tables; codes never wrap.
+    - Root scaling for large displays (≥1800px, ≥2400px); tablet top bar decluttered.
+    - Teaching empty states for the shift agent and verification plan; shift agent summary on the control tower; reports month names and case-stage bars.
+    - Admin tables scroll inside their panel: 0px page overflow at 390, 768, 1440 in EN and AR.
+    - eslint, tsc, vitest 57, pytest 13, Playwright 47 (axe, EN+AR) green; 30 screenshots, 0 console errors.
 

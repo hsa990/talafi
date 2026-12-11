@@ -46,6 +46,8 @@ Jade on white is 3.0:1, so jade is never small text. Text uses `--accent-ink`.
 - `font-variant-numeric: tabular-nums` on every number; numbers right-aligned in tables.
 - SKUs, IDs, quantities inside Arabic text are wrapped in `<bdi dir="ltr">` (`<Ltr>` component).
 - Sentence case everywhere. No all-caps eyebrows, no kicker labels above headings.
+- Codes (SKU, order, location, case IDs) never wrap: `<Ltr>` sets `white-space: nowrap`.
+- Large displays: every size is in rem, so the root scales the whole system: 112.5% from 1800px wide, 131.25% from 2400px (presentation screens and wall monitors). Layout widths (rail 14.5rem, content max 90rem, side columns) scale with it.
 
 ## Space, shape, depth
 
@@ -58,7 +60,9 @@ Jade on white is 3.0:1, so jade is never small text. Text uses `--accent-ink`.
 
 - Shell: 232px rail (collapsible to 64px), 56px top bar with: page context, warehouse/shift, source freshness, demo label, language switch, command search (⌘K), account menu.
 - Page = header row (title, scope line with as-of time, one primary action) then a deliberate grid. Hero screens are dense working layouts: Control Tower, Match report, Priority planner, Trace investigation, Field task.
-- Tables: sticky header, 36px rows (44px touch), right-aligned numbers, status chip column, row click opens a side drawer that keeps list context.
+- Tables: sticky header, 36px rows (44px touch), right-aligned numbers, status column, row click opens a side drawer that keeps list context. Wide tables scroll inside their panel; the page never scrolls sideways.
+- Status in dense views uses `<Status>`: a 8px tone dot plus the label in the tone ink, no fill or border (unknown: hollow dashed dot). The filled `<Chip>` is kept for the few states that must stand out alone (a chosen option, a simulated adapter, an effect label in the agent trace). Never the same chip repeated down every row.
+- Top bar at tablet widths: user name, role and the long demo label collapse below 1280px (short demo label, avatar only) so the page title never truncates.
 - Mobile floor app: single column task list, bottom navigation (Tasks, Scan, Report issue, Me), 48px controls.
 
 ## Motion
@@ -71,6 +75,8 @@ Jade on white is 3.0:1, so jade is never small text. Text uses `--accent-ink`.
 ## States vocabulary
 
 Every data view ships: loading (layout-matched skeleton), empty (explains how to get data), error (what failed + retry), stale (source age chip), permission denied, and AI/Python unavailable (deterministic fallback named).
+
+Empty states teach the screen's job, not just its absence: the shift agent shows its four stages (read, check, compare, propose) with the run button; the verification plan explains what a plan decides (which shelves, who and when, compared with a baseline). The control tower carries a one-line shift agent summary (latest run status and lines protected, from the persisted run only) so the flagship is reachable from the first screen.
 
 ## Copy
 
