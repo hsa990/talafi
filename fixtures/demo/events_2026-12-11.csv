@@ -1,0 +1,2 @@
+source,source_event_id,business_ref,event_type,sku_code,location_code,quantity,uom,effective_at,recorded_at,reversal_of
+ERP,E-70063-DMG,DMG-70063-1210,ERP_POSTING,SKU-70063,,-2,EA,2026-12-10T18:30:00Z,2026-12-10T22:10:00Z,

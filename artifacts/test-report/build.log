@@ -1,0 +1,78 @@
+▲ Next.js 16.5.1 (Turbopack)
+- Environments: .env
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of <repo>/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * <repo>/apps/web/package-lock.json
+
+✓ Running next.config.ts took 61ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 528ms
+  Running TypeScript ...
+  Finished TypeScript in 2.4s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/24) ...
+  Generating static pages using 7 workers (6/24) 
+  Generating static pages using 7 workers (12/24) 
+  Generating static pages using 7 workers (18/24) 
+✓ Generating static pages using 7 workers (24/24) in 96ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /admin
+├ ƒ /api/v1/admin/audit
+├ ƒ /api/v1/admin/sites/[id]
+├ ƒ /api/v1/auth/demo
+├ ƒ /api/v1/auth/login
+├ ƒ /api/v1/auth/logout
+├ ƒ /api/v1/cases
+├ ƒ /api/v1/cases/[id]
+├ ƒ /api/v1/cases/[id]/proposals
+├ ƒ /api/v1/cases/[id]/simulate-ack
+├ ƒ /api/v1/cases/[id]/transition
+├ ƒ /api/v1/corrections/export
+├ ƒ /api/v1/field/reports
+├ ƒ /api/v1/field/reports/[id]/ack
+├ ƒ /api/v1/field/reports/[id]/decide
+├ ƒ /api/v1/field/tasks
+├ ƒ /api/v1/field/tasks/[id]/count
+├ ƒ /api/v1/field/tasks/[id]/defer
+├ ƒ /api/v1/field/tasks/[id]/start
+├ ƒ /api/v1/imports
+├ ƒ /api/v1/imports/[id]/errors
+├ ƒ /api/v1/imports/preview
+├ ƒ /api/v1/imports/sample
+├ ƒ /api/v1/imports/template
+├ ƒ /api/v1/insights/monthly
+├ ƒ /api/v1/lab/runs
+├ ƒ /api/v1/locale
+├ ƒ /api/v1/orders/lines/[id]/decision
+├ ƒ /api/v1/orders/lines/[id]/dispatch
+├ ƒ /api/v1/plans
+├ ƒ /api/v1/plans/[id]/approve
+├ ƒ /api/v1/plans/[id]/reject
+├ ƒ /api/v1/predictions/refresh
+├ ƒ /api/v1/reconciliation/export
+├ ƒ /api/v1/reconciliation/run
+├ ƒ /control-tower
+├ ƒ /demo
+├ ƒ /exceptions
+├ ƒ /exceptions/[id]
+├ ƒ /field
+├ ƒ /insights
+├ ƒ /lab
+├ ƒ /login
+├ ƒ /orders
+├ ƒ /predict
+├ ƒ /priority
+└ ƒ /reconciliation
+
+
+ƒ  (Dynamic)  server-rendered on demand
+
+build exit 0

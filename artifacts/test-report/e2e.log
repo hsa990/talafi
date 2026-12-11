@@ -1,0 +1,54 @@
+[seed] removed demo tenant b62e2c0e-a4f5-4c44-9d04-d1763af180e1
+[seed] import ERP_SNAPSHOT: PARTIAL accepted=54 rejected=1
+[seed] import WMS_SNAPSHOT: ACCEPTED accepted=86 rejected=0
+[seed] import EVENTS: ACCEPTED accepted=7720 rejected=0
+[seed] import COUNTS: ACCEPTED accepted=285 rejected=0
+[seed] import ORDERS: ACCEPTED accepted=62 rejected=0
+[seed] import MONTHLY_METRICS: ACCEPTED accepted=36 rejected=0
+[seed] reconciliation run 4c4fb8c5-d31e-4de0-b9ad-ba2237413a44 cases opened=22
+[seed] predictions: 86 positions scored with talafi-predict-v1
+[seed] saved lab run: ad300f05-f980-4354-87fc-5a3161f352bc
+[seed] demo ready. Credentials written to .data/demo-credentials.txt (gitignored).
+
+Running 37 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/lab.spec.ts:4:1 › a small live simulation runs through the intelligence service and is persisted (548ms)
+  ✓   2 [chromium] › tests/e2e/lab.spec.ts:19:1 › a floor operator cannot start simulations (16ms)
+  ✓   3 [chromium] › tests/e2e/security.spec.ts:7:3 › authentication and error shape › unauthenticated API calls get 401 with the standard error shape (8ms)
+  ✓   4 [chromium] › tests/e2e/security.spec.ts:14:3 › authentication and error shape › a forged session cookie is rejected (6ms)
+  ✓   5 [chromium] › tests/e2e/security.spec.ts:18:3 › authentication and error shape › cross-site mutations are blocked even with a valid session (18ms)
+  ✓   6 [chromium] › tests/e2e/security.spec.ts:27:3 › blind counts › a floor operator never receives a recorded or expected quantity (29ms)
+  ✓   7 [chromium] › tests/e2e/security.spec.ts:35:3 › blind counts › a floor operator cannot read reconciliation, cases, orders or predictions (35ms)
+  ✓   8 [chromium] › tests/e2e/security.spec.ts:41:3 › blind counts › the operator HTML pages do not contain recorded quantities (623ms)
+  ✓   9 [chromium] › tests/e2e/security.spec.ts:52:3 › server owns tenant, role and approval state › client-sent role or tenant in a body does not escalate privileges (16ms)
+  ✓  10 [chromium] › tests/e2e/security.spec.ts:57:3 › server owns tenant, role and approval state › a client viewer gets null book quantities and no reconciliation access (311ms)
+  ✓  11 [chromium] › tests/e2e/security.spec.ts:68:3 › server owns tenant, role and approval state › a plan proposer cannot approve their own plan (107ms)
+  ✓  12 [chromium] › tests/e2e/security.spec.ts:76:3 › server owns tenant, role and approval state › a supervisor who drafts a correction cannot approve it (segregation of duties) (327ms)
+  ✓  13 [chromium] › tests/e2e/security.spec.ts:105:3 › server owns tenant, role and approval state › a tenant admin cannot approve corrections (admin does not bypass safety) (51ms)
+  ✓  14 [chromium] › tests/e2e/security.spec.ts:115:3 › server owns tenant, role and approval state › stale versions are rejected (optimistic concurrency) (55ms)
+  ✓  15 [chromium] › tests/e2e/ui.spec.ts:19:1 › demo entry lists every role and signs in (540ms)
+  ✓  16 [chromium] › tests/e2e/ui.spec.ts:29:5 › /control-tower as manager (en): renders, no console errors, no serious axe violations (793ms)
+  ✓  17 [chromium] › tests/e2e/ui.spec.ts:29:5 › /reconciliation as controller (en): renders, no console errors, no serious axe violations (814ms)
+  ✓  18 [chromium] › tests/e2e/ui.spec.ts:29:5 › /orders as manager (en): renders, no console errors, no serious axe violations (777ms)
+  ✓  19 [chromium] › tests/e2e/ui.spec.ts:29:5 › /priority as controller (en): renders, no console errors, no serious axe violations (734ms)
+  ✓  20 [chromium] › tests/e2e/ui.spec.ts:29:5 › /exceptions as controller (en): renders, no console errors, no serious axe violations (660ms)
+  ✓  21 [chromium] › tests/e2e/ui.spec.ts:29:5 › /predict as controller (en): renders, no console errors, no serious axe violations (779ms)
+  ✓  22 [chromium] › tests/e2e/ui.spec.ts:29:5 › /insights as manager (en): renders, no console errors, no serious axe violations (685ms)
+  ✓  23 [chromium] › tests/e2e/ui.spec.ts:29:5 › /lab as manager (en): renders, no console errors, no serious axe violations (686ms)
+  ✓  24 [chromium] › tests/e2e/ui.spec.ts:29:5 › /admin as admin (en): renders, no console errors, no serious axe violations (723ms)
+  ✓  25 [chromium] › tests/e2e/ui.spec.ts:29:5 › /field as operator (en): renders, no console errors, no serious axe violations (550ms)
+  ✓  26 [chromium] › tests/e2e/ui.spec.ts:29:5 › /orders as client (en): renders, no console errors, no serious axe violations (754ms)
+  ✓  27 [chromium] › tests/e2e/ui.spec.ts:29:5 › /control-tower as manager (ar): renders, no console errors, no serious axe violations (810ms)
+  ✓  28 [chromium] › tests/e2e/ui.spec.ts:29:5 › /reconciliation as controller (ar): renders, no console errors, no serious axe violations (774ms)
+  ✓  29 [chromium] › tests/e2e/ui.spec.ts:29:5 › /orders as manager (ar): renders, no console errors, no serious axe violations (791ms)
+  ✓  30 [chromium] › tests/e2e/ui.spec.ts:29:5 › /priority as controller (ar): renders, no console errors, no serious axe violations (755ms)
+  ✓  31 [chromium] › tests/e2e/ui.spec.ts:29:5 › /exceptions as controller (ar): renders, no console errors, no serious axe violations (664ms)
+  ✓  32 [chromium] › tests/e2e/ui.spec.ts:29:5 › /predict as controller (ar): renders, no console errors, no serious axe violations (754ms)
+  ✓  33 [chromium] › tests/e2e/ui.spec.ts:29:5 › /insights as manager (ar): renders, no console errors, no serious axe violations (672ms)
+  ✓  34 [chromium] › tests/e2e/ui.spec.ts:29:5 › /lab as manager (ar): renders, no console errors, no serious axe violations (751ms)
+  ✓  35 [chromium] › tests/e2e/ui.spec.ts:29:5 › /admin as admin (ar): renders, no console errors, no serious axe violations (721ms)
+  ✓  36 [chromium] › tests/e2e/ui.spec.ts:29:5 › /field as operator (ar): renders, no console errors, no serious axe violations (566ms)
+  ✓  37 [chromium] › tests/e2e/ui.spec.ts:29:5 › /orders as client (ar): renders, no console errors, no serious axe violations (765ms)
+
+  37 passed (21.9s)
+e2e exit 0

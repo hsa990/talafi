@@ -1,0 +1,66 @@
+{
+  "name": "talafi-predict",
+  "version": "talafi-predict-v1",
+  "selected_algorithm": "logistic_regression",
+  "feature_contract": "talafi-features-v1",
+  "features": [
+    "days_since_last_count",
+    "never_counted",
+    "position_count_n",
+    "position_disc_rate",
+    "last_count_discrepant",
+    "sku_disc_rate",
+    "sku_count_n",
+    "picks_7d",
+    "picks_30d",
+    "pick_units_30d",
+    "receipts_30d",
+    "moves_30d",
+    "adjustments_90d",
+    "damages_90d",
+    "returns_30d",
+    "net_move_volatility_30d",
+    "mean_post_lag_h_30d",
+    "unposted_30d",
+    "sku_unposted_events",
+    "erp_wms_gap_abs",
+    "erp_missing",
+    "recorded_qty",
+    "demand_48h",
+    "demand_to_record_ratio",
+    "level",
+    "is_upper_rack",
+    "is_live_aisle",
+    "is_bulk_zone",
+    "abc_a",
+    "abc_c",
+    "sku_positions"
+  ],
+  "dataset": "synthetic-world-v1",
+  "data_mode": "SYNTHETIC",
+  "trained_at": "2026-12-11T12:16:16.944977+00:00",
+  "training_seed": 20261211,
+  "world_seeds": {
+    "train_val": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106
+    ],
+    "test": [
+      201,
+      202,
+      203
+    ]
+  },
+  "materiality": "|observed - recorded| >= 1 unit at the SKU-location at count time",
+  "checksums": {
+    "catboost.cbm": "34ba13d3e555d946739d0322d5564e76ed13d2e14eab3968aeeec5496b92410d",
+    "logreg.json": "17a716442ec6a944959b610c79b5d2b230dbd0b2ceda151079479de6233355c7",
+    "calibration.json": "5358f53c691210c6226a8b408e224c10ec69b85cfdf962c27a927b96bddef055",
+    "metrics.json": "b381b56a6a54fb989175eafdc6e4230891739d0ffcc9f819e24bae6890fb9f1a"
+  },
+  "train_seconds": 17.9
+}

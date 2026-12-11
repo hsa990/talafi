@@ -1,0 +1,71 @@
+# TALAFI — status (implemented vs tested vs simulated vs unavailable)
+
+Last verified: 2026-12-11 on macOS arm64 (8 GB RAM), Node 26, Python 3.9.6, PostgreSQL 17 (embedded). All data is synthetic.
+
+Legend: **Done** = built and exercised end to end · **Tested** = covered by automated tests (see `docs/test-report.md`) · **Simulated** = works against a simulated stand-in, labelled in the UI · **Not built** = absent, stated here so nobody assumes otherwise.
+
+## P0 workflow
+
+| Step | Status | Evidence |
+|---|---|---|
+| Import (ERP, WMS, events, orders, counts, monthly metrics) with preview, row errors, rejected-row CSV, duplicate detection by checksum | Done, Tested | integration: duplicate batch; E2E page checks; templates in `docs/templates/` |
+| Reconcile (full outer join, status mapping, posting grace, overdue, suspected duplicate, missing either side, non-comparable never zero) | Done, Tested | unit `recon.test.ts` (9), integration scenario E |
+| Map order exposure (allocations used once, earliest pick first; confirmed short vs possible exposure vs unknown vs verified ready) | Done, Tested | unit `exposure.test.ts` (6), integration scenarios A, G |
+| Predict (trained logistic regression, calibrated, persisted predictions, drivers from the model's own coefficients) | Done, Tested | `docs/model-card.md`; pytest (11); `/predict` |
+| Optimize (OR-Tools CP-SAT in Python; TypeScript exact/greedy fallback when Python is down) | Done, Tested | unit `planner.test.ts` (8), integration scenario C, solver status shown in UI |
+| Safe assignment (supervisor approval, proposer cannot approve, safety classes, reach-truck qualification, approved access windows) | Done, Tested | integration plan approval; E2E self-approval |
+| Blind count (no expected quantity in UI or API, safety pre-checks, idempotency key, defer for safety) | Done, Tested | integration scenario B; E2E leak checks on API and HTML |
+| Investigate (case state machine, deterministic hypotheses with evidence strength, timeline) | Done, Tested | unit `case-machine.test.ts` (8) |
+| Approve (segregation: drafter cannot approve, DB check constraint as backstop; admin cannot approve) | Done, Tested | integration + E2E `SELF_APPROVAL_FORBIDDEN` |
+| Source acknowledge | **Simulated** | No live ERP/WMS write. Correction instructions export as CSV; a demo-only "Simulate source acknowledgment" button stands in for the owner's reimport and is labelled *Simulated* everywhere it appears |
+| Reverify (only after a later source snapshot agrees) | Done, Tested | integration scenario A |
+| Report (KPIs with method and n, monthly oversold by cause certainty, case ageing, CSV) | Done | `/insights`, `/api/v1/insights/monthly` |
+| Compare policies (saved 20-seed experiment, paired CIs, budget sensitivity, small live run) | Done, Tested | `docs/evaluation.md`; E2E `lab.spec.ts` |
+
+Order decisions (hold, reallocate with verified stock, client decision) and dispatch outcomes are tracked separately from inventory resolution (scenario D test).
+
+Damage and returns: reported by operators, quarantined or pending inspection, disposed by a supervisor who did not raise the report (scenario H test). No automatic release to sellable.
+
+## Platform
+
+| Item | Status |
+|---|---|
+| Server sessions (HttpOnly, SameSite=Lax), Argon2id passwords, login rate limit, same-origin check on every mutation | Done, Tested (E2E CSRF, forged cookie) |
+| Tenant scoping from the session on every read and write | Done, Tested (integration tenant isolation) |
+| Append-only audit (DB trigger rejects UPDATE/DELETE; demo reset is the single, session-flagged exception) | Done, Tested |
+| Error shape `{code,message,fieldErrors,requestId}` | Done, Tested |
+| English and Arabic (RTL), every page | Done, Tested (E2E renders all 11 routes in both, no raw keys) |
+| Accessibility: axe WCAG 2 A/AA, no serious or critical violations on 11 routes × 2 locales | Tested |
+| Mobile-first field app | Done (screenshots at 390 px) |
+| `npm run setup`, `npm run dev`, `npm run demo:reset` | Done, run on this machine |
+| Production build (`next build`), strict typecheck, ESLint | Pass |
+| Docker Compose (`infra/`) | **Written, not run.** No Docker on the build machine |
+
+## P1 / P2
+
+| Item | Status |
+|---|---|
+| TALAFI Copilot (Anthropic tool-calling agent) | **Not built.** No API key or budget was approved. There is no chat UI, so nothing pretends to be live AI. Deterministic evidence (case hypotheses, timelines, drivers) covers the investigation need |
+| Camera barcode scan | **Not built.** Manual entry only. No hardware needed |
+| Offline queue | **Not built.** Failed submits show an explicit retry; the idempotency key makes retries safe |
+| Photos on damage reports | Not built |
+| RFID, drones, CV, real WMS writes | Out of scope (P2) |
+
+## Real FLOW data dependencies
+
+The model, the simulator and every number on screen come from synthetic data. Before any claim about FLOW:
+historical counts with timestamps **and the book quantity at count time**, SKU/status/UOM mappings, snapshot and event exports, order allocations with pick times, count durations, safety classes, staff qualifications, unit costs and the posting policy.
+
+## Known issues (exact)
+
+1. **Demo clock drifts.** Business time is `demoNow + (wall clock − tenant creation)`. A demo started long after a reset shows later times and fewer upcoming picks. Run `npm run demo:reset` within the hour before presenting.
+2. **Audit timestamps are wall-clock**, while domain records use the business clock, so audit times can differ from on-screen business times in the demo.
+3. **Prediction drift on demo positions.** Most demo positions have imported count history *without* a book quantity (`COUNT_HISTORY_WITHOUT_BOOK_QTY`). Recency counts, but past outcomes are unknown. Eleven never-counted positions score above 0.9. The test-set band 0.9–1.0 differed only 56% of the time (n = 32), so `/predict` shows "Differed in testing" beside every raw score and flags data-quality issues.
+4. A previous bug treated such counts as absent, which put every position at 99.9%. It is fixed (`features.py`) and covered by `tests/test_features_counts.py`.
+5. Locale is a cookie, not a `/[locale]/` path segment as the brief suggested. One canonical route per page.
+6. Some domain tables hold related IDs as UUID columns without declared Prisma relations. Integrity is enforced in services and transactions, not by foreign keys.
+7. Blind-count accuracy on `/insights` is hidden until 20 blind counts with a stored book quantity exist ("Fewer than 20 records").
+8. `npm audit --omit=dev` still reports **4 high** findings: `effect` and `deepmerge-ts` (the two packages plus their audit chain), reached only through `@prisma/client` → `prisma` (CLI, declared as a peer) → `@prisma/config`. The built server bundle contains no reference to either package (`grep` over `.next-build/server`: 0 hits); they run only when the Prisma CLI loads its config during migrate or generate on our own schema. The fix is Prisma 7, a major migration not attempted before the demo. Full `npm audit` adds dev-only Vitest 3 findings (`tinypool`, `@vitest/mocker`; fix is Vitest 5). zod was upgraded 3→4 to clear a runtime finding.
+9. design-taste-frontend is a marketing-site kit (photographs, dealt heroes, scroll moments). This product is an Operate-mode tool, so only its transferable rules were applied (no captions, one system, tap sizes, contrast, reduced motion) and its finish gate was not run.
+10. The largest-gap baseline used to be re-optimised by CP-SAT when chosen as a plan policy. It is now always the fixed greedy rule (integration test). Planner tie-breaks use location|SKU codes rather than regenerated database IDs, so repeated demo resets give identical plans.
+11. `services/intelligence/.env` must hold the same token as `apps/web/.env`. `npm run setup` now writes both (mode 600). Earlier versions wrote only the web file.

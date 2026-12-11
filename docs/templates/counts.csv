@@ -1,0 +1,2 @@
+sku_code,location_code,observed_qty,uom,counted_at,count_type,system_qty_at_count
+SKU-70015,M-05-01,10,EA,2026-12-10T19:30:00Z,BLIND_COUNT,

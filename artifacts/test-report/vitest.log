@@ -1,0 +1,40 @@
+
+ RUN  v3.2.7 <repo>/apps/web
+
+stdout | tests/integration/workflow.test.ts > P0 workflow (intelligence service down) > floor operators cannot read cases; audit log is append-only
+prisma:error 
+Invalid `expect(db.auditEvent.update()` invocation in
+<repo>/apps/web/tests/integration/workflow.test.ts:201:32
+
+  198 it('floor operators cannot read cases; audit log is append-only', async () => {
+  199   expect(await code(listCases(at('operator')))).toBe('FORBIDDEN');
+  200   const a = await db.auditEvent.findFirstOrThrow({ where: { tenantId } });
+→ 201   await expect(db.auditEvent.update(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "AuditEvent is append-only", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+
+stdout | tests/integration/workflow.test.ts > P0 workflow (intelligence service down) > floor operators cannot read cases; audit log is append-only
+prisma:error 
+Invalid `expect(db.auditEvent.delete()` invocation in
+<repo>/apps/web/tests/integration/workflow.test.ts:202:32
+
+  199 expect(await code(listCases(at('operator')))).toBe('FORBIDDEN');
+  200 const a = await db.auditEvent.findFirstOrThrow({ where: { tenantId } });
+  201 await expect(db.auditEvent.update({ where: { id: a.id }, data: { action: 'TAMPERED' } })).rejects.toThrow();
+→ 202 await expect(db.auditEvent.delete(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "AuditEvent is append-only", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+
+ ✓ |integration| tests/integration/workflow.test.ts (14 tests) 637ms
+ ✓ |unit| tests/unit/planner.test.ts (8 tests) 21ms
+ ✓ |unit| tests/unit/recon.test.ts (9 tests) 3ms
+ ✓ |unit| tests/unit/exposure.test.ts (6 tests) 3ms
+ ✓ |unit| tests/unit/csv.test.ts (2 tests) 1ms
+ ✓ |unit| tests/unit/case-machine.test.ts (8 tests) 2ms
+
+ Test Files  6 passed (6)
+      Tests  47 passed (47)
+   Start at  16:30:49
+   Duration  3.93s (transform 124ms, setup 0ms, collect 200ms, tests 667ms, environment 0ms, prepare 166ms)
+
+vitest exit 0

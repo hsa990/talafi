@@ -1,0 +1,19 @@
+{
+  "name": "talafi",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TALAFI | تلافي — predictive inventory and order assurance (FLOW Hackathon 2026, synthetic demo)",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "db:start": "node scripts/db.mjs",
+    "dev": "node scripts/dev.mjs",
+    "setup": "node scripts/setup.mjs",
+    "demo:reset": "npm --prefix apps/web run demo:reset",
+    "test": "npm --prefix apps/web test",
+    "test:py": "cd services/intelligence && .venv/bin/python -m pytest -q",
+    "test:e2e": "npm --prefix apps/web run test:e2e"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  }
+}

@@ -1,0 +1,528 @@
+{
+ "note": "Latent physical truth for demo narration and tests only. Never imported.",
+ "positions": [
+  {
+   "sku": "SKU-40100",
+   "location": "A-01-01",
+   "true": 18,
+   "recorded": 18
+  },
+  {
+   "sku": "SKU-40107",
+   "location": "A-02-01",
+   "true": 6,
+   "recorded": 6
+  },
+  {
+   "sku": "SKU-40107",
+   "location": "B-05-1",
+   "true": 52,
+   "recorded": 52
+  },
+  {
+   "sku": "SKU-40114",
+   "location": "A-03-01",
+   "true": 4,
+   "recorded": 4
+  },
+  {
+   "sku": "SKU-40121",
+   "location": "A-04-01",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40121",
+   "location": "B-11-1",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40121",
+   "location": "B-12-3",
+   "true": 30,
+   "recorded": 30
+  },
+  {
+   "sku": "SKU-40128",
+   "location": "A-05-01",
+   "true": 1,
+   "recorded": 1
+  },
+  {
+   "sku": "SKU-40128",
+   "location": "B-14-5",
+   "true": 26,
+   "recorded": 26
+  },
+  {
+   "sku": "SKU-40135",
+   "location": "A-06-01",
+   "true": 6,
+   "recorded": 6
+  },
+  {
+   "sku": "SKU-40135",
+   "location": "B-17-5",
+   "true": 57,
+   "recorded": 59
+  },
+  {
+   "sku": "SKU-40142",
+   "location": "A-07-01",
+   "true": 2,
+   "recorded": 2
+  },
+  {
+   "sku": "SKU-40142",
+   "location": "B-20-1",
+   "true": 26,
+   "recorded": 26
+  },
+  {
+   "sku": "SKU-40149",
+   "location": "A-08-01",
+   "true": 23,
+   "recorded": 23
+  },
+  {
+   "sku": "SKU-40156",
+   "location": "A-09-01",
+   "true": 18,
+   "recorded": 18
+  },
+  {
+   "sku": "SKU-40156",
+   "location": "B-26-5",
+   "true": 294,
+   "recorded": 294
+  },
+  {
+   "sku": "SKU-40163",
+   "location": "A-10-01",
+   "true": 51,
+   "recorded": 51
+  },
+  {
+   "sku": "SKU-40170",
+   "location": "A-11-01",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40170",
+   "location": "B-02-5",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40170",
+   "location": "B-03-4",
+   "true": 24,
+   "recorded": 24
+  },
+  {
+   "sku": "SKU-40177",
+   "location": "A-12-01",
+   "true": 19,
+   "recorded": 19
+  },
+  {
+   "sku": "SKU-40184",
+   "location": "A-13-01",
+   "true": 3,
+   "recorded": 4
+  },
+  {
+   "sku": "SKU-40184",
+   "location": "B-08-1",
+   "true": 54,
+   "recorded": 54
+  },
+  {
+   "sku": "SKU-40191",
+   "location": "A-14-01",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40191",
+   "location": "B-11-1",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40191",
+   "location": "B-12-1",
+   "true": 194,
+   "recorded": 195
+  },
+  {
+   "sku": "SKU-40198",
+   "location": "A-15-01",
+   "true": 12,
+   "recorded": 13
+  },
+  {
+   "sku": "SKU-40198",
+   "location": "B-14-4",
+   "true": 229,
+   "recorded": 229
+  },
+  {
+   "sku": "SKU-40205",
+   "location": "A-16-01",
+   "true": 2,
+   "recorded": 2
+  },
+  {
+   "sku": "SKU-40205",
+   "location": "B-17-2",
+   "true": 26,
+   "recorded": 26
+  },
+  {
+   "sku": "SKU-40212",
+   "location": "A-17-01",
+   "true": 102,
+   "recorded": 102
+  },
+  {
+   "sku": "SKU-40219",
+   "location": "A-18-01",
+   "true": 69,
+   "recorded": 69
+  },
+  {
+   "sku": "SKU-40226",
+   "location": "A-19-01",
+   "true": 4,
+   "recorded": 4
+  },
+  {
+   "sku": "SKU-40226",
+   "location": "B-26-1",
+   "true": 24,
+   "recorded": 24
+  },
+  {
+   "sku": "SKU-40233",
+   "location": "A-20-01",
+   "true": 1,
+   "recorded": 1
+  },
+  {
+   "sku": "SKU-40233",
+   "location": "B-29-5",
+   "true": 17,
+   "recorded": 17
+  },
+  {
+   "sku": "SKU-40240",
+   "location": "A-21-01",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40240",
+   "location": "B-02-4",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40240",
+   "location": "B-03-4",
+   "true": 1,
+   "recorded": 1
+  },
+  {
+   "sku": "SKU-40247",
+   "location": "A-22-01",
+   "true": 93,
+   "recorded": 94
+  },
+  {
+   "sku": "SKU-40254",
+   "location": "A-23-01",
+   "true": 4,
+   "recorded": 4
+  },
+  {
+   "sku": "SKU-40254",
+   "location": "B-08-1",
+   "true": 45,
+   "recorded": 45
+  },
+  {
+   "sku": "SKU-40261",
+   "location": "A-24-01",
+   "true": 65,
+   "recorded": 64
+  },
+  {
+   "sku": "SKU-40268",
+   "location": "A-01-02",
+   "true": 16,
+   "recorded": 16
+  },
+  {
+   "sku": "SKU-40268",
+   "location": "B-14-1",
+   "true": 219,
+   "recorded": 219
+  },
+  {
+   "sku": "SKU-40275",
+   "location": "A-02-02",
+   "true": 1,
+   "recorded": 1
+  },
+  {
+   "sku": "SKU-40275",
+   "location": "B-17-4",
+   "true": 59,
+   "recorded": 59
+  },
+  {
+   "sku": "SKU-40282",
+   "location": "A-03-02",
+   "true": 13,
+   "recorded": 14
+  },
+  {
+   "sku": "SKU-40289",
+   "location": "A-04-02",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40289",
+   "location": "B-23-3",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-40289",
+   "location": "B-24-1",
+   "true": 396,
+   "recorded": 396
+  },
+  {
+   "sku": "SKU-40296",
+   "location": "A-05-02",
+   "true": 1,
+   "recorded": 1
+  },
+  {
+   "sku": "SKU-40296",
+   "location": "B-26-2",
+   "true": 17,
+   "recorded": 17
+  },
+  {
+   "sku": "SKU-40303",
+   "location": "A-06-02",
+   "true": 6,
+   "recorded": 6
+  },
+  {
+   "sku": "SKU-40303",
+   "location": "B-29-2",
+   "true": 104,
+   "recorded": 104
+  },
+  {
+   "sku": "SKU-40310",
+   "location": "A-07-02",
+   "true": 2,
+   "recorded": 2
+  },
+  {
+   "sku": "SKU-40310",
+   "location": "B-02-2",
+   "true": 13,
+   "recorded": 13
+  },
+  {
+   "sku": "SKU-40317",
+   "location": "A-08-02",
+   "true": 8,
+   "recorded": 9
+  },
+  {
+   "sku": "SKU-40317",
+   "location": "B-05-3",
+   "true": 176,
+   "recorded": 176
+  },
+  {
+   "sku": "SKU-40324",
+   "location": "A-09-02",
+   "true": 2,
+   "recorded": 2
+  },
+  {
+   "sku": "SKU-40324",
+   "location": "B-08-2",
+   "true": 20,
+   "recorded": 20
+  },
+  {
+   "sku": "SKU-40331",
+   "location": "A-10-02",
+   "true": 4,
+   "recorded": 4
+  },
+  {
+   "sku": "SKU-40331",
+   "location": "B-11-2",
+   "true": 42,
+   "recorded": 42
+  },
+  {
+   "sku": "SKU-40338",
+   "location": "A-11-02",
+   "true": 3,
+   "recorded": 3
+  },
+  {
+   "sku": "SKU-40338",
+   "location": "B-14-2",
+   "true": 21,
+   "recorded": 21
+  },
+  {
+   "sku": "SKU-40345",
+   "location": "A-12-02",
+   "true": 3,
+   "recorded": 3
+  },
+  {
+   "sku": "SKU-40345",
+   "location": "B-17-5",
+   "true": 19,
+   "recorded": 19
+  },
+  {
+   "sku": "SKU-40352",
+   "location": "A-13-02",
+   "true": 31,
+   "recorded": 31
+  },
+  {
+   "sku": "SKU-40359",
+   "location": "A-14-02",
+   "true": 31,
+   "recorded": 31
+  },
+  {
+   "sku": "SKU-40366",
+   "location": "A-15-02",
+   "true": 1,
+   "recorded": 2
+  },
+  {
+   "sku": "SKU-40373",
+   "location": "A-16-02",
+   "true": 0,
+   "recorded": 0
+  },
+  {
+   "sku": "SKU-70015",
+   "location": "M-05-01",
+   "true": 10,
+   "recorded": 12
+  },
+  {
+   "sku": "SKU-70022",
+   "location": "M-06-01",
+   "true": 17,
+   "recorded": 20
+  },
+  {
+   "sku": "SKU-70031",
+   "location": "M-07-02",
+   "true": 240,
+   "recorded": 240
+  },
+  {
+   "sku": "SKU-70038",
+   "location": "M-07-01",
+   "true": 19,
+   "recorded": 21
+  },
+  {
+   "sku": "SKU-70044",
+   "location": "M-08-01",
+   "true": 11,
+   "recorded": 12
+  },
+  {
+   "sku": "SKU-70057",
+   "location": "M-04-01",
+   "true": 10,
+   "recorded": 15
+  },
+  {
+   "sku": "SKU-70057",
+   "location": "M-09-02",
+   "true": 5,
+   "recorded": null,
+   "note": "3 sellable + 2 damaged, misplaced"
+  },
+  {
+   "sku": "SKU-70063",
+   "location": "M-10-01",
+   "true": 18,
+   "recorded": 18
+  },
+  {
+   "sku": "SKU-70064",
+   "location": "M-10-02",
+   "true": 26,
+   "recorded": 26
+  },
+  {
+   "sku": "SKU-70071",
+   "location": "M-02-05",
+   "true": 6,
+   "recorded": 6
+  },
+  {
+   "sku": "SKU-70072",
+   "location": "M-03-01",
+   "true": 4,
+   "recorded": 5
+  },
+  {
+   "sku": "SKU-70080",
+   "location": "M-11-01",
+   "true": 5,
+   "recorded": 5
+  },
+  {
+   "sku": "SKU-70085",
+   "location": "M-11-02",
+   "true": 7,
+   "recorded": 7
+  },
+  {
+   "sku": "SKU-70090",
+   "location": "M-12-01",
+   "true": 9,
+   "recorded": 9
+  },
+  {
+   "sku": "SKU-70095",
+   "location": "M-13-01",
+   "true": 16,
+   "recorded": 16
+  },
+  {
+   "sku": "SKU-70099",
+   "location": "M-01-01",
+   "true": 3,
+   "recorded": 3
+  }
+ ]
+}

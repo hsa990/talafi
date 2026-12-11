@@ -1,0 +1,2 @@
+source,source_event_id,business_ref,event_type,sku_code,location_code,quantity,uom,effective_at,recorded_at,reversal_of
+WMS,W-1,DMG-1,DAMAGE,SKU-70063,M-10-01,-2,EA,2026-12-10T18:30:00Z,2026-12-10T18:32:00Z,

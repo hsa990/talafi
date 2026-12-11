@@ -1,0 +1,2 @@
+order_no,customer_ref,client_code,line_no,sku_code,quantity,uom,status,priority,authorized_at,dispatch_deadline,pick_start_at,alloc_location,alloc_qty
+SO-10015,CUST-5521,CLT-A,1,SKU-70015,5,EA,ALLOCATED,2,2026-12-09T09:00:00Z,2026-12-11T13:00:00Z,2026-12-11T10:00:00Z,M-05-01,5

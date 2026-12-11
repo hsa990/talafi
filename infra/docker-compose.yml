@@ -1,0 +1,45 @@
+# UNTESTED: written without Docker available on the build machine (see docs/status.md).
+# Local demo stack: web + private intelligence service + PostgreSQL. Only the web port is published.
+name: talafi
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: talafi
+      POSTGRES_PASSWORD: ${TALAFI_PG_PASSWORD:?set TALAFI_PG_PASSWORD}
+      POSTGRES_DB: talafi
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [private]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U talafi"], interval: 5s, retries: 20 }
+    restart: unless-stopped
+
+  intelligence:
+    build: { context: .., dockerfile: infra/intelligence.Dockerfile }
+    environment:
+      INTELLIGENCE_TOKEN: ${INTELLIGENCE_TOKEN:?set INTELLIGENCE_TOKEN}
+    networks: [private]
+    read_only: true
+    tmpfs: [/tmp]
+    deploy: { resources: { limits: { cpus: "2", memory: 2g } } }
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8008/health')"], interval: 10s, retries: 10 }
+    restart: unless-stopped
+
+  web:
+    build: { context: .., dockerfile: infra/web.Dockerfile }
+    environment:
+      DATABASE_URL: postgresql://talafi:${TALAFI_PG_PASSWORD}@db:5432/talafi?schema=public
+      INTELLIGENCE_URL: http://intelligence:8008
+      INTELLIGENCE_TOKEN: ${INTELLIGENCE_TOKEN}
+      DEMO_MODE: ${DEMO_MODE:-true}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+      intelligence: { condition: service_healthy }
+    networks: [private]
+    deploy: { resources: { limits: { cpus: "2", memory: 1g } } }
+    restart: unless-stopped
+
+networks:
+  private: {}
+volumes:
+  pgdata: {}

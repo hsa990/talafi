@@ -1,0 +1,109 @@
+{
+  "fixture_schema": "talafi-fixtures-v1",
+  "scenario_set": "case-brief-A-H",
+  "synthetic": true,
+  "cutoff": "2026-12-10T21:00:00Z",
+  "demo_now": "2026-12-11T05:00:00Z",
+  "timezone": "Asia/Riyadh",
+  "background": {
+    "world_seed": 407,
+    "skus": 40,
+    "days": 60
+  },
+  "scenarios": {
+    "A": {
+      "sku": "SKU-70015",
+      "expect": {
+        "erp": 15,
+        "wms": 12,
+        "physical": 10,
+        "erp_wms_delta": 3,
+        "wms_physical_delta": 2,
+        "confirmed_short_units": 5,
+        "ready_lines": 2
+      }
+    },
+    "B": {
+      "sku": "SKU-70022",
+      "expect": {
+        "erp": 20,
+        "wms": 20,
+        "line_state": "UNVERIFIED",
+        "blind_count_reveals": 17
+      }
+    },
+    "C": {
+      "skus": [
+        "SKU-70031",
+        "SKU-70038",
+        "SKU-70044"
+      ],
+      "zone": "M",
+      "budget_mins": 12,
+      "expect": {
+        "tasks": [
+          "SKU-70038|M-07-01 (7 min)",
+          "SKU-70044|M-08-01 (5 min)"
+        ],
+        "covered_lines": 7,
+        "largest_gap_first_task": "SKU-70031"
+      }
+    },
+    "D": {
+      "sku": "SKU-70057",
+      "expect": {
+        "pick_location_count": 10,
+        "found_elsewhere": 5,
+        "damaged": 2,
+        "fulfillable": 13,
+        "remaining_short": 2,
+        "order_decision": "CLIENT_DECISION_REQUIRED"
+      }
+    },
+    "E": {
+      "skus": [
+        "SKU-70063",
+        "SKU-70064"
+      ],
+      "expect": {
+        "SKU-70063": "PENDING_POSTING then MATCHED after 11 Dec import",
+        "SKU-70064": "OVERDUE_POSTING"
+      }
+    },
+    "F": {
+      "skus": [
+        "SKU-70071",
+        "SKU-70072"
+      ],
+      "expect": {
+        "SKU-70071": "UPPER_RACK scheduled only to REACH_TRUCK operator inside 09:00-12:00",
+        "SKU-70072": "SAFETY_INELIGIBLE live aisle without approved window"
+      }
+    },
+    "G": {
+      "skus": [
+        "SKU-70080",
+        "SKU-70085"
+      ],
+      "expect": {
+        "SO-10081": "CONFIRMED_SHORT 3 (shared stock claimed by SO-10080)",
+        "SKU-70085": "MISSING_IN_ERP",
+        "reimport": "DUPLICATE batch, no new rows",
+        "ERP-ALIAS-9999": "rejected row UNKNOWN_SKU"
+      }
+    },
+    "H": {
+      "sku": "SKU-70090",
+      "expect": {
+        "return": "PENDING_INSPECTION until supervisor disposition",
+        "damage": "QUARANTINED; unresolved alert without same-day source acknowledgment"
+      }
+    },
+    "DUP": {
+      "sku": "SKU-70095",
+      "expect": {
+        "classification": "SUSPECTED_DUPLICATE"
+      }
+    }
+  }
+}

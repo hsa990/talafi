@@ -1,0 +1,148 @@
+import { createHash } from 'node:crypto';
+import type { Prisma, ReconClass } from '@prisma/client';
+import { db } from '../db';
+import { audit } from '../audit';
+import { AppError } from '../errors';
+import type { Actor } from '../actor';
+import { reconcile, type CanonicalStatus, type InputCount, type InputEvent, type ReconRowResult } from '@/lib/domain/recon';
+import { traceHypotheses } from '@/lib/domain/hypotheses';
+
+export const CUTOFF_TOLERANCE_MINS = 30;
+
+export async function latestBatches(tenantId: string) {
+  const pick = (kind: 'ERP_SNAPSHOT' | 'WMS_SNAPSHOT') =>
+    db.importBatch.findFirst({ where: { tenantId, kind, status: { in: ['ACCEPTED', 'PARTIAL'] } }, orderBy: [{ cutoffAt: 'desc' }, { createdAt: 'desc' }] });
+  const [erp, wms] = await Promise.all([pick('ERP_SNAPSHOT'), pick('WMS_SNAPSHOT')]);
+  return { erp, wms };
+}
+
+export async function loadReconInputs(tenantId: string, erpBatchId: string, wmsBatchId: string) {
+  const [erpB, wmsB, site] = await Promise.all([
+    db.importBatch.findFirst({ where: { id: erpBatchId, tenantId } }),
+    db.importBatch.findFirst({ where: { id: wmsBatchId, tenantId } }),
+    db.site.findFirst({ where: { tenantId } }),
+  ]);
+  if (!erpB || !wmsB || !site) throw new AppError('NO_SNAPSHOTS', 'Import both an ERP and a WMS snapshot first', 422);
+  const cutoff = new Date(Math.max(erpB.cutoffAt!.getTime(), wmsB.cutoffAt!.getTime()));
+  const [erpRows, wmsRows, maps, events, counts, firstEvent] = await Promise.all([
+    db.snapshotRow.findMany({ where: { tenantId, batchId: erpB.id } }),
+    db.snapshotRow.findMany({ where: { tenantId, batchId: wmsB.id } }),
+    db.inventoryStatusMapping.findMany({ where: { tenantId, source: 'ERP' } }),
+    db.inventoryEvent.findMany({ where: { tenantId, effectiveAt: { lte: cutoff } }, select: { id: true, source: true, sourceEventId: true, businessRef: true, type: true, skuId: true, locationId: true, quantity: true, effectiveAt: true, recordedAt: true, reversalOfSourceEventId: true } }),
+    db.physicalCount.findMany({ where: { tenantId, countedAt: { lte: cutoff } }, select: { id: true, skuId: true, locationId: true, observedQty: true, countedAt: true } }),
+    db.inventoryEvent.findFirst({ where: { tenantId }, orderBy: { effectiveAt: 'asc' }, select: { effectiveAt: true } }),
+  ]);
+  const net = new Map(maps.map((m) => [m.rawStatus, m.netOfReservations]));
+  return {
+    erpB,
+    wmsB,
+    site,
+    cutoff,
+    erp: erpRows.map((r) => ({ skuId: r.skuId, clientId: r.clientId, status: r.status as CanonicalStatus, qty: r.quantity, netOfReservations: net.get(r.rawStatus) ?? false })),
+    wms: wmsRows.map((r) => ({ skuId: r.skuId, clientId: r.clientId, locationId: r.locationId!, status: r.status as CanonicalStatus, qty: r.quantity })),
+    events: events.map((e) => ({ ...e, qty: e.quantity, type: e.type as InputEvent['type'] })) as InputEvent[],
+    counts: counts as InputCount[],
+    feedFrom: firstEvent?.effectiveAt ?? null,
+  };
+}
+
+const CASE_CLASSES: ReconClass[] = ['OVERDUE_POSTING', 'SUSPECTED_DUPLICATE', 'CONFIRMED_DIGITAL_DISCREPANCY', 'MISSING_IN_ERP', 'MISSING_IN_WMS', 'NON_COMPARABLE'];
+
+export async function runReconciliation(actor: Actor, opts: { erpBatchId?: string; wmsBatchId?: string } = {}) {
+  let erpBatchId = opts.erpBatchId;
+  let wmsBatchId = opts.wmsBatchId;
+  if (!erpBatchId || !wmsBatchId) {
+    const l = await latestBatches(actor.tenantId);
+    if (!l.erp || !l.wms) throw new AppError('NO_SNAPSHOTS', 'Import both an ERP and a WMS snapshot before running reconciliation', 422);
+    erpBatchId ??= l.erp.id;
+    wmsBatchId ??= l.wms.id;
+  }
+  const inp = await loadReconInputs(actor.tenantId, erpBatchId, wmsBatchId);
+  const cfg = {
+    erpCutoff: inp.erpB.cutoffAt!,
+    wmsCutoff: inp.wmsB.cutoffAt!,
+    cutoffToleranceMins: CUTOFF_TOLERANCE_MINS,
+    postingGraceMins: inp.site.postingGraceMins,
+    physicalStaleHours: inp.site.physicalStaleHours,
+    eventFeedCompleteFrom: inp.feedFrom,
+  };
+  // Idempotent rerun: same inputs (batches + evidence + config) return the existing run.
+  const inputsHash = createHash('sha256')
+    .update(JSON.stringify({ erpBatchId, wmsBatchId, ev: inp.events.length, evMax: inp.events.reduce((m, e) => Math.max(m, e.recordedAt.getTime()), 0), c: inp.counts.map((c) => c.id).sort(), cfg }))
+    .digest('hex');
+  const existing = await db.reconciliationRun.findUnique({ where: { tenantId_inputsHash: { tenantId: actor.tenantId, inputsHash } } });
+  if (existing) return { runId: existing.id, reused: true };
+
+  const { rows, totals } = reconcile(inp.erp, inp.wms, inp.events, inp.counts, cfg);
+  const reports = await db.fieldReport.findMany({ where: { tenantId: actor.tenantId }, select: { id: true, kind: true, skuId: true, locationId: true, quantity: true, createdAt: true, sourceAckAt: true } });
+
+  return db.$transaction(
+    async (tx) => {
+      const run = await tx.reconciliationRun.create({
+        data: { tenantId: actor.tenantId, siteId: inp.site.id, cutoffAt: inp.cutoff, erpBatchId, wmsBatchId, inputsHash, totals: totals as unknown as Prisma.InputJsonValue, createdById: actor.userId },
+      });
+      await tx.reconciliationRow.createMany({ data: rows.map((r) => toRowData(actor.tenantId, run.id, r)) });
+      // Open (or link) exception cases for actionable rows. Pending postings stay visible, no case yet.
+      const openCases = await tx.exceptionCase.findMany({ where: { tenantId: actor.tenantId, state: { notIn: ['RESOLVED', 'CANCELLED', 'PARTIALLY_RESOLVED'] } }, select: { id: true, reconRowKey: true } });
+      const openKeys = new Set(openCases.map((c) => c.reconRowKey));
+      let caseSeq = await tx.exceptionCase.count({ where: { tenantId: actor.tenantId } });
+      const skus = new Map((await tx.sku.findMany({ where: { tenantId: actor.tenantId }, select: { id: true, code: true, name: true } })).map((s) => [s.id, s]));
+      let opened = 0;
+      for (const r of rows) {
+        const actionable = CASE_CLASSES.includes(r.classification as ReconClass) || r.physicalState === 'MISMATCH';
+        const key = `${r.skuId}|${r.bucket}`;
+        if (!actionable || openKeys.has(key)) continue;
+        caseSeq++;
+        const sku = skus.get(r.skuId);
+        const ev = inp.events.filter((e) => e.skuId === r.skuId);
+        const hyps = traceHypotheses(r, ev, inp.counts.filter((c) => c.skuId === r.skuId), reports.filter((x) => x.skuId === r.skuId));
+        const c = await tx.exceptionCase.create({
+          data: {
+            tenantId: actor.tenantId,
+            caseNo: `EX-${String(caseSeq).padStart(4, '0')}`,
+            skuId: r.skuId,
+            clientId: r.clientId,
+            runId: run.id,
+            reconRowKey: key,
+            title: `${sku?.code ?? ''} ${r.classification === 'MATCHED' ? 'PHYSICAL_MISMATCH' : r.classification}`,
+            priority: r.classification === 'CONFIRMED_DIGITAL_DISCREPANCY' || r.physicalState === 'MISMATCH' ? 2 : 3,
+            rootCauseCode: hyps[0]?.code ?? null,
+            rootCauseStatus: hyps.length ? 'SUSPECTED' : 'UNKNOWN',
+            openedAt: actor.now,
+            hypotheses: { create: hyps.map((h) => ({ tenantId: actor.tenantId, code: h.code, status: h.code === 'UNEXPLAINED' ? 'UNKNOWN' : 'SUSPECTED', score: h.score, evidence: h.evidence as unknown as Prisma.InputJsonValue, missingInfo: h.missingInfo })) },
+            actions: { create: { tenantId: actor.tenantId, createdAt: actor.now, actorId: actor.userId, toState: 'OPEN', kind: 'OPENED_FROM_RECONCILIATION', note: null, data: { runId: run.id, classification: r.classification, physicalState: r.physicalState } } },
+          },
+        });
+        await audit(tx, actor, { entity: 'ExceptionCase', entityId: c.id, action: 'CASE_OPENED', next: { caseNo: c.caseNo, runId: run.id }, correlationId: actor.correlationId });
+        opened++;
+      }
+      await audit(tx, actor, { entity: 'ReconciliationRun', entityId: run.id, action: 'RECON_RUN_CREATED', next: { totals, casesOpened: opened, cutoff: inp.cutoff.toISOString() }, correlationId: actor.correlationId });
+      return { runId: run.id, reused: false, casesOpened: opened };
+    },
+    { timeout: 120_000 },
+  );
+}
+
+function toRowData(tenantId: string, runId: string, r: ReconRowResult): Prisma.ReconciliationRowCreateManyInput {
+  return {
+    tenantId,
+    runId,
+    skuId: r.skuId,
+    clientId: r.clientId,
+    status: r.bucket === 'OUTBOUND' ? 'STAGED' : (r.bucket as never),
+    erpQty: r.erpQty,
+    wmsQty: r.wmsQty,
+    physicalQty: r.physicalQty,
+    erpWmsDelta: r.erpWmsDelta,
+    wmsPhysDelta: r.wmsPhysDelta,
+    classification: r.classification,
+    physicalState: r.physicalState,
+    reasons: r.reasons as unknown as Prisma.InputJsonValue,
+    evidence: r.evidence as unknown as Prisma.InputJsonValue,
+    pendingDueAt: r.pendingDueAt,
+  };
+}
+
+export async function latestRun(tenantId: string) {
+  return db.reconciliationRun.findFirst({ where: { tenantId }, orderBy: { createdAt: 'desc' } });
+}

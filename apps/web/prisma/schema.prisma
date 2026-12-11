@@ -1,0 +1,752 @@
+// TALAFI data model. Quantities: integer base-UOM units. Money: integer halalas (SAR minor units).
+// Timestamps stored UTC. Every business table carries tenantId; reads/writes are scoped server-side.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OPS_MANAGER
+  INVENTORY_CONTROLLER
+  FLOOR_OPERATOR
+  SUPERVISOR
+  CLIENT_VIEWER
+  TENANT_ADMIN
+}
+
+enum Source {
+  ERP
+  WMS
+}
+
+enum ImportKind {
+  ERP_SNAPSHOT
+  WMS_SNAPSHOT
+  EVENTS
+  ORDERS
+  COUNTS
+  MONTHLY_METRICS
+}
+
+enum ImportStatus {
+  ACCEPTED
+  PARTIAL
+  REJECTED
+  DUPLICATE
+}
+
+// Canonical stock status semantics. Source statuses are mapped explicitly via InventoryStatusMapping.
+enum StockStatus {
+  SELLABLE
+  RESERVED
+  PICKED
+  STAGED
+  IN_TRANSIT
+  QUARANTINE
+  DAMAGED
+}
+
+enum SafetyClass {
+  FLOOR
+  UPPER_RACK
+  LIVE_AISLE
+}
+
+enum EventType {
+  RECEIPT
+  MOVE
+  PICK
+  ADJUSTMENT
+  DAMAGE
+  RETURN
+  ERP_POSTING
+}
+
+enum ReconClass {
+  MATCHED
+  PENDING_POSTING
+  OVERDUE_POSTING
+  SUSPECTED_DUPLICATE
+  CONFIRMED_DIGITAL_DISCREPANCY
+  MISSING_IN_ERP
+  MISSING_IN_WMS
+  NON_COMPARABLE
+}
+
+enum PhysicalState {
+  NONE
+  MATCHED
+  MISMATCH
+  STALE
+  PARTIAL
+}
+
+enum OrderStatus {
+  OPEN
+  ALLOCATED
+  PICKING
+  STAGED
+  SHIPPED
+  CANCELLED
+}
+
+enum CaseState {
+  OPEN
+  TRIAGED
+  VERIFICATION_ASSIGNED
+  EVIDENCE_RECEIVED
+  INVESTIGATION
+  CORRECTION_PROPOSED
+  AWAITING_APPROVAL
+  SOURCE_ACTION_PENDING
+  ACK_RECEIVED
+  REVERIFIED
+  RESOLVED
+  PARTIALLY_RESOLVED
+  BLOCKED_CLIENT_DECISION
+  CANCELLED
+}
+
+enum HypothesisStatus {
+  SUSPECTED
+  CONFIRMED
+  REJECTED
+  UNKNOWN
+}
+
+enum TaskKind {
+  ORDER_VERIFICATION
+  PREVENTIVE
+  RANDOM_AUDIT
+  MANDATORY
+}
+
+enum TaskStatus {
+  PROPOSED
+  ASSIGNED
+  IN_PROGRESS
+  SUBMITTED
+  RECOUNT_REQUESTED
+  DEFERRED_SAFETY
+  CANCELLED
+}
+
+enum ProposalStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+  EXPORTED
+  ACKNOWLEDGED
+}
+
+enum PlanStatus {
+  DRAFT
+  APPROVED
+  SUPERSEDED
+  REJECTED
+}
+
+enum ReportKind {
+  DAMAGE
+  RETURN
+}
+
+enum ReportStatus {
+  QUARANTINED
+  PENDING_INSPECTION
+  RELEASED_SELLABLE
+  RETURN_TO_VENDOR
+  WRITE_OFF_PROPOSED
+}
+
+model Tenant {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  isDemo    Boolean  @default(false)
+  scenario  String?
+  /// Frozen business clock for the synthetic demo tenant (reproducible demo); null = real time.
+  demoNow   DateTime?
+  createdAt DateTime @default(now())
+
+  sites       Site[]
+  clients     Client[]
+  memberships Membership[]
+}
+
+model Site {
+  id                 String   @id @default(uuid()) @db.Uuid
+  tenantId           String   @db.Uuid
+  code               String
+  name               String
+  nameAr             String
+  timezone           String   @default("Asia/Riyadh")
+  postingGraceMins   Int      @default(240)
+  physicalStaleHours Int      @default(72)
+  dispatchSlaHours   Int      @default(48)
+  correctionBufferMins Int    @default(60)
+  tenant             Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code])
+}
+
+model Client {
+  id       String @id @default(uuid()) @db.Uuid
+  tenantId String @db.Uuid
+  code     String
+  name     String
+  nameAr   String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code])
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  name         String
+  nameAr       String
+  passwordHash String
+  locale       String   @default("en")
+  isDemo       Boolean  @default(false)
+  qualifications String[] @default([])
+  createdAt    DateTime @default(now())
+
+  memberships Membership[]
+  sessions    Session[]
+}
+
+model Membership {
+  id       String  @id @default(uuid()) @db.Uuid
+  userId   String  @db.Uuid
+  tenantId String  @db.Uuid
+  siteId   String? @db.Uuid
+  clientId String? @db.Uuid // set for CLIENT_VIEWER: restricts reads to this client
+  role     Role
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant   Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId, role])
+}
+
+model Session {
+  id           String   @id // sha256(token) hex; raw token only in HttpOnly cookie
+  userId       String   @db.Uuid
+  membershipId String   @db.Uuid
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+  isDemo       Boolean  @default(false)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model LoginAttempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model Sku {
+  id            String  @id @default(uuid()) @db.Uuid
+  tenantId      String  @db.Uuid
+  clientId      String  @db.Uuid
+  code          String
+  name          String
+  nameAr        String
+  category      String
+  baseUom       String  @default("EA")
+  unitCostHalalas Int?  // null = cost unknown (excluded from value metrics and reported)
+  abcClass      String  @default("C")
+
+  @@unique([tenantId, code])
+  @@index([tenantId, clientId])
+}
+
+model SkuAlias {
+  id       String @id @default(uuid()) @db.Uuid
+  tenantId String @db.Uuid
+  source   Source
+  alias    String
+  skuId    String @db.Uuid
+  uom      String @default("EA")
+  factor   Int    @default(1) // alias UOM -> base units
+
+  @@unique([tenantId, source, alias])
+}
+
+model InventoryStatusMapping {
+  id        String      @id @default(uuid()) @db.Uuid
+  tenantId  String      @db.Uuid
+  source    Source
+  rawStatus String
+  status    StockStatus
+  netOfReservations Boolean @default(false) // true when the source already reports net available
+
+  @@unique([tenantId, source, rawStatus])
+}
+
+model Location {
+  id           String      @id @default(uuid()) @db.Uuid
+  tenantId     String      @db.Uuid
+  siteId       String      @db.Uuid
+  code         String
+  zone         String
+  aisle        String
+  level        Int
+  safetyClass  SafetyClass @default(FLOOR)
+  travelMins   Int         @default(2)
+  // Approved access window in minutes from shift start (null = any time in shift)
+  accessFromMin Int?
+  accessToMin   Int?
+  requiredQualification String? // e.g. REACH_TRUCK
+
+  @@unique([tenantId, code])
+}
+
+model ImportBatch {
+  id            String       @id @default(uuid()) @db.Uuid
+  tenantId      String       @db.Uuid
+  siteId        String       @db.Uuid
+  kind          ImportKind
+  fileName      String
+  checksum      String
+  schemaVersion String       @default("1")
+  cutoffAt      DateTime?
+  status        ImportStatus
+  rowCount      Int
+  acceptedCount Int
+  rejectedCount Int
+  duplicateOfId String?      @db.Uuid
+  createdById   String?      @db.Uuid
+  createdAt     DateTime     @default(now())
+
+  errors       ImportRowError[]
+  snapshotRows SnapshotRow[]
+
+  @@index([tenantId, kind, cutoffAt])
+  @@index([tenantId, checksum])
+}
+
+model ImportRowError {
+  id        String      @id @default(uuid()) @db.Uuid
+  batchId   String      @db.Uuid
+  rowNumber Int
+  field     String?
+  code      String
+  message   String
+  raw       Json
+  batch     ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+}
+
+model SnapshotRow {
+  id         String      @id @default(uuid()) @db.Uuid
+  tenantId   String      @db.Uuid
+  batchId    String      @db.Uuid
+  source     Source
+  skuId      String      @db.Uuid
+  clientId   String      @db.Uuid
+  locationId String?     @db.Uuid // null for ERP (warehouse scope)
+  status     StockStatus
+  rawStatus  String
+  quantity   Int
+  raw        Json
+  batch      ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, batchId, skuId])
+}
+
+model InventoryEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  tenantId      String    @db.Uuid
+  batchId       String    @db.Uuid
+  source        Source
+  sourceEventId String
+  businessRef   String?
+  type          EventType
+  skuId         String    @db.Uuid
+  locationId    String?   @db.Uuid
+  quantity      Int       // signed effect on on-hand at locationId (or warehouse for ERP)
+  effectiveAt   DateTime
+  recordedAt    DateTime
+  reversalOfSourceEventId String?
+  raw           Json
+
+  @@unique([tenantId, source, sourceEventId])
+  @@index([tenantId, skuId, effectiveAt])
+  @@index([tenantId, businessRef])
+}
+
+model Order {
+  id          String      @id @default(uuid()) @db.Uuid
+  tenantId    String      @db.Uuid
+  clientId    String      @db.Uuid
+  orderNo     String
+  customerRef String
+  status      OrderStatus
+  priority    Int         @default(3)
+  authorizedAt DateTime
+  dispatchDeadline DateTime
+  pickStartAt  DateTime
+  lines       OrderLine[]
+
+  @@unique([tenantId, orderNo])
+  @@index([tenantId, dispatchDeadline])
+}
+
+model OrderLine {
+  id         String      @id @default(uuid()) @db.Uuid
+  tenantId   String      @db.Uuid
+  orderId    String      @db.Uuid
+  lineNo     Int
+  skuId      String      @db.Uuid
+  quantity   Int
+  status     OrderStatus
+  order      Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  allocations Allocation[]
+  outcomes    DispatchOutcome[]
+  decisions   OrderDecision[]
+
+  @@unique([orderId, lineNo])
+  @@index([tenantId, skuId])
+}
+
+model Allocation {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  orderLineId String    @db.Uuid
+  skuId       String    @db.Uuid
+  locationId  String    @db.Uuid
+  quantity    Int
+  status      String    @default("ALLOCATED") // ALLOCATED | PICKED | STAGED | RELEASED
+  createdAt   DateTime  @default(now())
+  orderLine   OrderLine @relation(fields: [orderLineId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, skuId, locationId])
+}
+
+model DispatchOutcome {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  orderLineId String    @db.Uuid
+  shippedQty  Int
+  shortQty    Int
+  recordedAt  DateTime  @default(now())
+  recordedById String?  @db.Uuid
+  note        String?
+  orderLine   OrderLine @relation(fields: [orderLineId], references: [id], onDelete: Cascade)
+}
+
+model OrderDecision {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  orderLineId String    @db.Uuid
+  decision    String    // SHIP_PARTIAL | HOLD | REALLOCATE | CLIENT_DECISION_REQUIRED | CANCEL_REQUESTED
+  reason      String
+  decidedById String    @db.Uuid
+  createdAt   DateTime  @default(now())
+  orderLine   OrderLine @relation(fields: [orderLineId], references: [id], onDelete: Cascade)
+}
+
+model ReconciliationRun {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  siteId      String   @db.Uuid
+  cutoffAt    DateTime
+  erpBatchId  String?  @db.Uuid
+  wmsBatchId  String?  @db.Uuid
+  inputsHash  String
+  totals      Json
+  createdById String?  @db.Uuid
+  createdAt   DateTime @default(now())
+  rows        ReconciliationRow[]
+
+  @@unique([tenantId, inputsHash])
+  @@index([tenantId, cutoffAt])
+}
+
+model ReconciliationRow {
+  id             String        @id @default(uuid()) @db.Uuid
+  tenantId       String        @db.Uuid
+  runId          String        @db.Uuid
+  skuId          String        @db.Uuid
+  clientId       String        @db.Uuid
+  status         StockStatus
+  erpQty         Int?
+  wmsQty         Int?
+  physicalQty    Int?
+  erpWmsDelta    Int?
+  wmsPhysDelta   Int?
+  classification ReconClass
+  physicalState  PhysicalState
+  reasons        Json          // [{code, params}]
+  evidence       Json          // {eventIds:[], countIds:[], locations:[]}
+  pendingDueAt   DateTime?
+  affectedLines  Int           @default(0)
+  run            ReconciliationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, runId, classification])
+}
+
+model PhysicalCount {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  skuId       String   @db.Uuid
+  locationId  String   @db.Uuid
+  observedQty Int
+  /// Recorded (WMS) quantity at count time. Server-only: never sent to floor operators.
+  systemQtyAtCount Int?
+  countType   String   @default("BLIND_COUNT")
+  uom         String   @default("EA")
+  countedAt   DateTime
+  scope       String   @default("LOCATION") // a location count never proves warehouse totals
+  countedById String?  @db.Uuid
+  taskId      String?  @unique @db.Uuid
+  importBatchId String? @db.Uuid
+  blind       Boolean  @default(true)
+  safetyChecks Json?
+  idempotencyKey String? @unique
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId, skuId, locationId, countedAt])
+}
+
+model ExceptionCase {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @db.Uuid
+  caseNo         String
+  skuId          String    @db.Uuid
+  clientId       String    @db.Uuid
+  locationId     String?   @db.Uuid
+  runId          String?   @db.Uuid
+  reconRowKey    String?   // sku|status for linking across runs
+  title          String
+  state          CaseState @default(OPEN)
+  priority       Int       @default(3)
+  ownerId        String?   @db.Uuid
+  rootCauseCode  String?
+  rootCauseStatus HypothesisStatus @default(UNKNOWN)
+  inventoryResolution String? // narrative of inventory outcome
+  orderResolution String?
+  version        Int       @default(1)
+  openedAt       DateTime  @default(now())
+  resolvedAt     DateTime?
+  hypotheses     RootCauseHypothesis[]
+  actions        CaseAction[]
+  proposals      CorrectionProposal[]
+
+  @@unique([tenantId, caseNo])
+  @@index([tenantId, state])
+}
+
+model RootCauseHypothesis {
+  id          String           @id @default(uuid()) @db.Uuid
+  tenantId    String           @db.Uuid
+  caseId      String           @db.Uuid
+  code        String
+  status      HypothesisStatus @default(SUSPECTED)
+  score       Int              // deterministic evidence strength 0-100, ranking only
+  evidence    Json             // {eventIds:[], countIds:[], notes:[]}
+  missingInfo Json             // [string codes]
+  reviewedById String?         @db.Uuid
+  reviewReason String?
+  case        ExceptionCase    @relation(fields: [caseId], references: [id], onDelete: Cascade)
+}
+
+model CaseAction {
+  id        String        @id @default(uuid()) @db.Uuid
+  tenantId  String        @db.Uuid
+  caseId    String        @db.Uuid
+  actorId   String?       @db.Uuid
+  fromState CaseState?
+  toState   CaseState?
+  kind      String
+  note      String?
+  data      Json?
+  createdAt DateTime      @default(now())
+  case      ExceptionCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId, createdAt])
+}
+
+model CorrectionProposal {
+  id           String         @id @default(uuid()) @db.Uuid
+  tenantId     String         @db.Uuid
+  caseId       String         @db.Uuid
+  source       Source
+  skuId        String         @db.Uuid
+  locationId   String?        @db.Uuid
+  deltaQty     Int
+  reason       String
+  status       ProposalStatus @default(PROPOSED)
+  proposedById String         @db.Uuid
+  approvedById String?        @db.Uuid
+  decisionReason String?
+  exportedAt   DateTime?
+  ackMode      String?        // SIMULATED_ADAPTER | REIMPORT
+  ackBatchId   String?        @db.Uuid
+  ackAt        DateTime?
+  createdAt    DateTime       @default(now())
+  case         ExceptionCase  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+}
+
+model CountTask {
+  id          String     @id @default(uuid()) @db.Uuid
+  tenantId    String     @db.Uuid
+  planId      String?    @db.Uuid
+  caseId      String?    @db.Uuid
+  skuId       String     @db.Uuid
+  locationId  String     @db.Uuid
+  kind        TaskKind
+  status      TaskStatus @default(ASSIGNED)
+  assignedToId String?   @db.Uuid
+  durationMins Int
+  scheduledStartMin Int?
+  dueAt       DateTime?
+  deferReason String?
+  version     Int        @default(1)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([tenantId, assignedToId, status])
+}
+
+model FieldReport {
+  id          String       @id @default(uuid()) @db.Uuid
+  tenantId    String       @db.Uuid
+  kind        ReportKind
+  skuId       String       @db.Uuid
+  locationId  String       @db.Uuid
+  quantity    Int
+  reason      String
+  safeToHandle Boolean
+  status      ReportStatus
+  reportedById String      @db.Uuid
+  decidedById  String?     @db.Uuid
+  decisionNote String?
+  sourceAckAt  DateTime?
+  idempotencyKey String?   @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([tenantId, status])
+}
+
+model StaffShift {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  userId     String   @db.Uuid
+  shiftStart DateTime
+  shiftEnd   DateTime
+  countMinutes Int    // minutes released for verification work this shift
+
+  @@index([tenantId, shiftStart])
+}
+
+model VerificationPlan {
+  id           String     @id @default(uuid()) @db.Uuid
+  tenantId     String     @db.Uuid
+  policy       String     // DETERMINISTIC | ML_ENHANCED | LARGEST_GAP | ...
+  solver       String     // EXACT_TS | GREEDY_TS | CPSAT
+  solverStatus String     // OPTIMAL | FEASIBLE | TIMEOUT | INFEASIBLE
+  budgetMins   Int
+  inputsHash   String
+  input        Json
+  result       Json
+  status       PlanStatus @default(DRAFT)
+  createdById  String     @db.Uuid
+  approvedById String?    @db.Uuid
+  approvedAt   DateTime?
+  createdAt    DateTime   @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+model ModelVersion {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  version    String   @unique
+  algorithm  String
+  checksum   String
+  trainedAt  DateTime
+  dataMode   String   // SYNTHETIC
+  metrics    Json
+  card       Json
+  isActive   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model Prediction {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  modelVersion   String
+  skuId          String   @db.Uuid
+  locationId     String   @db.Uuid
+  asOf           DateTime
+  score          Float    // model output (probability-scale), see calibrated flag
+  calibrated     Boolean
+  rank           Int
+  features       Json
+  explanation    Json
+  dataQuality    Json
+  createdAt      DateTime @default(now())
+
+  @@index([tenantId, asOf])
+  @@index([tenantId, skuId, locationId])
+}
+
+model SimulationRun {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  label       String
+  saved       Boolean  @default(false)
+  status      String   // RUNNING | COMPLETED | FAILED | CANCELLED
+  config      Json
+  result      Json?
+  error       String?
+  createdById String?  @db.Uuid
+  createdAt   DateTime @default(now())
+  finishedAt  DateTime?
+
+  @@index([tenantId, createdAt])
+}
+
+model MonthlyMetric {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  month      String   // YYYY-MM
+  rootCause  String
+  causeStatus HypothesisStatus
+  oversoldLines Int
+  adjustmentCount Int
+  adjustmentGrossHalalas BigInt?
+  batchId    String   @db.Uuid
+
+  @@unique([tenantId, month, rootCause, causeStatus])
+}
+
+model AuditEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @db.Uuid
+  actorId       String?  @db.Uuid
+  actorRole     Role?
+  entity        String
+  entityId      String
+  action        String
+  prev          Json?
+  next          Json?
+  reason        String?
+  correlationId String
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, entity, entityId])
+}
