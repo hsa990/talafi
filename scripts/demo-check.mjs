@@ -5,7 +5,7 @@
 //   6. leaves a clean reset behind
 // It prints what it measured. It never asserts a fixed outcome: the documented figures are shown beside the
 // measured ones so a drift is visible instead of hidden. Exit code 1 on any failed step.
-// Options: TALAFI_URL (default http://localhost:3000), --runs N (default 2).
+// Options: TALAFI_URL (default http://localhost:3000), --runs N (default 2), TALAFI_RESET_TOKEN (hosted demo).
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { root, run, web } from './lib.mjs';
@@ -30,7 +30,17 @@ const api = async (s, method, url, body) => {
   if (!r.ok) throw new Error(`${method} ${url}: ${r.status} ${j?.code ?? ''}`);
   return j;
 };
-const reset = () => run('reset', 'npm', ['run', '--silent', 'demo:reset'], { cwd: root });
+// Local app: reset through the CLI. Hosted demo (Netlify): TALAFI_RESET_TOKEN makes it call the token-protected
+// reset route of the site under test instead, since its database is not reachable from here with write access.
+const RESET_TOKEN = process.env.TALAFI_RESET_TOKEN;
+const reset = RESET_TOKEN
+  ? async () => {
+      const r = await fetch(B + '/api/v1/demo/reset', { method: 'POST', headers: { authorization: `Bearer ${RESET_TOKEN}` } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(`remote reset: HTTP ${r.status} ${j.code ?? ''}`);
+      console.log(`[reset] remote reset in ${j.ms} ms`);
+    }
+  : () => run('reset', 'npm', ['run', '--silent', 'demo:reset'], { cwd: root });
 
 step(`TALAFI demo check against ${B}`);
 try {

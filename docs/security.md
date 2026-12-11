@@ -107,3 +107,19 @@ Nothing here claims compliance; it has not been verified by a qualified reviewer
 
 Shared-store or edge rate limiting and a database lock for the agent (for more than one instance), CSP nonces, Prisma 7, Python 3.10+ with upgraded Starlette and Pillow, HTTPS and HSTS at the edge, managed PostgreSQL with backups and restore drills, secret management, log shipping with alerts on `intelligence_unavailable` and 5xx, and an independent penetration test.
 
+
+## Hosted demo (Netlify), 2026-12-11
+
+- **Reset route** `POST /api/v1/demo/reset`:
+  - off unless `DEMO_MODE=true` and `DEMO_RESET_TOKEN` (32+ chars) is set; otherwise it returns 404;
+  - bearer token compared in constant time; without it, 401;
+  - not reachable through a session, so no role, admin included, can trigger it;
+  - one reset at a time;
+  - deletes and recreates only the demo tenant.
+- **Secrets:**
+  - `DEMO_RESET_TOKEN` is a Netlify secret in the production context, and locally sits in the git-ignored `.netlify/demo-reset-token` (mode 600).
+  - The build moves `apps/web/.env` aside, because `next build` would otherwise copy the laptop's database URL and intelligence token into the function bundle. This was caught on the first Netlify deploy and fixed before the site was seeded.
+  - Netlify Database credentials are injected by Netlify and never printed or stored in the repo.
+- **Exposure:** only the Next build is uploaded. Repo documents, fixtures, `.env` and the Prisma schema return 404 on the site.
+- **Weaker on serverless:** the in-process rate limits and the agent run lock apply per function instance. This was accepted because the data is synthetic.
+- **Public by choice:** the team's default Netlify login requirement was switched off for this one site, at the owner's request, for a public demo link.

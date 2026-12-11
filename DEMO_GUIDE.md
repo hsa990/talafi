@@ -128,6 +128,7 @@ The full product walk-through (control tower → three truths → exposure → p
 | **Odd times, no upcoming picks** | The business clock drifted since the reset | `npm run demo:reset` (or `npm run demo:check`) |
 | **Database down** | Health returns `down` (HTTP 503); pages error | Ctrl+C, then `npm start` again; the database restarts with its data |
 | **Production build problem** | — | `npm run dev` (dev mode, same data) and continue |
+| **Laptop works but its app won't start** | — | The public demo: https://talafi-demo.netlify.app/demo. It runs on the fallback solver, so quote **42 of 50** and **32 → 37 of 51** there. To start from 08:00, reset it (`DEPLOYMENT.md`, Netlify) |
 | **Laptop unusable** | — | Screenshots: `artifacts/screenshots/` (30 images, EN and AR; `13-shift-agent-*` and `14-plan-replan-en-1440.png` show the agent), the Arabic overview `docs/solution-ar/talafi-solution-ar.pdf`, and `PRESENTATION_FACTS.md` |
 
 ## 6. What is simulated, and what is not built
@@ -140,7 +141,7 @@ Say these out loud if asked. They are also labelled in the UI.
   - a language-model copilot (no key or budget was approved; the shift agent uses no LLM);
   - camera scanning;
   - offline sync for floor phones;
-  - a public deployment;
+  - a production deployment (the public link https://talafi-demo.netlify.app is a synthetic demo without the model service);
   - a penetration test.
 
 ## 7. After the demo

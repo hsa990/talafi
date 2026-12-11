@@ -6,6 +6,8 @@
 import { z, type ZodType } from 'zod';
 
 const BASE = process.env.INTELLIGENCE_URL ?? 'http://127.0.0.1:8008';
+/** INTELLIGENCE_URL=disabled: no intelligence service in this deployment (e.g. Netlify). Never probed; planning uses the TypeScript fallback. */
+const DISABLED = BASE === 'disabled';
 const TOKEN = process.env.INTELLIGENCE_TOKEN ?? '';
 
 export class IntelligenceUnavailable extends Error {
@@ -70,6 +72,7 @@ export function intelligenceStatus(): Promise<Status> {
 }
 
 async function probeStatus(): Promise<Status> {
+  if (DISABLED) return { status: 'unavailable', model: null, reason: 'NOT_CONFIGURED' };
   try {
     const ac = new AbortController();
     const t = setTimeout(() => ac.abort(), 1500);

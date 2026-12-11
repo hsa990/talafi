@@ -1,0 +1,22 @@
+# Netlify: public synthetic demo. See DEPLOYMENT.md, "Netlify".
+# Deploy from this laptop: npx netlify-cli deploy --build --prod
+[build]
+  base = "apps/web"
+  command = "node scripts/netlify-build.mjs"
+  # Resolved from the repo root by the CLI, so it repeats the base.
+  publish = "apps/web/.next-netlify"
+
+[build.environment]
+  # Own output dir so a build never collides with a running `next dev` (.next) or `npm start` (.next-build).
+  NEXT_DIST_DIR = ".next-netlify"
+  NODE_VERSION = "22"
+
+# Netlify Database applies these at deploy time with its own owner role (the build only gets a
+# read-only one). Prisma's migration folders already use the <number>_<name>/migration.sql layout.
+[database.migrations]
+  path = "apps/web/prisma/migrations"
+
+# Netlify's Next.js runtime (server rendering and API routes as functions). Declared because local
+# CLI builds do not add it automatically.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

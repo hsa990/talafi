@@ -19,3 +19,7 @@ next-env.d.ts.bak
 .claude/settings.local.json
 backups/
 .data/pg.before-restore-*
+.netlify/
+apps/web/.next-netlify/
+apps/web/.netlify/
+*.netlify-build-aside

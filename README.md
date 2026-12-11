@@ -4,6 +4,8 @@
 
 > AI anticipates, optimization prioritizes, deterministic evidence verifies, authorized people decide.
 
+**Try it:** https://talafi-demo.netlify.app/demo (synthetic data; planning runs on the labelled fallback solver there).
+
 **For judges and presenters:** [DEMO_GUIDE.md](DEMO_GUIDE.md) (how to run and present the demo, backup scenarios) · [PRESENTATION_FACTS.md](PRESENTATION_FACTS.md) (every figure, with its source) · [DEPLOYMENT.md](DEPLOYMENT.md) (run modes, environment, health, backup, rollback).
 
 Built for FLOW Hackathon 2026. **Every record in this repository is synthetic** (`Synthetic demo data / بيانات تجريبية`). There is no FLOW data, no client branding and no live integration.
@@ -112,7 +114,10 @@ infra/                    Docker Compose and Dockerfiles (written, not run: no D
 
 ## Deployment
 
-Local is the supported and verified target (`npm start`). Run modes, environment variables, health checks, backup and restore (`npm run db:backup` / `db:restore`), rollback and the fallback ladder are in [DEPLOYMENT.md](DEPLOYMENT.md). `infra/` holds a Compose stack that has never been run. Nothing has been deployed publicly. A public deployment needs:
+- **Local** (`npm start`) is the full stack used for the live demo.
+- **Public demo link:** https://talafi-demo.netlify.app. It is synthetic only, re-seeded every 3 hours, and has no model service, so plans use the labelled TypeScript fallback. Deploy with `npm run deploy:netlify`.
+
+Run modes, environment variables, health checks, backup and restore (`npm run db:backup` / `db:restore`), rollback, Netlify and the fallback ladder are in [DEPLOYMENT.md](DEPLOYMENT.md). `infra/` holds a Compose stack that has never been run. A deployment with real data needs:
 - HTTPS with `COOKIE_SECURE=true`;
 - `DEMO_MODE=false`, or an isolated demo-only tenant;
 - managed private PostgreSQL with backups;

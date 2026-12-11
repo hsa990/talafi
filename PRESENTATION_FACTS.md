@@ -27,7 +27,8 @@ TALAFI is an assurance layer beside the ERP and WMS. It finds where the systems 
 | Intelligence service (Python) stopped | All pages up. The planner falls back to the TypeScript solver, labelled `GREEDY_TS`/fallback. Morning plan **42 of 50** (175 min); agent **32 → 37 of 51**, 3 urgent lines, identical on 3 clean runs |
 | Intelligence service hung | Fallback in **1.6 s** (was 12 s before the readiness gate) |
 | Database stopped | `/api/health` returns `down` (503); after restart, servers reconnect without a restart |
-| No internet | No effect. Zero external calls |
+| No internet | No effect on the local demo. Zero external calls |
+| Hosted (Netlify, no model service) | Same fallback figures as above, measured on the live site on 3 clean resets: plan **42 of 50**, agent **32 → 37 of 51** |
 
 ## Trust and safety facts
 
@@ -69,7 +70,7 @@ One zone, read-only CSV exports, 4–6 weeks in shadow mode, with counts recorde
 - All figures are synthetic.
 - The agent's gain comes from **one** scenario, not a statistical evaluation.
 - The policy order could change on real stock behaviour.
-- No production deployment or penetration test.
+- No production deployment or penetration test. The public link (https://talafi-demo.netlify.app) is a synthetic demo with no model service: there, plans use the fallback solver (42 of 50; agent 32 → 37 of 51).
 - No offline sync for floor phones.
 - No LLM copilot.
 - Source acknowledgment is simulated.

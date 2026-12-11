@@ -1,0 +1,37 @@
+
+TALAFI demo check against https://talafi-demo.netlify.app
+  ✓ health: degraded · database ok · demo tenant present · intelligence unavailable · planner typescript_fallback · commit 6816ff4
+    note: intelligence service not ready, so plans use the TypeScript fallback (labelled in the UI). Start it with `npm run dev`/`npm start`.
+
+Demo accounts
+  ✓ manager (OPS_MANAGER) → /control-tower
+  ✓ controller (INVENTORY_CONTROLLER) → /control-tower
+  ✓ supervisor (SUPERVISOR) → /control-tower
+  ✓ operator (FLOOR_OPERATOR) → /field
+  ✓ operator2 (FLOOR_OPERATOR) → /field
+  ✓ client (CLIENT_VIEWER) → /orders
+  ✓ admin (TENANT_ADMIN) → /admin
+
+Pages by role
+  ✓ manager: /control-tower 200 835ms · /orders 200 520ms · /predict 200 387ms · /insights 200 443ms · /lab 200 461ms · /agent 200 512ms
+  ✓ controller: /reconciliation 200 486ms · /priority 200 265ms · /exceptions 200 299ms · /agent 200 257ms
+  ✓ supervisor: /priority 200 299ms · /exceptions 200 335ms
+  ✓ operator: /field 200 251ms
+  ✓ client: /orders 200 505ms
+  ✓ admin: /admin 200 643ms
+
+Morning plan from a clean reset (180 min, rules)
+  ✓ 42 of 50 order lines protected in 175 min · solver GREEDY_TS (FEASIBLE) · FALLBACK: INTELLIGENCE_UNAVAILABLE:NOT_CONFIGURED · largest-gap baseline 19 · 726 ms
+    documented (docs/demo-runbook.md): 42 of 50, baseline about 19–20
+
+Scenario I: mid-shift disruption + shift agent, 3 run(s), each from a clean reset
+  ✓ run 1: PROPOSED: 32 → 37 of 51 lines · choice REPLAN · solver GREEDY_TS · urgent lines gained 3 · lines given up 3 · 7278 ms
+  ✓ run 2: PROPOSED: 32 → 37 of 51 lines · choice REPLAN · solver GREEDY_TS · urgent lines gained 3 · lines given up 3 · 6604 ms
+  ✓ run 3: PROPOSED: 32 → 37 of 51 lines · choice REPLAN · solver GREEDY_TS · urgent lines gained 3 · lines given up 3 · 6671 ms
+  ✓ repeatable: 32->37
+    documented (docs/agent.md): PROPOSED, 38 → 41 of 52, 3 urgent lines, 1 line given up
+
+Leaving a clean demo state
+  ✓ demo tenant reset: business time 08:00, nothing proposed yet
+
+All checks passed. Ready to demo.

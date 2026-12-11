@@ -31,4 +31,4 @@ Hypotheses to test, not results:
 - **Do you write to our ERP or WMS?** Never. Corrections export as instructions. The case closes only after your next snapshot agrees.
 - **How long to start?** The CSV templates are in `docs/templates/`. Setup is one command on a laptop, so a shadow pilot needs exports, not integration work.
 - **Is the shift agent an LLM?** No. It is a deterministic orchestrator: permissioned tools, an exact solver and a fixed decision rule, with every step stored. No paid API, and nothing leaves the site. The tool registry could later be exposed over MCP with the same permissions.
-- **What is not built?** A language-model copilot, camera scanning, offline sync and a production deployment. See `docs/status.md`.
+- **What is not built?** A language-model copilot, camera scanning, offline sync and a production deployment (the public demo link is synthetic and runs without the model service). See `docs/status.md`.

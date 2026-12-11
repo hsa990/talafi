@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const csp = [
@@ -20,6 +21,15 @@ const config: NextConfig = {
   devIndicators: false,
   reactStrictMode: true,
   serverExternalPackages: ['@node-rs/argon2', '@prisma/client'],
+  // Repo root: the demo seed and the saved lab run read ../../fixtures and ../../artifacts at runtime,
+  // so a serverless bundle (Netlify) must carry them.
+  outputFileTracingRoot: path.join(process.cwd(), '..', '..'),
+  outputFileTracingIncludes: {
+    '/api/v1/demo/reset': ['../../fixtures/demo/**/*', '../../artifacts/lab/saved-run-v1.json'],
+    '/api/v1/lab/**': ['../../artifacts/lab/saved-run-v1.json'],
+    // Tracing follows only the binding for the build machine; Netlify Functions run linux-x64.
+    '/**': ['./node_modules/@node-rs/argon2-linux-x64-gnu/**'],
+  },
   async headers() {
     return [
       {

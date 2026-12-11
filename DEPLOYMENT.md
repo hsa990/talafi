@@ -1,6 +1,10 @@
 # Deployment
 
-**Supported target: one laptop or VM, run locally.** This is what the competition demo uses and what is verified. A container stack exists in `infra/` but has never been run (no Docker on the build machine). Nothing has been deployed publicly, and no paid service is used.
+There are two verified targets:
+- **Local (the live demo):** one laptop or VM, full stack including the CP-SAT planner and the model service.
+- **Netlify (public demo link):** https://talafi-demo.netlify.app, synthetic data only. It has no intelligence service, so planning uses the labelled TypeScript fallback. Details are in [Netlify](#netlify-public-demo-link) below.
+
+A container stack exists in `infra/` but has never been run (no Docker on the build machine). No paid service is used.
 
 ## Architecture
 
@@ -101,7 +105,8 @@ npm run db:restore -- backups/pg-<timestamp>.tar.gz
   | `6007e18` | Shift agent |
   | `220e6a7` | UI refinement and Arabic PDF |
   | `a548f65` | Security hardening |
-  | (this one) | Release tooling |
+  | `6816ff4` | Release tooling |
+  | (this one) | Netlify deployment |
 
 - **Schema:** migrations are forward-only. Rolling back across a migration needs the matching database snapshot, or a fresh `npm run setup` plus reseed for the demo.
 - **Data:** `npm run demo:reset` for the demo tenant; `db:restore` for anything else.
@@ -112,6 +117,77 @@ npm run db:restore -- backups/pg-<timestamp>.tar.gz
 2. If the build fails: `npm run dev`. Same data, hot reload.
 3. If Python fails: keep going. The planner and agent fall back and are labelled (`DEMO_GUIDE.md` §5 has the fallback figures).
 4. If the laptop fails: `artifacts/screenshots/` (30 PNGs, EN and AR), `docs/solution-ar/talafi-solution-ar.pdf` and `PRESENTATION_FACTS.md`.
+
+## Netlify (public demo link)
+
+**Live:** https://talafi-demo.netlify.app (project `talafi-demo`). Open `/demo` and pick a person. Deployed and verified on 2026-12-11.
+
+### What runs there
+
+| Part | On Netlify |
+|---|---|
+| Web app (pages, `/api/v1`, `/api/health`) | Netlify Functions via the Next.js runtime (`@netlify/plugin-nextjs`) |
+| Database | **Netlify Database** (managed Postgres, us-east-2). Netlify provisions it on deploy and applies `apps/web/prisma/migrations` itself; the app reads `NETLIFY_DB_URL` |
+| Demo data | Seeded at runtime by `POST /api/v1/demo/reset` (bearer `DEMO_RESET_TOKEN`), and **re-seeded every 3 hours** by the scheduled function `apps/web/netlify/functions/demo-reset.mts`, so the business clock is never more than 3 hours past 08:00. A reset ends any open demo session |
+| Intelligence service (model scoring, CP-SAT, simulator) | **Not deployed** (`INTELLIGENCE_URL=disabled`). Health reports `degraded`, planner `typescript_fallback`, reason `NOT_CONFIGURED`. Plans and the shift agent use the TypeScript solver, labelled `GREEDY_TS` and "fallback" on screen. Risk scores are not computed there, and the saved policy-lab run is shown as stored |
+
+Site environment variables: `DEMO_MODE=true`, `INTELLIGENCE_URL=disabled`, `COOKIE_SECURE=true`, `TALAFI_COMMIT`, plus `DEMO_RESET_TOKEN`, which is a secret in the production context. The same token is kept locally in `.netlify/demo-reset-token`, which is git-ignored with mode 600. Visitor access: the team requires a Netlify login on its sites by default, and this one site was switched to public.
+
+### Deploy
+
+One-time set-up:
+
+```bash
+npx netlify-cli login
+```
+
+```bash
+npx netlify-cli link --name talafi-demo
+```
+
+Each release:
+
+```bash
+npm run deploy:netlify
+```
+
+It builds on this machine (`netlify.toml`, `apps/web/scripts/netlify-build.mjs`), publishes to production, resets the demo tenant on the live site, and prints `/api/health`. The build:
+- generates the Prisma client with the Lambda engine (`binaryTargets` includes `rhel-openssl-3.0.x`);
+- adds the linux-x64 argon2 binding;
+- moves `apps/web/.env` aside so the laptop's database URL and service token never enter the bundle;
+- builds into `apps/web/.next-netlify`, so it never touches a running dev or production server.
+
+The Netlify Database login the build receives is **read-only**. That is why schema changes go through Netlify's own migration step and the seed runs at runtime.
+
+Rehearse against the live site:
+
+```bash
+TALAFI_URL=https://talafi-demo.netlify.app TALAFI_RESET_TOKEN="$(cat .netlify/demo-reset-token)" npm run demo:check -- --runs 3
+```
+
+Reset it by hand:
+
+```bash
+curl -X POST -H "authorization: Bearer $(cat .netlify/demo-reset-token)" https://talafi-demo.netlify.app/api/v1/demo/reset
+```
+
+### Verified on 2026-12-11
+
+| Check | Result |
+|---|---|
+| `/api/health` | `degraded` · database ok · demo tenant present · intelligence `NOT_CONFIGURED` · planner `typescript_fallback` |
+| Demo reset | about 5–6 s (seed through the real import and reconciliation services: 22 cases) |
+| `demo:check --runs 3` | all passed: 7 accounts, 14 role pages (250–840 ms), morning plan **42 of 50** in 175 min (`GREEDY_TS`, labelled fallback) vs baseline 19; agent **32 → 37 of 51**, 3 urgent lines, 3 given up, identical on 3 clean resets. Same figures as the local fallback rehearsal. Log: `artifacts/test-report/demo-check-netlify.log` |
+| Security headers | CSP, HSTS, `nosniff`, `X-Frame-Options: DENY` present |
+| Exposure | Repo files (`TALAFI_MASTER_IMPLEMENTATION.md`, fixtures, `.env`, Prisma schema, lab artifact) all 404. The reset route without a token returns 401 |
+
+### Limits of the hosted demo
+
+- **Numbers differ from the live demo.** With no CP-SAT, quote 32 → 37 here, never 38 → 41.
+- **Shared.** Anyone with the link acts in the same synthetic tenant until the next reset.
+- **Single-instance assumptions.** The per-user rate limits and the agent's run lock are in-process. On serverless they apply per function instance, so they are weaker than locally. The data is synthetic, so this was accepted for a demo.
+- **No data protection needed:** synthetic data only. Never point this deployment at real data (`DEMO_MODE=false` and the production items below first).
+- **Rollback:** redeploy an earlier commit with `npm run deploy:netlify`, or use **Publish deploy** on an earlier deploy in the Netlify UI. The schema is forward-only.
 
 ## Container host (untested)
 
