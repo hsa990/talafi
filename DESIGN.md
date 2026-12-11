@@ -69,8 +69,18 @@ Jade on white is 3.0:1, so jade is never small text. Text uses `--accent-ink`.
 
 - Tokens: `--ease-out: cubic-bezier(0.23,1,0.32,1)`, `--ease-drawer: cubic-bezier(0.32,0.72,0,1)`. Durations: press 120ms, hover/colour 150ms, popover 180ms, drawer/dialog 240ms enter / 180ms exit.
 - Allowed: button press scale(0.97), drawer slide from inline-end edge (mirrors in RTL), popover scale(0.97→1) from trigger origin, toast slide, skeleton shimmer off by default (static skeleton).
+- Route change: one 200ms opacity + 6px rise on the main column (`.route-in`), nothing staggered inside it. Data bars that encode a value may grow once on mount (`.bar-grow` 520ms, `.cause-bar` 240ms), from the logical start edge (right in RTL).
 - Never: page-load choreography, row-by-row table animation, chart entrance on repeat navigation, animation on keyboard-triggered command palette.
 - `prefers-reduced-motion`: transforms removed, opacity kept.
+
+## Presentation surfaces (`/presentation`, `/judges`)
+
+- Same identity, staged for a room: deep ground `#0B201D` / surface `#102D2B`, ivory ink `#F8F9F6`, jade `#569F8C` (bright `#7CC3AE` on dark), sand `#F1E9D7` for callouts. Record colours keep their meaning everywhere: ERP blue, WMS jade, shelf ochre. Tokens are `--p-*` in `globals.css`.
+- A fixed 1600×900 stage scaled to the screen, so a scene looks the same at 1280, 1440 and 1920 and on a projector. Type: Manrope and IBM Plex Sans Arabic, local files only; numbers in Manrope, isolated LTR inside Arabic.
+- The symbol: three records (ERP, WMS, shelf) converging into one decision. No fourth line leaves the node. It opens the TALAFI scene and closes the deck.
+- Provenance on every figure: *Live* (server response), *Replay · recorded* (captured run, with its time), *Synthetic* (simulation), *Target* (pilot hypothesis), *External* (cited source). Judge Evidence Mode uses the same tags.
+- Motion is presenter-driven: each build is one key press, nothing advances on its own. Timings: 100–180ms for controls and feedback, 180–300ms for panels and overlays, 350–650ms for scene builds and the drawn symbol; stagger 0.1–0.25s. `S` or reduced motion makes every build instant.
+- A number may tick once to its persisted value (600ms, skipped under reduced motion). Never on these surfaces: gradients, purple, glass blur, particles, glowing numbers, or any figure not read from a persisted run.
 
 ## States vocabulary
 

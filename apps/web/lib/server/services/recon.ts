@@ -166,3 +166,67 @@ function toRowData(tenantId: string, runId: string, r: ReconRowResult): Prisma.R
 export async function latestRun(tenantId: string) {
   return db.reconciliationRun.findFirst({ where: { tenantId }, orderBy: { createdAt: 'desc' } });
 }
+
+/**
+ * Evidence-time trace for one SKU (used by the investigation step). A blind count taken after the
+ * snapshot cutoff belongs to the next reconciliation run, so instead of waiting for tomorrow's exports this
+ * evaluates the same deterministic hypothesis rules on the evidence as it stood at each count: the WMS
+ * quantity recorded at that position when it was counted (snapshot rolled forward through imported
+ * events) against what was observed. Nothing is persisted here; the caller records what it uses.
+ */
+export async function traceForSku(actor: Actor, skuId: string) {
+  const counts = await db.physicalCount.findMany({ where: { tenantId: actor.tenantId, skuId, blind: true, countedAt: { lte: actor.now } }, orderBy: { countedAt: 'desc' } });
+  const latestByLoc = new Map<string, (typeof counts)[number]>();
+  for (const c of counts) if (!latestByLoc.has(c.locationId)) latestByLoc.set(c.locationId, c);
+  const latest = [...latestByLoc.values()];
+  const lr = await latestRun(actor.tenantId);
+  const recon = lr ? await db.reconciliationRow.findFirst({ where: { runId: lr.id, skuId, status: 'SELLABLE' } }) : null;
+  const locations = latest.map((c) => ({
+    locationId: c.locationId,
+    wmsQty: c.systemQtyAtCount,
+    countId: c.id,
+    observedQty: c.observedQty,
+    countedAt: c.countedAt.toISOString(),
+    rolledForwardQty: c.observedQty,
+    state: (c.systemQtyAtCount === null ? 'NOT_IN_WMS' : c.systemQtyAtCount === c.observedQty ? 'MATCHED' : 'MISMATCH') as 'MATCHED' | 'MISMATCH' | 'NOT_IN_WMS',
+  }));
+  const recorded = latest.reduce((s, c) => s + (c.systemQtyAtCount ?? 0), 0);
+  const observed = latest.reduce((s, c) => s + c.observedQty, 0);
+  const since = new Date(actor.now.getTime() - 14 * 86_400_000);
+  const events = await db.inventoryEvent.findMany({ where: { tenantId: actor.tenantId, skuId, effectiveAt: { gte: since, lte: actor.now } }, orderBy: { effectiveAt: 'asc' } });
+  const reports = await db.fieldReport.findMany({ where: { tenantId: actor.tenantId, skuId }, select: { id: true, kind: true, locationId: true, quantity: true, createdAt: true, sourceAckAt: true } });
+  const row: ReconRowResult = {
+    key: `${skuId}|SELLABLE`,
+    skuId,
+    clientId: recon?.clientId ?? '',
+    bucket: 'SELLABLE' as ReconRowResult['bucket'],
+    erpQty: recon?.erpQty ?? null,
+    wmsQty: recon?.wmsQty ?? null,
+    physicalQty: latest.length ? observed : null,
+    erpWmsDelta: recon?.erpWmsDelta ?? null,
+    wmsPhysDelta: latest.length ? recorded - observed : null,
+    classification: (recon?.classification ?? 'MATCHED') as ReconRowResult['classification'],
+    physicalState: locations.some((l) => l.state === 'MISMATCH') ? 'MISMATCH' : latest.length ? 'MATCHED' : 'NONE',
+    reasons: [],
+    pendingDueAt: null,
+    evidence: { eventIds: events.map((e) => e.id), countIds: latest.map((c) => c.id), locations },
+  } as unknown as ReconRowResult;
+  const inEvents = events.map((e) => ({ id: e.id, source: e.source, sourceEventId: e.sourceEventId, businessRef: e.businessRef, type: e.type, skuId: e.skuId, locationId: e.locationId, quantity: e.quantity, qty: e.quantity, effectiveAt: e.effectiveAt, recordedAt: e.recordedAt, reversalOfSourceEventId: e.reversalOfSourceEventId })) as unknown as InputEvent[];
+  const hypotheses = traceHypotheses(row, inEvents, latest as unknown as InputCount[], reports.map((r) => ({ ...r, kind: r.kind as 'DAMAGE' | 'RETURN' })));
+  const unackedDamage = reports.filter((r) => r.kind === 'DAMAGE' && !r.sourceAckAt).length;
+  const picks = events.filter((e) => e.type === 'PICK').length;
+  // What each rule looked at, so "unexplained" reads as "checked and not matched", never as "not checked".
+  const checks = [
+    { code: 'POSTING_DELAY', looked: 'ERP vs WMS classification', found: row.classification === 'PENDING_POSTING' || row.classification === 'OVERDUE_POSTING' },
+    { code: 'DUPLICATE_POSTING', looked: 'duplicate source events', found: row.classification === 'SUSPECTED_DUPLICATE' },
+    { code: 'UNRECORDED_DAMAGE', looked: `${unackedDamage} unacknowledged damage report(s)`, found: unackedDamage > 0 },
+    { code: 'WRONG_LOCATION', looked: `${latest.length} counted position(s)`, found: hypotheses.some((h) => h.code === 'WRONG_LOCATION') },
+    { code: 'PICK_QUANTITY_ERROR', looked: `${picks} pick event(s) in 14 days`, found: hypotheses.some((h) => h.code === 'PICK_QUANTITY_ERROR') },
+  ];
+  return {
+    row: { erp: row.erpQty, wms: row.wmsQty, recordedAtCount: latest.length ? recorded : null, observed: latest.length ? observed : null, difference: latest.length ? observed - recorded : null, physicalState: row.physicalState, classification: row.classification },
+    hypotheses,
+    checks,
+    eventsConsidered: events.length,
+  };
+}

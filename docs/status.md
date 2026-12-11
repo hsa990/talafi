@@ -1,6 +1,6 @@
 # TALAFI — status (implemented vs tested vs simulated vs unavailable)
 
-Last verified: 2026-12-11 on macOS arm64 (8 GB RAM), Node 26, Python 3.9.6, PostgreSQL 17 (embedded). All data is synthetic.
+Last verified: 2026-12-12 on macOS arm64 (8 GB RAM), Node 26, Python 3.9.6, PostgreSQL 17 (embedded). All data is synthetic.
 
 Legend: **Done** = built and exercised end to end · **Tested** = covered by automated tests (see `docs/test-report.md`) · **Simulated** = works against a simulated stand-in, labelled in the UI · **Not built** = absent, stated here so nobody assumes otherwise.
 
@@ -24,7 +24,8 @@ Legend: **Done** = built and exercised end to end · **Tested** = covered by aut
 
 Order decisions (hold, reallocate with verified stock, client decision) and dispatch outcomes are tracked separately from inventory resolution (scenario D test).
 
-Damage and returns: reported by operators, quarantined or pending inspection, disposed by a supervisor who did not raise the report (scenario H test). No automatic release to sellable.
+Damage and returns: reported by operators, quarantined or pending inspection, disposed by a supervisor who did not raise the report (scenario H test). No automatic release to sellable. Own page `/returns` (2026-12-12): queue, held units, unsafe count, decided history; controllers and managers see it read-only.
+Exceptions page groups open cases by likely root cause (clickable filter, 2026-12-12).
 
 ## Platform
 
@@ -34,8 +35,9 @@ Damage and returns: reported by operators, quarantined or pending inspection, di
 | Tenant scoping from the session on every read and write | Done, Tested (integration tenant isolation) |
 | Append-only audit (DB trigger rejects UPDATE/DELETE; demo reset is the single, session-flagged exception) | Done, Tested |
 | Error shape `{code,message,fieldErrors,requestId}` | Done, Tested |
-| English and Arabic (RTL), every page | Done, Tested (E2E renders all 11 routes, plus sign-in, case detail and the blind-count screen, in both languages with no raw keys) |
-| Accessibility: axe WCAG 2 A/AA, no serious or critical violations on 14 screens × 2 locales | Tested |
+| English and Arabic (RTL), every page | Done, Tested (E2E renders all 13 app routes, `/presentation` and `/judges`, plus sign-in, case detail and the blind-count screen, in both languages with no raw keys) |
+| Accessibility: axe WCAG 2 A/AA, no serious or critical violations on 18 screens × 2 locales | Tested (2026-12-12) |
+| Responsive sweep: 1920×1080, 1440×900, 1280×720, 820×1180, 390×844, EN and AR, no horizontal overflow on 7 key surfaces | Tested (`tests/e2e/viewports.spec.ts`) |
 | Mobile-first field app | Done (screenshots at 390 px) |
 | `npm run setup`, `npm run dev`, `npm run demo:reset` | Done, run on this machine |
 | Production build (`next build`), strict typecheck, ESLint | Pass |
@@ -45,7 +47,10 @@ Damage and returns: reported by operators, quarantined or pending inspection, di
 
 | Item | Status |
 |---|---|
-| TALAFI Copilot (Anthropic tool-calling agent) | **Not built.** No API key or budget was approved. There is no chat UI, so nothing pretends to be live AI. Deterministic evidence (case hypotheses, timelines, drivers) covers the investigation need |
+| Presentation Mode | **Built (2026-12-12).** `/presentation` (public; every figure synthetic and persisted). Seven scenes, 290 s budgets (20/35/40/75/45/45/30). Presenter-controlled builds, never auto-advances (E2E). Keys: →/Space/PageDown, ←, 1–7, F fullscreen, P pause, L language (keeps scene and step, E2E), S skip motion, N notes, V presenter view (`?view=presenter`, notes, timer, next scene), G grid, D product, J judges, M live/replay, ?, R R restart. Scene 4 runs the real walkthrough API on the demo tenant (`/api/v1/demo/walkthrough`, demo sessions and three roles only, E2E); offline replay from `lib/presentation/replay.json` (captured 2026-12-11 21:15 UTC). State is local to the browser; the back pill in the app returns to the same scene |
+| Judge Evidence Mode | **Built (2026-12-12).** `/judges` (public). 15 Q&A entries plus evidence topics, tags implemented / simulated / external / awaiting validation, EN/AR. Local search answers well under 3 s (E2E) and shows its own match time |
+| Pitch decks | **Rebuilt (2026-12-12)** to match the 7 scenes: `presentation/TALAFI-pitch-EN/AR.pptx` + PDF, 7 scene slides and 15 backup slides, notes with timings, generated from `presentation/build/content.js`; scripts regenerated. Validated with the pptx skill validator and rendered to check |
+| TALAFI Copilot | **Built (2026-12-12).** `/copilot` + `POST /api/v1/copilot`, roles OPS_MANAGER, INVENTORY_CONTROLLER, SUPERVISOR. Six read-only, tenant-scoped tools (order exposure, risk ranking, open cases by cause, reconciliation summary, plan status, SKU detail); no write tool exists. Default is **evidence mode**: a deterministic EN/AR router fills fixed templates from tool results and cites the source pages, no LLM. Claude (`claude-opus-5-5`, manual tool loop) runs only when `COPILOT_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` are set server-side; any provider failure falls back to evidence mode. Not configured in this repo or the demo; tests use a mocked SDK (`tests/integration/copilot.test.ts`, 9 tests) |
 | Camera barcode scan | **Not built.** Manual entry only. No hardware needed |
 | Offline queue | **Not built.** Failed submits show an explicit retry; the idempotency key makes retries safe |
 | Photos on damage reports | Not built |

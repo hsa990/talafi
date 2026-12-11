@@ -198,7 +198,7 @@ function ReportForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-function Dispositions({ reports }: { reports: FieldReportRow[] }) {
+export function Dispositions({ reports, canDecide = true }: { reports: FieldReportRow[]; canDecide?: boolean }) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const toast = useToast();
@@ -231,7 +231,7 @@ function Dispositions({ reports }: { reports: FieldReportRow[] }) {
                 <span className="ms-auto text-meta text-ink-3">{r.reportedBy ? (locale === 'ar' ? r.reportedBy.nameAr : r.reportedBy.name) : ''} · {fmtDateTime(r.createdAt, locale)}</span>
               </div>
               <p className="text-body text-ink-2">{r.reason}{!r.safeToHandle && <span className="ms-2 font-semibold text-danger">{t('field.notSafe')}</span>}</p>
-              {r.mine ? <p className="text-dense text-ink-3">{t('field.ownReport')}</p> : (
+              {r.mine ? <p className="text-dense text-ink-3">{t('field.ownReport')}</p> : !canDecide ? <p className="text-dense text-ink-3">{t('returns.supervisorDecides')}</p> : (
                 <>
                   <div><Label htmlFor={`n-${r.id}`}>{t('field.inspectionNote')}</Label><input id={`n-${r.id}`} className={inputCls} value={note[r.id] ?? ''} onChange={(e) => setNote({ ...note, [r.id]: e.target.value })} /></div>
                   <div className="flex flex-wrap gap-2">

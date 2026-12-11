@@ -4,14 +4,16 @@ const fs = require('fs');
 const path = require('path');
 const CONTENT = require('./content');
 
-const ORDER = ['cover', 'problem', 'gap', 'layer', 'demo', 'agent', 'evidence', 'trust', 'pilot', 'close',
-  'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10', 'b11', 'b12'];
+// Same order as build-deck.js: 7 pitch scenes (Presentation Mode), then backup.
+const ORDER = ['hook', 'drift', 'layer', 'demo', 'evidence', 'rollout', 'close',
+  'b1', 'b2', 'b3', 'b4', 'agent', 'trust', 'pilot', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10', 'b11', 'b12'];
+const PITCH = 7;
 
 const T = {
   en: {
     title: 'TALAFI pitch: timed script and presenter notes',
     intro: [
-      'Format: 5 minutes of pitch, then 2 minutes of questions. Slides 1 to 10 are the pitch; slides 11 to 22 are backup for questions or a failed demo.',
+      'Format: 5 minutes, then 2 minutes of questions. The pitch is 290 seconds over 7 slides, one per Presentation Mode scene (/presentation); slides 8 to 22 are backup for questions or a failed demo.',
       'Generated from `presentation/build/content.js`, the same source as the decks. Edit there and run `node make-scripts.js`.',
       'Rules while speaking: every figure is from the synthetic demo warehouse or the simulation unless the slide cites an outside source. Pilot targets are hypotheses, never results.',
     ],
@@ -24,7 +26,7 @@ const T = {
   ar: {
     title: 'عرض تلافي: النص المؤقّت وملاحظات المقدّم',
     intro: [
-      'المدة: 5 دقائق للعرض، ثم دقيقتان للأسئلة. الشرائح 1 إلى 10 هي العرض، والشرائح 11 إلى 22 احتياطية للأسئلة أو لتعطل العرض الحي.',
+      'المدة: 5 دقائق، ثم دقيقتان للأسئلة. العرض 290 ثانية على 7 شرائح، شريحة لكل مشهد في وضع العرض (/presentation)، والشرائح 8 إلى 22 احتياطية للأسئلة أو لتعطل العرض الحي.',
       'هذا الملف مولَّد من `presentation/build/content.js`، المصدر نفسه للعرضين. عدّل هناك ثم شغّل `node make-scripts.js`.',
       'قواعد أثناء العرض: كل رقم من المستودع التجريبي أو المحاكاة ما لم تذكر الشريحة مصدراً خارجياً. أهداف التجربة فرضيات وليست نتائج.',
     ],
@@ -50,13 +52,13 @@ function onSlide(c) {
 for (const lang of ['en', 'ar']) {
   const C = CONTENT[lang], t = T[lang];
   const out = [`# ${t.title}`, '', ...t.intro.map((l) => `- ${l}`), '', `## ${t.timed}`, '', t.cols, '| --- | --- | --- |'];
-  ORDER.slice(0, 10).forEach((k, i) => {
+  ORDER.slice(0, PITCH).forEach((k, i) => {
     const c = C[k];
     out.push(`| ${timing(c.notes)} | ${i + 1}. ${heading(c).replace(/\|/g, '/')} | ${firstLine(c.notes).replace(/\|/g, '/')} |`);
   });
   out.push('', `## ${t.notes}`, '', `### ${t.pitch}`, '');
   ORDER.forEach((k, i) => {
-    if (i === 10) out.push(`### ${t.backup}`, '');
+    if (i === PITCH) out.push(`### ${t.backup}`, '');
     const c = C[k];
     out.push(`#### ${t.slide} ${i + 1}: ${heading(c)}`, '');
     const tm = timing(c.notes);

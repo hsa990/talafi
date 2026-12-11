@@ -1,12 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import {
   Activity, BarChart3, ClipboardCheck, FlaskConical, GitCompareArrows, Languages, ListChecks, LogOut, Menu as MenuIcon, PackageSearch, Radar, Search, Settings2, ShieldAlert, UserRound, X,
-  Workflow,
+  Workflow, PackageX, MessagesSquare, Presentation, BookOpenCheck, ArrowLeft,
 } from 'lucide-react';
 import { useI18n } from '@/components/i18n';
 import { Mark, Wordmark } from '@/components/brand/mark';
@@ -14,7 +14,7 @@ import { cx, Kbd } from '@/components/ui/primitives';
 import { api } from '@/lib/client-api';
 import type { NavItem } from '@/lib/nav';
 
-const ICONS = { tower: Radar, recon: GitCompareArrows, orders: PackageSearch, predict: Activity, priority: ListChecks, agent: Workflow, cases: ShieldAlert, field: ClipboardCheck, insights: BarChart3, lab: FlaskConical, admin: Settings2 };
+const ICONS = { tower: Radar, recon: GitCompareArrows, orders: PackageSearch, predict: Activity, priority: ListChecks, agent: Workflow, cases: ShieldAlert, field: ClipboardCheck, insights: BarChart3, lab: FlaskConical, admin: Settings2, returns: PackageX, copilot: MessagesSquare };
 
 export interface ShellInfo {
   userName: string;
@@ -68,6 +68,43 @@ function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => v
   );
 }
 
+/** Entry points to the two presentation surfaces; full-page navigation because they live outside the app shell. */
+function PresentLinks() {
+  const { t } = useI18n();
+  const cls = 'flex items-center gap-3 h-9 px-3 rounded-control text-body font-medium text-nav-ink/85 hover:bg-nav-hover hover:text-white transition-colors duration-150';
+  return (
+    <div className="border-t border-white/10 pt-3">
+      <p className="px-3 mb-1 text-meta text-nav-muted">{t('present.group')}</p>
+      <a href="/presentation" className={cls}><Presentation className="size-4 shrink-0 text-nav-muted" aria-hidden /><span className="truncate">{t('present.presentation')}</span></a>
+      <a href="/judges" className={cls}><BookOpenCheck className="size-4 shrink-0 text-nav-muted" aria-hidden /><span className="truncate">{t('present.judges')}</span></a>
+    </div>
+  );
+}
+
+/** Shown only after the presenter jumped from the deck into the product; returns to the same scene. */
+function readDeckScene(): number | null {
+  try {
+    const s = JSON.parse(localStorage.getItem('talafi.presentation.v1') ?? 'null') as { v?: number; away?: boolean; scene?: number } | null;
+    return s?.v === 1 && s.away ? (s.scene ?? 0) + 1 : null;
+  } catch {
+    return null; // no saved deck
+  }
+}
+const noSubscribe = () => () => {};
+
+function BackToPresentation() {
+  const { t } = useI18n();
+  const scene = useSyncExternalStore(noSubscribe, readDeckScene, () => null);
+  if (scene === null) return null;
+  return (
+    <a href="/presentation" className="back-pill press no-print fixed bottom-5 end-5 z-40 inline-flex items-center gap-2 h-11 ps-3.5 pe-4 rounded-full bg-primary text-white shadow-float text-dense font-semibold hover:bg-[#0b201d]">
+      <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
+      {t('present.back', { n: scene })}
+      <kbd className="ms-1 rounded-[4px] bg-white/15 px-1.5 text-meta font-semibold">B</kbd>
+    </a>
+  );
+}
+
 function Brand() {
   return (
     <Link href="/" className="flex items-center gap-2.5 px-3 h-14 text-white rounded-control">
@@ -90,7 +127,13 @@ function CommandPalette({ items, open, setOpen }: { items: NavItem[]; open: bool
     const extra: typeof base = [];
     if (/^ex-?\d+/i.test(term)) extra.push({ id: 'case', label: t('cmd.openCase', { id: term.toUpperCase() }), hint: t('cmd.search'), run: () => router.push(`/exceptions?q=${encodeURIComponent(term.toUpperCase())}`) });
     if (/^(sku-|so-)/i.test(term)) extra.push({ id: 'find', label: t('cmd.findRef', { id: term.toUpperCase() }), hint: t('cmd.search'), run: () => router.push(`/reconciliation?q=${encodeURIComponent(term.toUpperCase())}`) });
-    return [...extra, ...base.filter((c) => !term || c.label.toLowerCase().includes(term))];
+    const go = (href: string) => () => { window.location.href = href; };
+    const present = [
+      { id: '/presentation', label: t('present.presentation'), hint: t('present.hint'), run: go('/presentation') },
+      { id: '/presentation?view=presenter', label: t('present.presenterView'), hint: t('present.hint'), run: go('/presentation?view=presenter') },
+      { id: '/judges', label: t('present.judges'), hint: t('present.hint'), run: go('/judges') },
+    ];
+    return [...extra, ...[...base, ...present].filter((c) => !term || c.label.toLowerCase().includes(term))];
   }, [items, q, router, t]);
   return (
     <Dialog.Root open={open} onOpenChange={(v) => { setOpen(v); if (!v) setQ(''); }}>
@@ -149,6 +192,12 @@ export function Shell({ items, info, children }: { items: NavItem[]; info: Shell
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
+      const tgt = e.target as HTMLElement | null;
+      const typing = !!tgt && (tgt.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(tgt.tagName));
+      if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'b' && document.querySelector('.back-pill')) {
+        window.location.href = '/presentation';
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCmd((v) => !v);
@@ -181,6 +230,7 @@ export function Shell({ items, info, children }: { items: NavItem[]; info: Shell
         <div className="mt-3 flex-1 overflow-auto scroll-quiet">
           <NavList items={items} />
         </div>
+        <PresentLinks />
         {info.isDemo && <p className="mx-3 mt-3 text-meta leading-snug text-nav-muted">{t('shell.demoFootnote')}</p>}
       </aside>
 
@@ -258,8 +308,9 @@ export function Shell({ items, info, children }: { items: NavItem[]; info: Shell
         </header>
 
         <main id="main" tabIndex={-1} className="flex-1 min-w-0 px-4 py-5 lg:px-6 lg:py-6 outline-none">
-          {children}
+          <div key={path} className="route-in">{children}</div>
         </main>
+        <BackToPresentation />
       </div>
 
       <Dialog.Root open={drawer} onOpenChange={setDrawer}>
@@ -276,6 +327,7 @@ export function Shell({ items, info, children }: { items: NavItem[]; info: Shell
             <div className="mt-3">
               <NavList items={items} onNavigate={() => setDrawer(false)} />
             </div>
+            <div className="mt-5"><PresentLinks /></div>
             {info.isDemo && <p className="mx-3 mt-6 text-meta text-nav-muted">{t('shell.demoLabel')}</p>}
           </Dialog.Content>
         </Dialog.Portal>

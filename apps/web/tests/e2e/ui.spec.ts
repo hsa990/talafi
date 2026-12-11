@@ -15,6 +15,8 @@ const PAGES: [string, string, string][] = [
   ['TENANT_ADMIN', 'admin', '/admin'],
   ['FLOOR_OPERATOR', 'operator', '/field'],
   ['CLIENT_VIEWER', 'client', '/orders'],
+  ['SUPERVISOR', 'supervisor', '/returns'],
+  ['INVENTORY_CONTROLLER', 'controller', '/copilot'],
 ];
 
 test('demo entry lists every role and signs in', async ({ page }) => {
@@ -41,7 +43,31 @@ for (const locale of ['en', 'ar'] as const) {
       if (locale === 'ar') await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
       // Untranslated keys render as dotted paths such as "plan.title".
       const text = await page.locator('main').innerText();
-      expect(text, 'raw i18n key on page').not.toMatch(/\b(?:apiError|tower|recon|plan|case|cases|field|predict|lab|reports|admin|enum|feature|policy|metric|agent)\.[a-zA-Z_]+\b/);
+      expect(text, 'raw i18n key on page').not.toMatch(/\b(?:apiError|tower|recon|plan|case|cases|field|predict|lab|reports|admin|enum|feature|policy|metric|agent|returns|copilot|present)\.[a-zA-Z_]+\b/);
+      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+      const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      expect(serious.map((v) => `${v.id}: ${v.nodes.length} nodes (${v.nodes[0]?.target.join(' ')})`)).toEqual([]);
+      expect(errors).toEqual([]);
+      await ctx.close();
+    });
+  }
+}
+
+// Presentation Mode and Judge Evidence Mode are public, full-screen surfaces outside the app shell.
+for (const locale of ['en', 'ar'] as const) {
+  for (const path of ['/presentation', '/judges']) {
+    test(`${path} (${locale}): renders, no console errors, no serious axe violations`, async ({ browser }) => {
+      const ctx = await browser.newContext({ locale: locale === 'ar' ? 'ar-SA' : 'en-US', viewport: { width: 1920, height: 1080 } });
+      await ctx.addCookies([{ name: 'talafi_locale', value: locale, url: process.env.E2E_URL ?? 'http://localhost:3000' }]);
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.addInitScript(() => localStorage.removeItem('talafi.presentation.v1'));
+      const res = await page.goto(path);
+      expect(res?.status()).toBeLessThan(400);
+      await page.waitForTimeout(700);
+      if (locale === 'ar') await expect(page.locator('[dir="rtl"]').first()).toBeAttached();
       const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
       const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
       expect(serious.map((v) => `${v.id}: ${v.nodes.length} nodes (${v.nodes[0]?.target.join(' ')})`)).toEqual([]);

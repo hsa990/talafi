@@ -118,8 +118,8 @@ export async function seedDemo(opts: { reset: boolean; log?: (s: string) => void
   // Scenario H: field evidence already in flight this morning.
   const sku90 = await db.sku.findFirstOrThrow({ where: { tenantId: tenant.id, code: 'SKU-70090' } });
   const loc90 = await db.location.findFirstOrThrow({ where: { tenantId: tenant.id, code: 'M-12-01' } });
-  await createFieldReport(actor('operator2', new Date('2026-12-11T04:40:00Z')), { kind: 'RETURN', skuId: sku90.id, locationId: loc90.id, quantity: 1, reason: 'CUSTOMER_RETURN_UNOPENED', safeToHandle: true, idempotencyKey: 'seed-ret-1' });
-  await createFieldReport(actor('operator2', new Date('2026-12-11T04:45:00Z')), { kind: 'DAMAGE', skuId: sku90.id, locationId: loc90.id, quantity: 1, reason: 'TORN_PACKAGING', safeToHandle: true, idempotencyKey: 'seed-dmg-1' });
+  await createFieldReport(actor('operator2', new Date('2026-12-11T04:40:00Z')), { kind: 'RETURN', skuId: sku90.id, locationId: loc90.id, quantity: 1, reason: 'Customer return, box unopened', safeToHandle: true, idempotencyKey: 'seed-ret-1' });
+  await createFieldReport(actor('operator2', new Date('2026-12-11T04:45:00Z')), { kind: 'DAMAGE', skuId: sku90.id, locationId: loc90.id, quantity: 1, reason: 'Outer carton torn at the pick face', safeToHandle: true, idempotencyKey: 'seed-dmg-1' });
 
   await syncModelRegistry();
   const pr = await refreshPredictions(actor('controller')).catch((e: Error) => ({ error: e.message }));

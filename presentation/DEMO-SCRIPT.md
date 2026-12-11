@@ -1,59 +1,42 @@
-# TALAFI live demo script (2 minutes, slide 5)
+# TALAFI live demo script (75 seconds, scene 4)
 
-The demo fills 1:30 to 3:30 of the 5-minute pitch. It has five stops of 20 to 30 seconds each. Everything on screen is synthetic and labelled *Synthetic demo data / بيانات تجريبية*.
+The live demo is scene 4 of Presentation Mode (`/presentation`), from 1:35 to 2:50 of the 290-second pitch. It walks one SKU through five server steps on the synthetic demo tenant, then shows the impact. Every figure on screen comes from the server response, and the scene is labelled *Synthetic demo data / بيانات تجريبية*. Slide 4 of the decks shows the same steps if you present from PowerPoint.
 
 Full runbook and every failure mode: [`DEMO_GUIDE.md`](../DEMO_GUIDE.md). This page is the stage version only.
 
 ## 30 minutes before
 
-1. `npm start` (production build). In a second terminal: `npm run demo:check`. The last line must read `All checks passed. Ready to demo.`
-2. Right before going on stage, prepare the disruption (the fast path):
+1. `npm start` (production build) or `npm run dev`. In a second terminal: `npm run demo:check`. The last line must read `All checks passed. Ready to demo.`
+2. Run `npm run demo:reset` so the walkthrough starts from the seeded morning. Run it again after any rehearsal that went through scene 4 live.
+3. Open `/presentation` full screen (press F). If you have a second screen, press V for the presenter view: notes, the timer with each scene's budget, and the next scene.
+4. Zoom 100 %, notifications off, laptop on power. Keep `/judges` in a second tab for questions.
 
-   ```bash
-   cd apps/web && node scripts/scenario-disruption.mjs
-   ```
+The deck never moves on its own. → / Space / PageDown advances one step; ← goes back; 1 to 7 jump to a scene; L switches English and Arabic and keeps your place; ? lists every key.
 
-   As the real roles, the script approves the morning plan, submits two counts, defers one count for safety and imports the urgent order. It stops before the agent.
-3. Open three browser windows, each signed in from `/demo`:
-   - A: **Noura Al-Harbi**, inventory controller, on `/control-tower`;
-   - B: **Khalid Al-Otaibi**, supervisor, on `/priority`;
-   - C: **Omar Al-Zahrani**, floor operator, on `/field` at phone width (390 px).
-4. Zoom 100 %, notifications off, laptop on power. Keep the backup slides (11 to 14) one click away.
+## The steps of scene 4
 
-Because the disruption script already approved the morning plan, stop 3 shows the approved plan and its numbers. You do not need to click Propose live.
-
-## The five stops
-
-| Time | Window and page | Do | Say (one or two sentences) |
-| --- | --- | --- | --- |
-| 1:30 | A `/control-tower` | Point at the summary bar | "Eight o'clock. Thirty of fifty-seven open lines need evidence before pick, and nine units are confirmed short. Each row says why." |
-| 1:50 | A `/reconciliation` | Open SKU-70015 | "Your example: ERP 15, WMS 12, shelf 10. We show all three and label the gap. If a figure is missing, it says Not counted, never zero." |
-| 2:15 | B `/priority` | Point at the plan card and the timeline | "With 180 counting minutes and the same two operators, the exact solver protects 42 of 50 lines. Counting the biggest gaps first protects 19. The plan only reaches the floor after a different person approves it." |
-| 2:40 | C `/field` | Open a task, tick both safety checks | "The operator never sees the expected quantity. The count stays locked until the safety checks are ticked, and deferring for safety is one tap with no penalty." |
-| 3:00 | A `/agent`, then B `/priority` | Click **Run shift agent**. Point at *Order lines protected*. Switch to B and click **Approve** | "Mid-shift, a count was deferred and an urgent order arrived. Carrying on protects 38 of 52, free minutes alone 39, the re-plan 41 with all three urgent lines, and it shows the one line it gives up. The agent cannot approve. Khalid does." |
-| 3:30 | Back to slides | Slide 6 | Continue with the slide 6 notes. |
-
-### What to point at on `/agent`
-
-- The notice *Since the morning plan was approved: the shift has changed*.
-- The steps in order: read changes, pair exports, reconcile (reused), exposure, top-up option 39, re-plan option 41, Decision, Propose draft, Stop and hand to a supervisor.
-- **Order lines protected**: 38, 39, **41 of 52**; SO-30001 and SO-30002 in green; one line given up in red.
-- On B `/priority`: the mid-shift notice reads kept 18, moved 2, cancelled 2, added 4.
-
-### Optional proof, only if time allows (about 10 seconds)
-
-In window A, try to approve the draft. The request is refused because the proposer cannot approve.
+| Step | What the screen shows (from the API) | Say (one sentence) |
+| --- | --- | --- |
+| 1. Risk | SKU-70022 at M-06-01: ERP 20, WMS 20, shelf not counted for 42 days; model rank 12 of 86; three orders need 18 units | "ERP and WMS agree, so reconciliation sees nothing wrong, but the model ranks this position 12 of 86." |
+| 2. Plan | Exact solver: 42 of 50 at-risk lines in 180 minutes, against 19 for biggest gaps first; this position is in the plan | "Same minutes, same two operators: 42 lines protected instead of 19, and this position is in the plan." |
+| 3. Blind count | Omar counts 17; the expected 20 never reaches his phone | "He never sees the expected quantity. He finds 17. Now the gap is confirmed, not predicted." |
+| 4. Investigate | Five known causes checked, none matches: *Unexplained*, event history requested | "No cause matches, so it says unexplained and asks for history instead of guessing." |
+| 5. Correct | WMS −3 proposed by Noura Al-Harbi, approved by Khalid Al-Otaibi, sent as an instruction | "Two people, and an instruction, not a write into the WMS." |
+| 6. Impact | 2 orders protected; SO-10022 still 1 unit short, client decision required | "Fixing a record does not create stock, and we say so." |
 
 ## If something fails
 
 | What happens | Do | Say |
 | --- | --- | --- |
-| The intelligence service is down, so the screen shows `fallback` / `GREEDY_TS` | Carry on | "This is the designed fallback: the TypeScript solver takes over and says so." Quote **42 of 50** and **32 to 37 of 51**. Never quote 38 to 41 in this mode. |
-| *No change needed* on `/agent` | Run `node scripts/scenario-disruption.mjs` again, or skip to the backup slide 14 | "The agent only proposes a change when it protects at least one more line." |
-| *The re-plan is stale* on Approve | Click **Run shift agent** again | "A count it would change has started, so the approval is refused. That is the safety check working." |
-| Odd times or no upcoming picks | `npm run demo:reset`, then the disruption script | No comment needed |
-| The local app will not start | Open https://talafi-demo.netlify.app/demo | Quote the fallback figures: **42 of 50** and **32 to 37 of 51**. |
-| Nothing works | Backup slides 11 to 14 | "Same screens, captured from the same build." |
+| A step fails or the network drops | Press **M**: the scene switches to the recorded replay (captured from the same build on a fresh demo tenant), labelled *Replay · recorded* with its capture time | "This is the recorded run of the same steps." |
+| The intelligence service is down | Carry on. The plan step shows the labelled TypeScript fallback | "The designed fallback takes over and says so." Quote the plan figure on screen; never quote 38 to 41 in this mode. |
+| The local app will not start | Present from the PDF; slide 4 and backup slides 8 to 10 show the same screens | "Same screens, captured from the same build." |
+| You need the product itself | Press **D** to jump to the product; the pill at the bottom (or **B**) returns to the same scene | No comment needed |
+
+## Optional, for questions only
+
+- The shift agent re-plan (backup slides 11 and 12): `cd apps/web && node scripts/scenario-disruption.mjs`, then `/agent` as Noura and approve as Khalid on `/priority`. The proposer cannot approve.
+- The copilot (`/copilot`): ask "Which orders are at risk?" It answers from read-only tools and lists its sources. Without an approved key it runs in evidence mode.
 
 ## After the pitch
 

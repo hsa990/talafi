@@ -27,6 +27,9 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     '/api/v1/demo/reset': ['../../fixtures/demo/**/*', '../../artifacts/lab/saved-run-v1.json'],
     '/api/v1/lab/**': ['../../artifacts/lab/saved-run-v1.json'],
+    // Presentation Mode reads the saved lab run; the walkthrough reads the synthetic hidden truth for scene 4.
+    '/presentation': ['../../artifacts/lab/saved-run-v1.json'],
+    '/api/v1/demo/walkthrough': ['../../fixtures/demo/hidden_truth.json'],
     // Tracing follows only the binding for the build machine; Netlify Functions run linux-x64.
     '/**': ['./node_modules/@node-rs/argon2-linux-x64-gnu/**'],
   },

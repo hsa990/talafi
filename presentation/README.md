@@ -1,6 +1,6 @@
 # TALAFI pitch materials
 
-For FLOW Hackathon 2026, Challenge 3. The format is 5 minutes of pitch plus 2 minutes of questions: slides 1 to 10 are the pitch, and slides 11 to 22 are backup.
+For FLOW Hackathon 2026, Challenge 3. The format is 5 minutes of pitch plus 2 minutes of questions. The pitch is 290 seconds over 7 slides, one per scene of Presentation Mode (`/presentation` in the app): hook, drift, TALAFI, live product, validation, rollout and safety, close. Slides 8 to 22 are backup.
 
 ## Files
 
@@ -10,7 +10,7 @@ For FLOW Hackathon 2026, Challenge 3. The format is 5 minutes of pitch plus 2 mi
 | `TALAFI-pitch-AR.pptx` | Editable Arabic deck, right-to-left layout, Saudi business Arabic, same structure and notes |
 | `TALAFI-pitch-EN.pdf`, `TALAFI-pitch-AR.pdf` | PDF copies with fonts embedded. Present from these if PowerPoint is missing the fonts |
 | `SCRIPT-EN.md`, `SCRIPT-AR.md` | Timed run sheet and slide-by-slide presenter notes |
-| `DEMO-SCRIPT.md` | The 2-minute live demonstration on slide 5, with fallbacks |
+| `DEMO-SCRIPT.md` | The 75-second live scene (scene 4, slide 4), with fallbacks |
 | `JUDGE-QA.md` | 22 difficult judge questions with evidence-based answers, plus short Arabic answers |
 | `REFERENCES.md` | Evidence map: what is measured, simulated, external or a hypothesis, and where each figure comes from |
 | `assets/` | Screenshots (2× scale), crops, brand mark and QR code |

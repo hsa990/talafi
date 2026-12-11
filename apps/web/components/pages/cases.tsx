@@ -34,6 +34,11 @@ export function CaseList({ cases, state, role }: { cases: CaseRow[]; state: stri
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const awaiting = cases.filter((c) => c.state === 'AWAITING_APPROVAL').length;
+  const [cause, setCause] = useState<string | null>(null);
+  const groups = Object.entries(cases.reduce<Record<string, number>>((a, c) => ((a[c.rootCauseCode ?? '_'] = (a[c.rootCauseCode ?? '_'] ?? 0) + 1), a), {})).sort((a, b) => b[1] - a[1]);
+  const maxG = groups[0]?.[1] ?? 1;
+  const shown = cause ? cases.filter((c) => (c.rootCauseCode ?? '_') === cause) : cases;
+  const causeLabel = (k: string) => (k === '_' ? t('cases.causeNone') : t(`cause.${k}`));
   return (
     <div className="mx-auto max-w-[90rem]">
       <PageHeader
@@ -55,6 +60,25 @@ export function CaseList({ cases, state, role }: { cases: CaseRow[]; state: stri
           {awaiting > 0 && <Chip tone="accent">{t('cases.awaiting', { n: awaiting })}</Chip>}
           <p className="ms-auto text-dense text-ink-3">{t('cases.order')}</p>
         </div>
+        {groups.length > 1 && (
+          <div className="px-4 py-3 border-b border-border">
+            <div className="flex items-center gap-3 mb-2">
+              <h2 className="text-dense font-semibold">{t('cases.byCause')}</h2>
+              {cause && <button type="button" onClick={() => setCause(null)} className="press text-meta font-semibold text-accent-ink underline underline-offset-2">{t('cases.allCauses')}</button>}
+            </div>
+            <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 xl:grid-cols-3">
+              {groups.map(([k, n]) => (
+                <li key={k}>
+                  <button type="button" aria-pressed={cause === k} onClick={() => setCause(cause === k ? null : k)} className={cx('press group w-full grid grid-cols-[minmax(0,10rem)_1fr_2rem] items-center gap-3 rounded-[6px] px-1.5 py-1 text-start', cause === k ? 'bg-accent-soft' : 'hover:bg-surface-2', cause && cause !== k && 'opacity-55')}>
+                    <span className="truncate text-dense text-ink-2">{causeLabel(k)}</span>
+                    <span className="h-2 rounded-full bg-surface-2 overflow-hidden"><span className="cause-bar block h-full rounded-full bg-accent" style={{ transform: `scaleX(${n / maxG})` }} /></span>
+                    <span className="text-dense font-semibold text-end num">{n}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {cases.length === 0 ? <EmptyState title={t('cases.emptyTitle')}>{t('cases.emptyBody')}</EmptyState> : (
           <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full text-dense">
@@ -67,7 +91,7 @@ export function CaseList({ cases, state, role }: { cases: CaseRow[]; state: stri
                 <th className="px-4 text-end font-semibold">{t('cases.col.age')}</th>
               </tr></thead>
               <tbody>
-                {cases.map((c) => (
+                {shown.map((c) => (
                   <tr key={c.id} className="border-t border-border hover:bg-surface-2">
                     <td className="h-12 px-4 whitespace-nowrap"><Link href={`/exceptions/${c.id}`} className="font-semibold text-ink hover:text-accent-ink hover:underline"><Ltr>{c.caseNo}</Ltr></Link>{c.priority <= 1 && <span className="ms-2"><Chip tone="danger">{t('cases.urgent')}</Chip></span>}</td>
                     <td className="px-3"><Ltr className="font-medium">{c.skuCode}</Ltr><span className="block text-meta text-ink-3 truncate max-w-[200px]">{locale === 'ar' ? c.skuNameAr : c.skuName}</span></td>

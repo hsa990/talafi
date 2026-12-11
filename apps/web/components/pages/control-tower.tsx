@@ -45,7 +45,7 @@ function Readiness({ d }: { d: ControlTowerData }) {
           )}
         </p>
       </div>
-      <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-surface-2" role="img" aria-label={t('tower.readinessAria')}>
+      <div className="bar-grow mt-4 flex h-3 w-full overflow-hidden rounded-full bg-surface-2" role="img" aria-label={t('tower.readinessAria')}>
         {ORDER.filter((k) => counts[k]! > 0).map((k) => (
           <div key={k} className={cx('h-full first:rounded-s-full last:rounded-e-full border-e-2 border-surface last:border-e-0', BAR[k])} style={{ width: `${(counts[k]! / total) * 100}%` }} />
         ))}

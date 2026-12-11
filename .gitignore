@@ -26,3 +26,6 @@ apps/web/.netlify/
 
 # raw 2x screenshots for the pitch deck: regenerate with apps/web/scripts/screenshots.mjs (see presentation/README.md)
 presentation/assets/screens/
+
+# Office lock files
+~$*

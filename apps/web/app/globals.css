@@ -229,3 +229,99 @@ textarea {
     background: #fff;
   }
 }
+
+/* ───────── Presentation Mode (cinematic dark-green art direction, see DESIGN.md "Presentation") ───────── */
+.pres-root {
+  --p-bg: #0b201d;
+  --p-surface: #102d2b;
+  --p-ivory: #f8f9f6;
+  --p-ink: #f8f9f6;
+  --p-ink2: rgb(248 249 246 / 0.74);
+  --p-ink3: rgb(248 249 246 / 0.52);
+  --p-line: rgb(248 249 246 / 0.13);
+  --p-jade: #569f8c;
+  --p-jade-bright: #7cc3ae;
+  --p-sand: #f1e9d7;
+  --p-erp: #8db4d9;
+  --p-erp-ink: #2f5a80;
+  --p-wms: #6fbba5;
+  --p-shelf: #d9ae5f;
+  --p-amber: #e8b65a;
+  --p-danger: #f08a78;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font-family: 'Manrope Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.pres-root[lang='ar'],
+.font-arabic,
+[lang='ar'] {
+  font-family: 'IBM Plex Sans Arabic', 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+}
+.pres-canvas {
+  transform-origin: center;
+}
+.pres-h1 {
+  font-size: 76px;
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.pres-h2 {
+  font-size: 54px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.pres-root[lang='ar'] .pres-h1 {
+  font-size: 66px;
+  line-height: 1.32;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.pres-root[lang='ar'] .pres-h2 {
+  font-size: 48px;
+  line-height: 1.32;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.pres-btn {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.pres-btn:active {
+  transform: scale(0.96);
+}
+.pres-root :focus-visible {
+  outline: 2px solid var(--p-jade-bright);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pres-btn:active {
+    transform: none;
+  }
+}
+
+/* Root-cause bars: scale from the reading start, grow once on mount */
+.cause-bar { transform-origin: left center; transition: transform 240ms var(--ease-out); }
+[dir='rtl'] .cause-bar { transform-origin: right center; }
+@starting-style { .cause-bar { transform: scaleX(0.04) !important; } }
+@media (prefers-reduced-motion: reduce) { .cause-bar { transition: none; } }
+
+/* Route change: content settles in once; transform/opacity only, skipped under reduced motion */
+.route-in { animation: route-in 200ms var(--ease-out) both; }
+@keyframes route-in { from { opacity: 0; transform: translateY(6px); } }
+.back-pill { animation: route-in 240ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .route-in, .back-pill { animation: none; } }
+
+/* Readiness bar: one orchestrated reveal from the reading start when the page opens */
+.bar-grow { transform-origin: left center; transition: transform 520ms var(--ease-out); }
+[dir='rtl'] .bar-grow { transform-origin: right center; }
+@starting-style { .bar-grow { transform: scaleX(0.02); } }
+@media (prefers-reduced-motion: reduce) { .bar-grow { transition: none; } }
