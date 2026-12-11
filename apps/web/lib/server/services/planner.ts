@@ -14,6 +14,7 @@ import { ruleScore, ruleReasons } from '@/lib/domain/rules';
 import { getExposure } from './exposure';
 import { callIntelligence, zPlanResult } from '../intelligence';
 import { latestPredictions } from './predict';
+import { asWallClock } from '../clock';
 
 export const COUNT_MINS = 4;
 export const UPPER_RACK_EXTRA_MINS = 3;
@@ -25,9 +26,26 @@ export interface PlanContext {
   taskMeta: Record<string, { skuCode: string; locationCode: string; zone: string; ruleReasons: string[] }>;
   workerMeta: Record<string, { name: string; nameAr: string }>;
   excludedLines: { lineId: string; reason: string }[];
+  /** Mid-shift planning (shift agent). Absent on a morning plan. */
+  mode?: PlanMode;
+  /** Lines whose required positions are all already covered by counts that stay in force. */
+  coveredByCommitted?: string[];
+  /** Assigned counts that a REPLAN may move or cancel, as they stood when it was solved. */
+  replannable?: { taskId: string; position: string; workerId: string | null }[];
+  /** Counts in progress (and, in TOP_UP, all assigned counts) that the plan works around. */
+  frozenTaskIds?: string[];
 }
 
-export async function buildPlanInput(actor: Actor, opts: { policy: Policy; budgetMins?: number; zone?: string | null }): Promise<{ input: PlanInput; ctx: PlanContext }> {
+/**
+ * MORNING: plan the whole shift.
+ * TOP_UP: keep every open count as assigned; plan only the free minutes.
+ * REPLAN: keep counts already started; assigned counts nobody has started may be moved or cancelled.
+ */
+export type PlanMode = 'MORNING' | 'TOP_UP' | 'REPLAN';
+const OPEN_TASK: ('ASSIGNED' | 'IN_PROGRESS' | 'RECOUNT_REQUESTED')[] = ['ASSIGNED', 'IN_PROGRESS', 'RECOUNT_REQUESTED'];
+
+export async function buildPlanInput(actor: Actor, opts: { policy: Policy; budgetMins?: number; zone?: string | null; mode?: PlanMode }): Promise<{ input: PlanInput; ctx: PlanContext }> {
+  const mode = opts.mode ?? 'MORNING';
   const exp = await getExposure(actor);
   if (!exp.available) throw invalid('Run reconciliation before planning verification', undefined, 'NO_RECONCILIATION_RUN');
   const now = actor.now;
@@ -36,13 +54,35 @@ export async function buildPlanInput(actor: Actor, opts: { policy: Policy; budge
   // Workers: today's shifts for floor operators (released count minutes = capacity).
   const shifts = await db.staffShift.findMany({ where: { tenantId: actor.tenantId, shiftStart: { lte: now }, shiftEnd: { gt: now } } });
   const users = await db.user.findMany({ where: { id: { in: shifts.map((s) => s.userId) } } });
-  const workers: PlanWorker[] = shifts.map((s) => ({ id: s.userId, shiftMins: Math.min(s.countMinutes, Math.max(0, minsUntil(s.shiftEnd))), qualifications: users.find((u) => u.id === s.userId)?.qualifications ?? [] }));
-  const budgetMins = opts.budgetMins ?? workers.reduce((a, w) => a + w.shiftMins, 0);
+  // Mid-shift: count minutes already spent (submitted counts) are gone; open counts that stay in force
+  // occupy the start of their operator's remaining time; deferred counts free their minutes.
+  const dayStart = new Date(Math.min(...shifts.map((s) => s.shiftStart.getTime()), now.getTime()));
+  const open = mode === 'MORNING' ? [] : await db.countTask.findMany({ where: { tenantId: actor.tenantId, status: { in: OPEN_TASK } } });
+  const spent = mode === 'MORNING' ? [] : await db.countTask.findMany({ where: { tenantId: actor.tenantId, status: 'SUBMITTED', updatedAt: { gte: asWallClock(dayStart, now) } }, select: { assignedToId: true, durationMins: true } });
+  const frozen = open.filter((t) => mode === 'TOP_UP' || t.status !== 'ASSIGNED');
+  const movable = open.filter((t) => mode === 'REPLAN' && t.status === 'ASSIGNED');
+  const sumBy = (list: { assignedToId: string | null; durationMins: number }[], uid: string) => list.filter((t) => t.assignedToId === uid).reduce((a, t) => a + t.durationMins, 0);
+  const workers: PlanWorker[] = shifts.map((s) => {
+    const committed = sumBy(frozen, s.userId);
+    const left = Math.max(0, s.countMinutes - sumBy(spent, s.userId));
+    return { id: s.userId, shiftMins: Math.min(left, Math.max(0, minsUntil(s.shiftEnd))), qualifications: users.find((u) => u.id === s.userId)?.qualifications ?? [], ...(committed ? { availableFromMin: committed } : {}) };
+  });
+  const budgetMins = opts.budgetMins ?? workers.reduce((a, w) => a + Math.max(0, w.shiftMins - (w.availableFromMin ?? 0)), 0);
+  const frozenPos = new Map(frozen.map((t) => [`${t.skuId}|${t.locationId}`, t]));
+  const movableWorker = new Map(movable.map((t) => [`${t.skuId}|${t.locationId}`, t.assignedToId]));
+  // A count deferred for safety this shift is not sent back out by a re-plan; the supervisor clears it.
+  const deferredPos = new Set(mode === 'MORNING' ? [] : (await db.countTask.findMany({ where: { tenantId: actor.tenantId, status: 'DEFERRED_SAFETY', updatedAt: { gte: asWallClock(dayStart, now) } }, select: { skuId: true, locationId: true } })).map((t) => `${t.skuId}|${t.locationId}`));
 
   const skus = new Map((await db.sku.findMany({ where: { tenantId: actor.tenantId } })).map((s) => [s.id, s]));
   const locs = new Map((await db.location.findMany({ where: { tenantId: actor.tenantId } })).map((l) => [l.id, l]));
 
   const ctx: PlanContext = { planStartAt: now.toISOString(), lineMeta: {}, taskMeta: {}, workerMeta: {}, excludedLines: [] };
+  if (mode !== 'MORNING') {
+    ctx.mode = mode;
+    ctx.coveredByCommitted = [];
+    ctx.frozenTaskIds = frozen.map((t) => t.id);
+    ctx.replannable = movable.map((t) => ({ taskId: t.id, position: `${t.skuId}|${t.locationId}`, workerId: t.assignedToId }));
+  }
   for (const u of users) ctx.workerMeta[u.id] = { name: u.name, nameAr: u.nameAr };
 
   const candidates = exp.rows.filter((r) => r.state !== 'STAGED' && r.state !== 'READY_VERIFIED');
@@ -63,8 +103,21 @@ export async function buildPlanInput(actor: Actor, opts: { policy: Policy; budge
       ctx.excludedLines.push({ lineId: r.lineId, reason: opts.zone ? 'OUTSIDE_ZONE' : 'NO_KNOWN_POSITION' });
       continue;
     }
-    lines.push({ lineId: r.lineId, requiredTaskIds: req, deadlineMin: until <= 0 ? 0 : until, confirmedShort: r.state === 'CONFIRMED_SHORT' });
-    req.forEach((p) => positions.add(p));
+    // Positions already being counted by a count that stays in force are not planned again.
+    const late = req.some((p) => { const t = frozenPos.get(p); return !!t?.dueAt && t.dueAt > pick; });
+    const todo = req.filter((p) => !frozenPos.has(p));
+    if (frozenPos.size && !todo.length) {
+      ctx.excludedLines.push({ lineId: r.lineId, reason: late ? 'COMMITTED_COUNT_TOO_LATE' : 'COVERED_BY_COMMITTED_COUNT' });
+      if (!late) ctx.coveredByCommitted!.push(r.lineId);
+      ctx.lineMeta[r.lineId] = { orderNo: r.orderNo, lineNo: r.lineNo, skuCode: skus.get(r.skuId)?.code ?? '', qty: r.qty, state: r.state, pickStartAt: r.pickStartAt };
+      continue;
+    }
+    if (late) {
+      ctx.excludedLines.push({ lineId: r.lineId, reason: 'COMMITTED_COUNT_TOO_LATE' });
+      continue;
+    }
+    lines.push({ lineId: r.lineId, requiredTaskIds: todo, deadlineMin: until <= 0 ? 0 : until, confirmedShort: r.state === 'CONFIRMED_SHORT' });
+    todo.forEach((p) => positions.add(p));
     ctx.lineMeta[r.lineId] = { orderNo: r.orderNo, lineNo: r.lineNo, skuCode: skus.get(r.skuId)?.code ?? '', qty: r.qty, state: r.state, pickStartAt: r.pickStartAt };
   }
 
@@ -80,6 +133,7 @@ export async function buildPlanInput(actor: Actor, opts: { policy: Policy; budge
     for (const w of wmsPos) {
       if (!w.locationId) continue;
       if (opts.zone && locs.get(w.locationId)?.zone !== opts.zone) continue;
+      if (frozenPos.has(`${w.skuId}|${w.locationId}`)) continue;
       positions.add(`${w.skuId}|${w.locationId}`);
     }
   }
@@ -104,7 +158,8 @@ export async function buildPlanInput(actor: Actor, opts: { policy: Policy; budge
     };
     const safetyClass = (loc?.safetyClass ?? 'FLOOR') as PlanTaskInput['safetyClass'];
     const hasWindow = loc?.accessFromMin != null && loc?.accessToMin != null;
-    const safetyEligible = !!loc && (safetyClass !== 'LIVE_AISLE' || hasWindow);
+    const deferred = deferredPos.has(p);
+    const safetyEligible = !!loc && (safetyClass !== 'LIVE_AISLE' || hasWindow) && !deferred;
     ctx.taskMeta[p] = { skuCode: skus.get(skuId)?.code ?? '', locationCode: loc?.code ?? '', zone: loc?.zone ?? '', ruleReasons: ruleReasons(ri) };
     return {
       id: p,
@@ -118,11 +173,12 @@ export async function buildPlanInput(actor: Actor, opts: { policy: Policy; budge
       deadlineMin: null,
       mandatory: false,
       safetyEligible,
-      safetyNote: !loc ? 'UNKNOWN_LOCATION' : safetyEligible ? null : 'LIVE_AISLE_NO_APPROVED_WINDOW',
+      safetyNote: !loc ? 'UNKNOWN_LOCATION' : deferred ? 'DEFERRED_SAFETY_THIS_SHIFT' : safetyEligible ? null : 'LIVE_AISLE_NO_APPROVED_WINDOW',
       risk: predBy.get(p) ?? null,
       ruleScore: ruleScore(ri),
       knownGap: row?.erpWmsDelta != null ? Math.abs(row.erpWmsDelta) : row?.wmsPhysDelta != null ? Math.abs(row.wmsPhysDelta) : null,
       sortKey: `${loc?.code ?? ''}|${skus.get(skuId)?.code ?? ''}`,
+      ...(movableWorker.has(p) ? { preferredWorkerId: movableWorker.get(p) } : {}),
     };
   });
 
@@ -144,20 +200,43 @@ async function solve(input: PlanInput): Promise<{ result: PlanResult; fallback: 
   }
 }
 
-export async function createPlan(actor: Actor, opts: { policy: Policy; budgetMins?: number; zone?: string | null }) {
-  if (!['INVENTORY_CONTROLLER', 'SUPERVISOR', 'OPS_MANAGER'].includes(actor.role)) throw forbidden();
+export type PlanOpts = { policy: Policy; budgetMins?: number; zone?: string | null; mode?: PlanMode };
+export const PLANNER_ROLES = ['INVENTORY_CONTROLLER', 'SUPERVISOR', 'OPS_MANAGER'] as const;
+
+/** Solve without saving anything: the shift agent compares options before it proposes one. */
+export async function computePlan(actor: Actor, opts: PlanOpts) {
+  if (!(PLANNER_ROLES as readonly string[]).includes(actor.role)) throw forbidden();
   const { input, ctx } = await buildPlanInput(actor, opts);
   const { result, fallback } = await solve(input);
-  // Baselines on identical inputs (same solver family, deterministic TS) for an honest comparison.
   const baseline = solvePlan({ ...input, policy: 'LARGEST_GAP' });
   const errors = validateResult(input, result);
   if (errors.length) throw conflict(`Plan failed validation: ${errors[0]}`, 'PLAN_INVALID');
+  // Changes to assigned counts that approving this plan would make (REPLAN only).
+  const planned = new Map(result.schedule.map((s) => [s.taskId, s]));
+  const changes = { kept: 0, reassigned: 0, cancelled: [] as string[], added: result.schedule.length };
+  for (const r of ctx.replannable ?? []) {
+    const s = planned.get(r.position);
+    if (!s) changes.cancelled.push(r.taskId);
+    else { changes.added--; if (s.workerId === r.workerId) changes.kept++; else changes.reassigned++; }
+  }
+  return { input, ctx, result, fallback, baseline, changes };
+}
+export type ComputedPlan = Awaited<ReturnType<typeof computePlan>>;
+
+export async function createPlan(actor: Actor, opts: PlanOpts) {
+  return savePlan(actor, await computePlan(actor, opts));
+}
+
+export async function savePlan(actor: Actor, plan: ComputedPlan, meta?: { agentRunId?: string }) {
+  const { input, ctx, result, fallback, baseline, changes } = plan;
+  // Baselines on identical inputs (same solver family, deterministic TS) for an honest comparison.
   const inputsHash = createHash('sha256').update(JSON.stringify(input)).digest('hex');
   const stored = {
     ...result,
     fallback,
     context: ctx,
     comparison: { largestGap: { coveredLines: baseline.coveredLineIds.length, minutesUsed: baseline.minutesUsed, coveredLineIds: baseline.coveredLineIds } },
+    ...(ctx.mode ? { changes, agentRunId: meta?.agentRunId ?? null } : {}),
   };
   return db.$transaction(async (tx) => {
     await tx.verificationPlan.updateMany({ where: { tenantId: actor.tenantId, status: 'DRAFT' }, data: { status: 'SUPERSEDED' } });
@@ -175,7 +254,7 @@ export async function createPlan(actor: Actor, opts: { policy: Policy; budgetMin
         createdAt: actor.now,
       },
     });
-    await audit(tx, actor, { entity: 'VerificationPlan', entityId: p.id, action: 'PLAN_PROPOSED', next: { policy: input.policy, solver: result.solver, covered: result.coveredLineIds.length, of: result.totalLines, minutes: result.minutesUsed, fallback }, correlationId: actor.correlationId });
+    await audit(tx, actor, { entity: 'VerificationPlan', entityId: p.id, action: 'PLAN_PROPOSED', next: { policy: input.policy, mode: ctx.mode ?? 'MORNING', solver: result.solver, covered: result.coveredLineIds.length, of: result.totalLines, minutes: result.minutesUsed, fallback, ...(ctx.mode ? { changes: { ...changes, cancelled: changes.cancelled.length }, agentRunId: meta?.agentRunId ?? null } : {}) }, correlationId: actor.correlationId });
     return p;
   });
 }
@@ -205,10 +284,51 @@ export async function approvePlan(actor: Actor, planId: string, reason: string |
     if (loc.requiredQualification && !users.get(s.workerId)?.qualifications.includes(loc.requiredQualification)) throw conflict(`Assigned operator is not qualified for ${loc.code}`, 'PLAN_STALE');
   }
   const start = new Date(result.context?.planStartAt ?? p.createdAt);
+  const ctx = result.context;
+  // A mid-shift plan was solved around the open counts as they stood. If any of them has since started,
+  // finished or moved, its minutes and positions are different now: the plan must be made again.
+  if (ctx?.mode) {
+    const ids = [...(ctx.frozenTaskIds ?? []), ...(ctx.replannable ?? []).map((r) => r.taskId)];
+    const now = await db.countTask.findMany({ where: { tenantId: actor.tenantId, id: { in: ids } }, select: { id: true, status: true, assignedToId: true } });
+    const by = new Map(now.map((t) => [t.id, t]));
+    for (const r of ctx.replannable ?? []) {
+      const t = by.get(r.taskId);
+      if (!t || t.status !== 'ASSIGNED' || t.assignedToId !== r.workerId) throw conflict('A count this re-plan would change has started or moved since it was proposed. Run the shift agent again.', 'PLAN_STALE');
+    }
+    for (const id of ctx.frozenTaskIds ?? []) if (!by.has(id)) throw conflict('Open counts changed since this plan was proposed. Run the shift agent again.', 'PLAN_STALE');
+  }
   return db.$transaction(async (tx) => {
     const upd = await tx.verificationPlan.updateMany({ where: { id: p.id, status: 'DRAFT' }, data: { status: 'APPROVED', approvedById: actor.userId, approvedAt: actor.now } });
     if (!upd.count) throw conflict('This plan was changed by someone else', 'STALE_VERSION');
     let created = 0;
+    const applied = { kept: 0, reassigned: 0, cancelled: 0 };
+    if (ctx?.mode === 'REPLAN') {
+      const planned = new Map(result.schedule.map((s) => [s.taskId, s]));
+      for (const r of ctx.replannable ?? []) {
+        const s = planned.get(r.position);
+        if (s) {
+          const moved = s.workerId !== r.workerId;
+          const u = await tx.countTask.updateMany({ where: { id: r.taskId, status: 'ASSIGNED', assignedToId: r.workerId }, data: { planId: p.id, assignedToId: s.workerId, scheduledStartMin: s.startMin, durationMins: s.endMin - s.startMin, dueAt: new Date(start.getTime() + s.endMin * 60_000) } });
+          if (!u.count) throw conflict('A count changed while the re-plan was being approved. Run the shift agent again.', 'PLAN_STALE');
+          applied[moved ? 'reassigned' : 'kept']++;
+          continue;
+        }
+        const t = await tx.countTask.findFirst({ where: { id: r.taskId } });
+        const u = await tx.countTask.updateMany({ where: { id: r.taskId, status: 'ASSIGNED' }, data: { status: 'CANCELLED' } });
+        if (!u.count) throw conflict('A count changed while the re-plan was being approved. Run the shift agent again.', 'PLAN_STALE');
+        applied.cancelled++;
+        await audit(tx, actor, { entity: 'CountTask', entityId: r.taskId, action: 'TASK_CANCELLED_BY_REPLAN', prev: { status: 'ASSIGNED', assignedToId: r.workerId }, next: { status: 'CANCELLED', planId: p.id }, reason, correlationId: actor.correlationId });
+        // A case that was waiting only on this count goes back to triage, with the reason in its history.
+        if (t?.caseId) {
+          const others = await tx.countTask.count({ where: { caseId: t.caseId, status: { in: OPEN_TASK } } });
+          const kase = await tx.exceptionCase.findFirst({ where: { id: t.caseId } });
+          if (kase && !others && kase.state === 'VERIFICATION_ASSIGNED') {
+            await tx.exceptionCase.update({ where: { id: kase.id }, data: { state: 'TRIAGED', version: { increment: 1 } } });
+            await tx.caseAction.create({ data: { tenantId: actor.tenantId, createdAt: actor.now, caseId: kase.id, actorId: actor.userId, fromState: kase.state, toState: 'TRIAGED', kind: 'COUNT_CANCELLED_BY_REPLAN', note: reason?.slice(0, 200) ?? null, data: { taskId: r.taskId, planId: p.id } } });
+          }
+        }
+      }
+    }
     for (const s of result.schedule) {
       const [skuId, locationId] = s.taskId.split('|') as [string, string];
       const open = await tx.countTask.findFirst({ where: { tenantId: actor.tenantId, skuId, locationId, status: { in: ['ASSIGNED', 'IN_PROGRESS', 'RECOUNT_REQUESTED'] } } });
@@ -226,8 +346,8 @@ export async function approvePlan(actor: Actor, planId: string, reason: string |
         await tx.caseAction.create({ data: { tenantId: actor.tenantId, createdAt: actor.now, caseId: kase.id, actorId: actor.userId, fromState: kase.state, toState: 'VERIFICATION_ASSIGNED', kind: 'COUNT_TASK_ASSIGNED', data: { taskId: t.id, planId: p.id } } });
       }
     }
-    await audit(tx, actor, { entity: 'VerificationPlan', entityId: p.id, action: 'PLAN_APPROVED', prev: { status: 'DRAFT' }, next: { status: 'APPROVED', tasksCreated: created }, reason, correlationId: actor.correlationId });
-    return { status: 'APPROVED' as const, tasksCreated: created };
+    await audit(tx, actor, { entity: 'VerificationPlan', entityId: p.id, action: 'PLAN_APPROVED', prev: { status: 'DRAFT' }, next: { status: 'APPROVED', tasksCreated: created, ...(ctx?.mode ? { mode: ctx.mode, ...applied } : {}) }, reason, correlationId: actor.correlationId });
+    return { status: 'APPROVED' as const, tasksCreated: created, ...(ctx?.mode ? applied : {}) };
   });
 }
 

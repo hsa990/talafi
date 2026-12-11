@@ -92,6 +92,33 @@ def test_cpsat_respects_safety_and_qualification():
     assert reasons["GAP3"] == "SAFETY_INELIGIBLE" and reasons["MATCHED"] == "NO_QUALIFIED_WORKER"
 
 
+def mid_shift(deadline):
+    t = lambda i: {"id": i, "skuId": i, "locationId": "L" + i, "durationMins": 5, "safetyClass": "FLOOR", "preferredWorkerId": "W2"}
+    return PlanInput(contractVersion="1", policy="DETERMINISTIC", budgetMins=20,
+                     workers=[{"id": "W1", "shiftMins": 60}, {"id": "W2", "shiftMins": 60, "availableFromMin": 0}],
+                     tasks=[t("A"), t("B")],
+                     lines=[{"lineId": "a", "requiredTaskIds": ["A"], "deadlineMin": deadline}, {"lineId": "b", "requiredTaskIds": ["B"], "deadlineMin": deadline}])
+
+
+def test_cpsat_mid_shift_committed_minutes_and_stability():
+    # Committed minutes: nothing for W1 may start before minute 50.
+    inp = mid_shift(58)
+    inp.workers[0].availableFromMin = 50
+    r = solve(inp)
+    assert all(s["startMin"] >= 50 for s in r["schedule"] if s["workerId"] == "W1")
+    # Stability: both counts stay with W2, who holds them, when that loses no line...
+    r = solve(mid_shift(30))
+    assert len(r["coveredLineIds"]) == 2 and {s["workerId"] for s in r["schedule"]} == {"W2"}
+    # ...and one moves when keeping both would lose a line.
+    r = solve(mid_shift(6))
+    assert len(r["coveredLineIds"]) == 2 and {s["workerId"] for s in r["schedule"]} == {"W1", "W2"}
+
+
+def test_cpsat_same_input_same_schedule():
+    a, b = solve(mid_shift(30)), solve(mid_shift(30))
+    assert a["schedule"] == b["schedule"]
+
+
 def test_api_requires_token():
     from app.main import app
 

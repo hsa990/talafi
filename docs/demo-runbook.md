@@ -16,6 +16,7 @@ Checklist:
 - http://localhost:3000/demo loads.
 - The badge reads *Synthetic demo data / بيانات تجريبية*.
 - `curl -s http://127.0.0.1:8008/health` returns ok.
+- Optional, for a ready-made shift-agent moment: `cd apps/web && node scripts/scenario-disruption.mjs`. This approves the morning plan, submits two counts, defers one and imports the urgent order. `/agent` then gives the documented figures: 38 → 41 lines protected, all three urgent lines included. Skip it if you will do the live path below. It approves a morning plan, so reset again before the live path.
 - Fallback if the laptop fails: `artifacts/screenshots/` holds every step in EN and AR (`index.json` lists them). The saved lab run needs no live computation.
 
 Sign in from `/demo` by picking a role. Each role is a separate seeded user, which is how segregation of duties is shown.
@@ -42,16 +43,17 @@ Sign in from `/demo` by picking a role. Each role is a separate seeded user, whi
 | 2:30–3:25 | Phone width, operator `/field` | Blind count: no expected number anywhere | Tick both safety checks → enter count → "Count recorded". The solver decides who gets which count. Any case under count names the operator, so sign in as that person (Omar or Saeed) from `/demo` |
 | | Controller → `/exceptions` → EX for SKU-70015 | Triage → Investigating → draft ERP −5 and WMS −2 → submit | Supervisor approves with a reason. Drafter's own approve is blocked |
 | | Export instructions → *Simulate source acknowledgment* | The ERP is not written to | Proposals show "Posted by source · Simulated" → controller confirms re-verified. Resolve is blocked while order lines are still short; "Resolve with remaining shortage" is offered |
-| 3:25–4:15 | `/lab` (manager) | Same minutes, 20 seeds | Short lines 4.9 → 3.2 with order-aware rules. **The model is not significantly better than the rules: −0.15 [−0.31, 0.01]**, so rules are the default |
-| 4:15–4:50 | `/insights` | KPIs with n and method, and the pilot ask | Oversold lines by cause certainty; "Not measured" where data is missing |
+| 3:25–4:10 | Controller → `/reconciliation` → Import → Orders → `orders_urgent_2026-12-11.csv` → Import. Then `/agent` → **Run shift agent** | The shift changed after the plan was approved. The agent reacts, but a supervisor decides | Steps appear one by one. It compares carrying on, free minutes only, and a re-plan of unstarted counts. Urgent lines SO-30001 and SO-30002 appear among the lines gained; any line given up is listed in red. **Waiting for a supervisor**. Then supervisor `/priority`: the mid-shift notice shows kept, moved, cancelled and added counts → Approve. Exact numbers depend on what was counted live; the prepared scenario gives 38 → 41 |
+| 4:10–4:35 | `/lab` (manager) | Same minutes, 20 seeds | Short lines 4.9 → 3.2 with order-aware rules. **The model is not significantly better than the rules: −0.15 [−0.31, 0.01]**, so rules are the default |
+| 4:35–4:55 | `/insights` | KPIs with n and method, and the pilot ask | Oversold lines by cause certainty; "Not measured" where data is missing |
 
 ## 60–90 second version
 
-Control tower → reconciliation row SKU-70015 → priority (propose 180 min) → phone blind count → lab conclusion.
+Control tower → reconciliation row SKU-70015 → priority (propose 180 min) → phone blind count → shift agent (prepared scenario: 38 → 41 lines) → lab conclusion.
 
 ## Deep links
 
-`/control-tower` · `/reconciliation` · `/orders` · `/predict` · `/priority` · `/exceptions` · `/field` · `/insights` · `/lab` · `/admin`. Switch language with the العربية / English toggle.
+`/control-tower` · `/reconciliation` · `/orders` · `/predict` · `/priority` · `/agent` · `/exceptions` · `/field` · `/insights` · `/lab` · `/admin`. Switch language with the العربية / English toggle.
 
 ## If something fails
 
@@ -62,4 +64,6 @@ Control tower → reconciliation row SKU-70015 → priority (propose 180 min) �
 | Port 3000 busy | `npm run dev` reuses running services; otherwise stop the other process |
 | A case shows "Count assigned" | Its Next step panel names the operator, location and due time. Count as that operator, or as supervisor choose *Unassign* to send it back to triage |
 | Someone imports one new export | Reconciliation keeps the matching pair and shows "A newer export is waiting for its pair". No case flood. Import the matching file to move on |
-| Anything else | Switch to `artifacts/screenshots/` |
+| Shift agent says "No change needed" | True when no option protects more lines than the counts already assigned. Import the urgent order or defer a count first, then run it again |
+| Supervisor approval says the re-plan is stale | A count it would change was started after it was proposed. Run the shift agent again; this is the safety check working |
+| Anything else | Switch to `artifacts/screenshots/` (13-shift-agent and 14-plan-replan show the agent) |

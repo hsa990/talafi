@@ -77,3 +77,24 @@ for (const locale of ['en', 'ar'] as const) {
     await ctx.close();
   });
 }
+
+test('shift agent from the page (en): every step recorded, a decision shown, nothing approved', async ({ browser }) => {
+  const { ctx, page, errors } = await open(browser, 'en', 'INVENTORY_CONTROLLER', 'controller');
+  await page.goto('/agent');
+  await page.getByRole('button', { name: 'Run shift agent' }).first().click();
+  const steps = page.getByRole('list', { name: 'Steps of this run' });
+  await expect(steps.getByText('Decision').first()).toBeVisible({ timeout: 60_000 });
+  await expect(steps).toContainText('Read what changed this shift');
+  await expect(steps).toContainText('Solve a plan option');
+  await expect(page.getByText(/Plan proposed|No change needed/).first()).toBeVisible();
+  await expect(page.getByText('Carry on unchanged')).toBeVisible();
+  // The agent never approves: a proposed plan is still a draft waiting for a supervisor.
+  if (await page.getByText('Waiting for a supervisor').count()) {
+    const sup = await as('SUPERVISOR', 'supervisor');
+    const plan = (await (await sup.get('/api/v1/plans')).json()).plan;
+    expect(plan.status).toBe('DRAFT');
+  }
+  await assertClean(page, 'en', errors);
+  await ctx.close();
+});
+

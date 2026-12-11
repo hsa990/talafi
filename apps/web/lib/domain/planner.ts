@@ -32,13 +32,18 @@ export interface PlanTaskInput {
   knownGap: number | null; // |ERP-WMS| or |WMS-physical| known delta, for the largest-gap baseline
   /** Stable human key (location|sku) for deterministic tie-breaks; ids may be regenerated on reseed. */
   sortKey?: string;
+  /** Mid-shift re-plan: the operator who already holds this count. Kept when it costs no order line. */
+  preferredWorkerId?: string | null;
 }
 const tieKey = (t: PlanTaskInput) => t.sortKey ?? t.id;
 export interface PlanWorker {
   id: string;
   shiftMins: number;
   qualifications: string[];
+  /** Minutes already committed to tasks assigned earlier: new work for this worker starts after them. */
+  availableFromMin?: number;
 }
+const freeFrom = (w: PlanWorker) => w.availableFromMin ?? 0;
 export interface PlanLine {
   lineId: string;
   requiredTaskIds: string[];
@@ -109,7 +114,8 @@ function eligibility(t: PlanTaskInput, workers: PlanWorker[]): OmittedTask | nul
     return { taskId: t.id, reason: 'NO_QUALIFIED_WORKER', detail: t.requiredQualification ?? undefined };
   const earliest = (t.accessFromMin ?? 0) + t.durationMins;
   const latest = Math.min(t.accessToMin ?? Infinity, t.deadlineMin ?? Infinity, Math.max(...workers.map((w) => w.shiftMins)));
-  if (earliest > latest) return { taskId: t.id, reason: 'DEADLINE_UNREACHABLE' };
+  const soonest = Math.max(earliest, Math.min(...workers.map((w) => freeFrom(w) + t.durationMins)));
+  if (soonest > latest) return { taskId: t.id, reason: 'DEADLINE_UNREACHABLE' };
   return null;
 }
 
@@ -119,8 +125,17 @@ function eligibility(t: PlanTaskInput, workers: PlanWorker[]): OmittedTask | nul
  * any schedule it returns is feasible, but it may reject a feasible set in rare window/multi-worker cases.)
  */
 export function scheduleSet(ids: string[], tasks: Map<string, PlanTaskInput>, workers: PlanWorker[], lineDeadline: Map<string, number>): Map<string, { workerId: string; start: number; end: number }> | null {
+  // Try keeping each count with its current operator first; fall back to free assignment, so the
+  // preference never makes a feasible set look infeasible.
+  if (ids.some((id) => tasks.get(id)?.preferredWorkerId)) {
+    const kept = scheduleList(ids, tasks, workers, lineDeadline, true);
+    if (kept) return kept;
+  }
+  return scheduleList(ids, tasks, workers, lineDeadline, false);
+}
+function scheduleList(ids: string[], tasks: Map<string, PlanTaskInput>, workers: PlanWorker[], lineDeadline: Map<string, number>, prefer: boolean): Map<string, { workerId: string; start: number; end: number }> | null {
   const list = ids.map((id) => tasks.get(id)!).sort((a, b) => effDeadline(a, lineDeadline) - effDeadline(b, lineDeadline) || tieKey(a).localeCompare(tieKey(b)));
-  const free = new Map(workers.map((w) => [w.id, 0]));
+  const free = new Map(workers.map((w) => [w.id, freeFrom(w)]));
   const out = new Map<string, { workerId: string; start: number; end: number }>();
   for (const t of list) {
     let best: { workerId: string; start: number; end: number } | null = null;
@@ -130,6 +145,7 @@ export function scheduleSet(ids: string[], tasks: Map<string, PlanTaskInput>, wo
       const end = start + t.durationMins;
       const limit = Math.min(w.shiftMins, t.accessToMin ?? Infinity, effDeadline(t, lineDeadline));
       if (end > limit) continue;
+      if (prefer && t.preferredWorkerId === w.id) { best = { workerId: w.id, start, end }; break; }
       if (!best || end < best.end || (end === best.end && w.id < best.workerId)) best = { workerId: w.id, start, end };
     }
     if (!best) return null;
@@ -336,6 +352,7 @@ export function validateResult(input: PlanInput, r: PlanResult): string[] {
     if (t.accessFromMin !== null && s.startMin < t.accessFromMin) errs.push(`WINDOW_START:${t.id}`);
     if (t.accessToMin !== null && s.endMin > t.accessToMin) errs.push(`WINDOW_END:${t.id}`);
     if (s.endMin > w.shiftMins) errs.push(`SHIFT:${t.id}`);
+    if (s.startMin < freeFrom(w)) errs.push(`COMMITTED_TIME:${t.id}`);
     byWorker.set(w.id, [...(byWorker.get(w.id) ?? []), s]);
   }
   if (mins > input.budgetMins) errs.push(`BUDGET:${mins}>${input.budgetMins}`);

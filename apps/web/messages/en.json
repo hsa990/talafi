@@ -87,7 +87,8 @@
   "predict": "Risk ranking",
   "insights": "Reports",
   "lab": "Policy lab",
-  "admin": "Administration"
+  "admin": "Administration",
+  "agent": "Shift agent"
  },
  "role": {
   "OPS_MANAGER": "Operations manager",
@@ -610,7 +611,19 @@
   "omitDetail": {
    "LIVE_AISLE_NO_APPROVED_WINDOW": "Live aisle with no approved access window this shift"
   },
-  "solverRule": "Fixed rule: largest gap first"
+  "solverRule": "Fixed rule: largest gap first",
+  "mid": {
+   "REPLAN": {
+    "title": "Mid-shift re-plan from the shift agent"
+   },
+   "TOP_UP": {
+    "title": "Mid-shift counts for free minutes, from the shift agent"
+   },
+   "protects": "Order lines protected with this plan: {total}. By counts already under way: {committed}. By this schedule: {added}.",
+   "changes": "Approving it changes assigned counts. Kept with the same operator: {kept}. Moved to another operator: {moved}. Cancelled: {cancelled}. Added: {added}. Counts in progress are not touched, and a case waiting only on a cancelled count goes back to triage.",
+   "topUpBody": "Approving it adds counts only. Every assigned count stays as it is.",
+   "openRun": "See how the agent decided"
+  }
  },
  "uom": {
   "EA": "each",
@@ -783,7 +796,8 @@
    "CORRECTION_DRAFTED": "Correction drafted",
    "SOURCE_ACK_SIMULATED": "Source acknowledgment (simulated)",
    "TRANSITION": "Stage changed",
-   "COUNT_DEFERRED_SAFETY": "Count deferred for safety"
+   "COUNT_DEFERRED_SAFETY": "Count deferred for safety",
+   "COUNT_CANCELLED_BY_REPLAN": "Count cancelled by an approved re-plan"
   },
   "recordsAsOf": "As of the latest reconciliation, source cutoff {time}",
   "atOpening": "When the case opened: ERP {erp}, WMS {wms}, shelf {shelf}.",
@@ -1103,5 +1117,104 @@
   "IN_TRANSIT": "In transit",
   "QUARANTINE": "Quarantine",
   "DAMAGED": "Damaged"
+ },
+ "agent": {
+  "title": "Shift agent",
+  "scope": "Checks what changed since the last plan, compares ways to use the remaining count minutes, and proposes the best one for a supervisor to approve.",
+  "run": "Run shift agent",
+  "working": "Working on the next step…",
+  "stepsLabel": "Steps of this run",
+  "decision": "Decision",
+  "chosen": "Proposed",
+  "failed": "The shift agent could not run",
+  "startedBy": "Run by {name} at {time}",
+  "runTitle": "Latest run",
+  "outcomeTitle": "Order lines protected",
+  "outcomeScope": "Out of {total} order lines that still need verified stock before their pick time. Same exposure, same people, same minutes for each option.",
+  "opt": {
+   "static": "Carry on unchanged",
+   "staticHint": "Only the counts already assigned are done. This is what happens without the agent.",
+   "topUp": "Use free minutes only",
+   "topUpHint": "Every assigned count stays as it is. Free count minutes: {minutes}.",
+   "replan": "Re-plan counts nobody has started",
+   "replanHint": "Kept with the same operator: {kept}. Moved: {moved}. Cancelled: {cancelled}. Added: {added}. Counts in progress are never touched."
+  },
+  "gainLine": "Order lines protected: {static} → {now} compared with carrying on unchanged (+{gain}).",
+  "linesGained": "Order lines it protects that carrying on would not ({n})",
+  "linesLost": "Order lines it gives up ({n})",
+  "handOffTitle": "Waiting for a supervisor",
+  "handOffBody": "The plan is a draft. Nothing changes on the floor until a supervisor who did not start this run approves it. The agent cannot approve.",
+  "reviewPlan": "Review the plan",
+  "approvedTitle": "Approved",
+  "approvedBody": "{name} approved this plan at {time}. Operators see their updated counts.",
+  "plan": {
+   "REJECTED": "A supervisor rejected this plan",
+   "SUPERSEDED": "A newer plan replaced this one"
+  },
+  "signalsTitle": "The shift has changed",
+  "noSignalsTitle": "Nothing new",
+  "signalsBody": "Since {time}. Counts deferred for safety: {deferred}. Counts submitted: {submitted}. Files imported: {imports}.",
+  "emptyTitle": "The shift agent has not run yet",
+  "emptyBody": "Run it after the morning plan is approved and something changes: a count is deferred, an urgent order arrives, or counts reveal a gap.",
+  "toolsTitle": "What the agent can do",
+  "allowed": "Allowed for your role",
+  "notAllowed": "Not allowed for {role}",
+  "neverTitle": "What it never does",
+  "neverBody": "Approve a plan, submit or change a count, draft or approve a correction, export to ERP or WMS, adjust inventory, or close a case. It has no tool for any of these.",
+  "historyTitle": "Recent runs",
+  "noHistory": "No runs yet",
+  "howNote": "The agent follows fixed rules over recorded numbers and acts with the role of the person who runs it. It uses no language model. Every step and decision is stored and audited.",
+  "status": {
+   "RUNNING": "Running",
+   "PROPOSED": "Plan proposed",
+   "NO_ACTION": "No change needed",
+   "BLOCKED": "Blocked",
+   "FAILED": "Failed",
+   "BLOCKED_STEP": "Not permitted",
+   "FAILED_STEP": "Failed"
+  },
+  "choice": {
+   "NONE": "Kept the current plan",
+   "TOP_UP": "Free minutes only",
+   "REPLAN": "Re-plan"
+  },
+  "effect": {
+   "READ": "Reads",
+   "ANALYSE": "Analyses",
+   "PROPOSE": "Proposes"
+  },
+  "tool": {
+   "read_shift_signals": "Read what changed this shift",
+   "check_source_pairing": "Check ERP and WMS exports match",
+   "run_reconciliation": "Reconcile records",
+   "measure_order_exposure": "Measure order exposure",
+   "solve_plan_option": "Solve a plan option",
+   "propose_plan": "Propose a draft plan"
+  },
+  "step": {
+   "signals": "Counts deferred for safety: {deferred}. Submitted: {submitted}. Different from records: {mismatches}. Files imported: {imports}. Open now: {assigned} assigned, {inProgress} in progress.",
+   "paired": "Comparing {erp} with {wms}, same cutoff.",
+   "pairWaiting": "Newer export waiting for its pair: {waiting}. Reconciliation keeps the newest matching pair.",
+   "reconReused": "Inputs unchanged since the last run, so that run is reused. New cases: {cases}.",
+   "reconNew": "New reconciliation run recorded. New cases: {cases}.",
+   "exposure": "Order lines at risk: {atRisk}. Not yet verified: {unverified}. Ready and verified: {verified}.",
+   "optionTopUp": "Keeping every assigned count. Lines protected: {protected} ({committed} by assigned counts, {added} by new ones). Minutes used: {minutes} of {budget} free. Solver: {solver}.",
+   "optionReplan": "Re-planning counts nobody has started. Lines protected: {protected}. Kept: {kept}, moved: {moved}, cancelled: {cancelled}, added: {added}. Minutes used: {minutes} of {budget}. Solver: {solver}.",
+   "proposed": "Saved as a draft verification plan.",
+   "blocked": "Not run: the role {role} may not use this tool.",
+   "failed": "Stopped: {detail}"
+  },
+  "decide": {
+   "useLatestRecon": "Continue with the latest reconciliation run instead.",
+   "noOption": "No plan option could be solved. The current plan stays.",
+   "noGain": "No option protects more than the lines the assigned counts already protect ({static}). The current plan stays and nothing is proposed.",
+   "replan": "Propose the re-plan. Lines protected: {replan}, against {topUp} with free minutes only and {static} if nothing changes. Rule: change assigned counts only when that protects at least {min} more line. Lines gained: {gained}. Lines given up: {lost}.",
+   "topUp": "Propose free-minute counts only. Lines protected: {topUp}, against {static} if nothing changes. A re-plan reaches {replan}, which is not enough to justify changing assigned counts (the rule needs {min} more). Lines gained: {gained}. Lines given up: {lost}.",
+   "handOff": "Stop here and hand the draft to a supervisor for approval."
+  },
+  "signalsBasis": {
+   "RUN": "Since the last agent run",
+   "PLAN": "Since the morning plan was approved"
+  }
  }
 }

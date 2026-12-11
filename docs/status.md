@@ -75,3 +75,11 @@ historical counts with timestamps **and the book quantity at count time**, SKU/s
     - Safety deferrals are written to the case history.
     - Report decisions are race-safe.
     - The hero screens are covered by accessibility and Arabic checks.
+13. Shift agent (`docs/agent.md`, `/agent`). Done, Tested:
+    - Event-aware mid-shift re-planning with a permissioned tool registry and a deterministic playbook.
+    - Two CP-SAT options: top-up, or re-plan of unstarted counts with a stability preference.
+    - Supervisor approval with a stale-plan check.
+    - Audited steps and an execution page in EN and AR.
+    - Scenario I, live: 38 → 41 order lines protected, all three urgent lines included, one line given up and shown.
+    - No language model; a person starts each run.
+

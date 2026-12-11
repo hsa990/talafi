@@ -7,6 +7,7 @@ const PAGES: [string, string, string][] = [
   ['INVENTORY_CONTROLLER', 'controller', '/reconciliation'],
   ['OPS_MANAGER', 'manager', '/orders'],
   ['INVENTORY_CONTROLLER', 'controller', '/priority'],
+  ['INVENTORY_CONTROLLER', 'controller', '/agent'],
   ['INVENTORY_CONTROLLER', 'controller', '/exceptions'],
   ['INVENTORY_CONTROLLER', 'controller', '/predict'],
   ['OPS_MANAGER', 'manager', '/insights'],
@@ -40,7 +41,7 @@ for (const locale of ['en', 'ar'] as const) {
       if (locale === 'ar') await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
       // Untranslated keys render as dotted paths such as "plan.title".
       const text = await page.locator('main').innerText();
-      expect(text, 'raw i18n key on page').not.toMatch(/\b(?:apiError|tower|recon|plan|case|cases|field|predict|lab|reports|admin|enum|feature|policy|metric)\.[a-zA-Z_]+\b/);
+      expect(text, 'raw i18n key on page').not.toMatch(/\b(?:apiError|tower|recon|plan|case|cases|field|predict|lab|reports|admin|enum|feature|policy|metric|agent)\.[a-zA-Z_]+\b/);
       const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
       const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
       expect(serious.map((v) => `${v.id}: ${v.nodes.length} nodes (${v.nodes[0]?.target.join(' ')})`)).toEqual([]);

@@ -1,6 +1,8 @@
 
  RUN  v3.2.7 <repo>/apps/web
 
+ ✓ |integration| tests/integration/agent.test.ts (6 tests) 7894ms
+   ✓ shift agent > reacts to a deferral and an urgent order: records every step, proposes a draft, never approves  960ms
 stdout | tests/integration/workflow.test.ts > P0 workflow (intelligence service down) > floor operators cannot read cases; audit log is append-only
 prisma:error 
 Invalid `expect(db.auditEvent.update()` invocation in
@@ -25,21 +27,16 @@ Invalid `expect(db.auditEvent.delete()` invocation in
 Error occurred during query execution:
 ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "AuditEvent is append-only", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
 
- ✓ |integration| tests/integration/workflow.test.ts (16 tests) 2882ms
-   ✓ P0 workflow (intelligence service down) > re-importing the same file is a duplicate batch with no new rows  572ms
-   ✓ P0 workflow (intelligence service down) > a newer export without its pair waits; reconciliation keeps the matching pair and opens no cutoff cases  373ms
-   ✓ P0 workflow (intelligence service down) > scenario E: morning source export aligns the pending posting  459ms
-   ✓ P0 workflow (intelligence service down) > plan approval: controller cannot approve; proposer supervisor cannot approve own plan; another supervisor can  317ms
-   ✓ P0 workflow (intelligence service down) > scenario A: triage → investigate → propose → segregated approval → export → simulated ack → reverify → partial close  534ms
- ✓ |unit| tests/unit/planner.test.ts (8 tests) 91ms
- ✓ |unit| tests/unit/recon.test.ts (9 tests) 16ms
- ✓ |unit| tests/unit/exposure.test.ts (6 tests) 7ms
- ✓ |unit| tests/unit/csv.test.ts (2 tests) 5ms
- ✓ |unit| tests/unit/case-machine.test.ts (8 tests) 4ms
+ ✓ |integration| tests/integration/workflow.test.ts (16 tests) 1211ms
+   ✓ P0 workflow (intelligence service down) > scenario A: triage → investigate → propose → segregated approval → export → simulated ack → reverify → partial close  337ms
+ ✓ |unit| tests/unit/planner.test.ts (10 tests) 37ms
+ ✓ |unit| tests/unit/recon.test.ts (9 tests) 6ms
+ ✓ |unit| tests/unit/exposure.test.ts (6 tests) 5ms
+ ✓ |unit| tests/unit/csv.test.ts (2 tests) 3ms
+ ✓ |unit| tests/unit/case-machine.test.ts (8 tests) 3ms
 
- Test Files  6 passed (6)
-      Tests  49 passed (49)
-   Start at  19:18:19
-   Duration  21.48s (transform 787ms, setup 0ms, collect 1.27s, tests 3.00s, environment 1ms, prepare 645ms)
+ Test Files  7 passed (7)
+      Tests  57 passed (57)
+   Start at  20:41:08
+   Duration  16.18s (transform 264ms, setup 0ms, collect 458ms, tests 9.16s, environment 1ms, prepare 336ms)
 
-vitest exit 0

@@ -19,7 +19,7 @@ const SCENARIO = 'case-brief-A-H';
 const DEMO_NOW = new Date('2026-12-11T05:00:00Z');
 
 const TENANT_TABLES = [
-  'auditEvent', 'prediction', 'simulationRun', 'verificationPlan', 'countTask', 'fieldReport', 'staffShift', 'correctionProposal', 'caseAction', 'rootCauseHypothesis',
+  'agentStep', 'agentRun', 'auditEvent', 'prediction', 'simulationRun', 'verificationPlan', 'countTask', 'fieldReport', 'staffShift', 'correctionProposal', 'caseAction', 'rootCauseHypothesis',
   'exceptionCase', 'reconciliationRow', 'reconciliationRun', 'physicalCount', 'dispatchOutcome', 'orderDecision', 'allocation', 'orderLine', 'order', 'inventoryEvent',
   'snapshotRow', 'monthlyMetric', 'importBatch', 'inventoryStatusMapping', 'skuAlias', 'sku', 'location',
 ] as const;

@@ -22,6 +22,10 @@ One web app, one private Python service, one database. The design keeps the core
     └─ simulator/    discrete-event warehouse world with hidden truth, policies, paired experiments
 ```
 
+## Shift agent
+
+`lib/server/agent/` holds a tool registry and a deterministic playbook that re-plans the rest of the shift when it changes: deferrals, urgent orders, counts. Each run and step is stored (`AgentRun`, `AgentStep`) and audited. The agent solves two mid-shift options with the same planner (`TOP_UP` keeps every assigned count; `REPLAN` may change unstarted ones, preferring to keep each count with its operator), proposes the better one as a draft, and stops for a supervisor. Details, evaluation and measured results: [agent.md](agent.md).
+
 ## Degraded modes
 
 | Down | Effect |

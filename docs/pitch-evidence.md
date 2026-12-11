@@ -8,6 +8,7 @@ Every figure below comes from a persisted artifact or a run of this repository o
 | We show three truths and never invent zeros | SKU-70015: ERP 15 · WMS 12 · shelf 10; unknown shown as "Not counted" | `/reconciliation`, screenshot 02 |
 | Stock is promised once | SO-10081 short 3 because SO-10080 claims the shared units | `/orders`, screenshot 03 |
 | Counting minutes go where orders are | 180 min: 42 of 50 lines (CP-SAT optimal) vs 19–20 for largest-gap first (depends on the business minute the plan is made). 60 min: 24 vs 7 | `/priority`, screenshot 05 |
+| The plan keeps up with the shift | After a safety deferral and an urgent order, the shift agent's re-plan protects 41 of 52 lines vs 38 if nothing changes, all 3 urgent lines included, 1 line given up and shown. A supervisor approves; the agent cannot | `/agent`, screenshots 13–14, `docs/agent.md` |
 | Safe by construction | Live aisle without a window never scheduled; reach-truck qualification; safety checks gate the count | scenario F, screenshot 07 |
 | Blind is really blind | No expected quantity in API or HTML for operators; tested | `tests/e2e/security.spec.ts` |
 | People decide | Drafter cannot approve (DB constraint + API test); admin cannot approve | `tests/e2e/security.spec.ts` |
@@ -29,4 +30,5 @@ Hypotheses to test, not results:
 - **What if your Python service dies?** Import, reconciliation, exposure, cases, field work and planning keep working. The planner switches to its TypeScript solver and says so on screen.
 - **Do you write to our ERP or WMS?** Never. Corrections export as instructions. The case closes only after your next snapshot agrees.
 - **How long to start?** The CSV templates are in `docs/templates/`. Setup is one command on a laptop, so a shadow pilot needs exports, not integration work.
-- **What is not built?** Copilot, camera scanning, offline sync and a production deployment. See `docs/status.md`.
+- **Is the shift agent an LLM?** No. It is a deterministic orchestrator: permissioned tools, an exact solver and a fixed decision rule, with every step stored. No paid API, and nothing leaves the site. The tool registry could later be exposed over MCP with the same permissions.
+- **What is not built?** A language-model copilot, camera scanning, offline sync and a production deployment. See `docs/status.md`.

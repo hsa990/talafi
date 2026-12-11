@@ -53,6 +53,17 @@ The 8 lines not covered at 180 minutes are not left out by the budget. They depe
 
 **Coverage is not recovery.** A covered line has had its shelf seen in time to act. Whether stock is found, reallocated or still short is a separate, later fact.
 
+## 2b. Shift agent (mid-shift re-planning)
+
+This is a single synthetic scenario (I), not a statistical evaluation.
+
+- **Set-up.** The morning plan is approved. Then two counts are submitted, one is deferred for safety, and an urgent order with three lines arrives.
+- **Conventional baseline.** Carry on with the approved plan. It protects 38 of 52 lines and none of the urgent ones.
+- **Agent's proposal.** Re-plan the counts nobody has started: 41 of 52 lines, all three urgent ones included. It gives up one line, which is shown to the approver.
+- **Top-up only.** Using just the 9 free minutes protects 39.
+
+The numbers were identical on two consecutive resets (CP-SAT with a single search worker). The method, the decision rule and the limitations are in [agent.md](agent.md). No claim is made beyond this scenario.
+
 ## 3. TALAFI Lab (policy simulation)
 
 ### Method

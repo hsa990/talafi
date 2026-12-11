@@ -32,12 +32,14 @@ class PlanTask(BaseModel):
     ruleScore: Optional[float] = None
     knownGap: Optional[int] = None
     sortKey: Optional[str] = None  # stable tie-break key (location|sku)
+    preferredWorkerId: Optional[str] = None  # mid-shift re-plan: the operator who already holds this count
 
 
 class PlanWorker(BaseModel):
     id: str
     shiftMins: int
     qualifications: List[str] = []
+    availableFromMin: int = 0  # minutes already committed to earlier assigned tasks
 
 
 class PlanLine(BaseModel):
@@ -82,7 +84,7 @@ def solve(inp: PlanInput) -> dict:
             omitted.append({"taskId": t.id, "reason": "SAFETY_INELIGIBLE", "detail": t.safetyNote})
         elif not any(not t.requiredQualification or t.requiredQualification in w.qualifications for w in inp.workers):
             omitted.append({"taskId": t.id, "reason": "NO_QUALIFIED_WORKER", "detail": t.requiredQualification})
-        elif (t.accessFromMin or 0) + t.durationMins > min(t.accessToMin if t.accessToMin is not None else 10**9, t.deadlineMin if t.deadlineMin is not None else 10**9, max_shift):
+        elif max((t.accessFromMin or 0) + t.durationMins, min((w.availableFromMin + t.durationMins for w in inp.workers), default=10**9)) > min(t.accessToMin if t.accessToMin is not None else 10**9, t.deadlineMin if t.deadlineMin is not None else 10**9, max_shift):
             omitted.append({"taskId": t.id, "reason": "DEADLINE_UNREACHABLE"})
         else:
             eligible.append(t)
@@ -122,6 +124,8 @@ def solve(inp: PlanInput) -> dict:
             assign[(t.id, w.id)] = a
             ivs.append(m.NewOptionalIntervalVar(start[t.id], t.durationMins, end[t.id], a, f"iv_{t.id}_{w.id}"))
             m.Add(end[t.id] <= w.shiftMins).OnlyEnforceIf(a)
+            if w.availableFromMin:
+                m.Add(start[t.id] >= w.availableFromMin).OnlyEnforceIf(a)
         m.AddNoOverlap(ivs)
     for t in candidates:
         m.Add(sum(assign[(t.id, w.id)] for w in inp.workers if (t.id, w.id) in assign) == x[t.id])
@@ -135,11 +139,17 @@ def solve(inp: PlanInput) -> dict:
             if l.deadlineMin is not None:
                 m.Add(end[t] <= l.deadlineMin).OnlyEnforceIf(y[l.lineId])
     minutes = sum(t.durationMins * x[t.id] for t in candidates)
-    M = 10 * max(1, inp.budgetMins + 1)
-    m.Maximize(sum(weights[l] * y[l] for l in y) * M - minutes)
+    # Lexicographic: covered line weight, then keeping counts with the operator who already holds them
+    # (fewer changes on the floor), then fewer minutes. Each tier's range is below one unit of the tier above.
+    keep = [assign[(t.id, t.preferredWorkerId)] for t in candidates if t.preferredWorkerId and (t.id, t.preferredWorkerId) in assign]
+    KB = inp.budgetMins + 1
+    M = 10 * max(1, KB) * (len(keep) + 1)
+    m.Maximize(sum(weights[l] * y[l] for l in y) * M + KB * sum(keep) - minutes)
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = float(inp.timeLimitSec or 5.0)
-    solver.parameters.num_search_workers = 4
+    # One search worker is deterministic: the same inputs give the same schedule, which a supervisor (and a
+    # repeatable demo) relies on. Parallel search only for large problems, where speed matters more.
+    solver.parameters.num_search_workers = 1 if len(candidates) <= 400 else 4
     solver.parameters.random_seed = 0
     st = solver.Solve(m)
     status = {cp_model.OPTIMAL: "OPTIMAL", cp_model.FEASIBLE: "FEASIBLE", cp_model.INFEASIBLE: "INFEASIBLE"}.get(st, "TIMEOUT")

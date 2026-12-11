@@ -10,6 +10,8 @@ Built for FLOW Hackathon 2026. **Every record in this repository is synthetic** 
 
 IMPORT → RECONCILE → MAP ORDER EXPOSURE → PREDICT → OPTIMIZE → SAFE ASSIGNMENT → BLIND COUNT → INVESTIGATE → APPROVE → SOURCE ACKNOWLEDGE *(simulated)* → REVERIFY → REPORT → COMPARE POLICIES.
 
+Then, when the shift changes, a **shift agent** reacts. A count might be deferred for safety, an urgent order might arrive, or counts might reveal a gap. The agent reads what changed, runs TALAFI's own tools, uses OR-Tools CP-SAT to compare topping up free minutes with re-planning counts nobody has started, and proposes the better option with measured numbers. A supervisor approves it. In the synthetic scenario it protects 41 order lines instead of 38, including all three urgent ones, and shows the one line it gives up. See [docs/agent.md](docs/agent.md).
+
 `docs/status.md` lists exactly what is done, tested, simulated or not built.
 
 ## Prerequisites
@@ -88,7 +90,7 @@ infra/                    Docker Compose and Dockerfiles (written, not run: no D
 
 ## Documents
 
-[Architecture](docs/architecture.md) · [Domain rules](docs/domain-rules.md) · [API contract](docs/api.md) · [Security](docs/security.md) · [Evaluation and simulation results](docs/evaluation.md) · [Model card](docs/model-card.md) · [Demo runbook](docs/demo-runbook.md) · [Test report](docs/test-report.md) · [Audit 2026-12-11](docs/audit-2026-12-11.md) · [Status](docs/status.md) · [Implementation plan](docs/implementation-plan.md) · [Hostile judge review](docs/hostile-judge-review.md) · [Pitch evidence](docs/pitch-evidence.md) · [Product](PRODUCT.md) · [Design](DESIGN.md) · [CSV templates](docs/templates/)
+[Shift agent](docs/agent.md) · [Architecture](docs/architecture.md) · [Domain rules](docs/domain-rules.md) · [API contract](docs/api.md) · [Security](docs/security.md) · [Evaluation and simulation results](docs/evaluation.md) · [Model card](docs/model-card.md) · [Demo runbook](docs/demo-runbook.md) · [Test report](docs/test-report.md) · [Audit 2026-12-11](docs/audit-2026-12-11.md) · [Status](docs/status.md) · [Implementation plan](docs/implementation-plan.md) · [Hostile judge review](docs/hostile-judge-review.md) · [Pitch evidence](docs/pitch-evidence.md) · [Product](PRODUCT.md) · [Design](DESIGN.md) · [CSV templates](docs/templates/)
 
 ## Deployment
 

@@ -40,6 +40,33 @@ describe('verification planner', () => {
     expect(r.schedule[0]).toMatchObject({ workerId: 'W2', startMin: 60, endMin: 70 });
     expect(validateResult(inp, r)).toEqual([]);
   });
+  it('mid-shift: new work starts after a worker\'s committed minutes, and a schedule that ignores them is rejected', () => {
+    const inp: PlanInput = { contractVersion: '1', policy: 'DETERMINISTIC', budgetMins: 30,
+      workers: [{ id: 'W1', shiftMins: 60, qualifications: [], availableFromMin: 50 }, { id: 'W2', shiftMins: 60, qualifications: [], availableFromMin: 10 }],
+      tasks: [task('A', { durationMins: 6 }), task('B', { durationMins: 6 })],
+      lines: [{ lineId: 'a', requiredTaskIds: ['A'], deadlineMin: 20, confirmedShort: false }, { lineId: 'b', requiredTaskIds: ['B'], deadlineMin: 58, confirmedShort: false }] };
+    const r = solvePlan(inp);
+    expect(r.coveredLineIds.sort()).toEqual(['a', 'b']);
+    expect(r.schedule.find((s) => s.taskId === 'A')).toMatchObject({ workerId: 'W2', startMin: 10 });
+    for (const s of r.schedule) expect(s.startMin).toBeGreaterThanOrEqual(inp.workers.find((w) => w.id === s.workerId)!.availableFromMin!);
+    expect(validateResult(inp, r)).toEqual([]);
+    const bad = { ...r, schedule: [{ ...r.schedule[0]!, workerId: 'W1', startMin: 0, endMin: 6 }] };
+    expect(validateResult(inp, bad).some((e) => e.startsWith('COMMITTED_TIME'))).toBe(true);
+  });
+  it('mid-shift: a count stays with the operator who holds it when that costs no line', () => {
+    const inp: PlanInput = { contractVersion: '1', policy: 'DETERMINISTIC', budgetMins: 20,
+      workers: [{ id: 'W1', shiftMins: 60, qualifications: [] }, { id: 'W2', shiftMins: 60, qualifications: [] }],
+      tasks: [task('A', { durationMins: 5, preferredWorkerId: 'W2' }), task('B', { durationMins: 5, preferredWorkerId: 'W2' })],
+      lines: [{ lineId: 'a', requiredTaskIds: ['A'], deadlineMin: 30, confirmedShort: false }, { lineId: 'b', requiredTaskIds: ['B'], deadlineMin: 30, confirmedShort: false }] };
+    const r = solvePlan(inp);
+    expect(r.coveredLineIds.length).toBe(2);
+    expect(r.schedule.every((s) => s.workerId === 'W2')).toBe(true);
+    // ...but not when keeping it would lose a line: both now due by minute 6, so one must move.
+    const tight = { ...inp, lines: inp.lines.map((l) => ({ ...l, deadlineMin: 6 })) };
+    const r2 = solvePlan(tight);
+    expect(r2.coveredLineIds.length).toBe(2);
+    expect(new Set(r2.schedule.map((s) => s.workerId)).size).toBe(2);
+  });
   it('a line needing two positions is covered only if both are verified by its deadline', () => {
     const inp: PlanInput = { contractVersion: '1', policy: 'DETERMINISTIC', budgetMins: 10,
       workers: [{ id: 'W1', shiftMins: 480, qualifications: [] }],

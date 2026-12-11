@@ -122,3 +122,16 @@ test.describe('server owns tenant, role and approval state', () => {
     expect((await r.json()).code).toBe('STALE_VERSION');
   });
 });
+
+test.describe('shift agent boundaries', () => {
+  test('floor operators and client viewers cannot run or read the agent; cross-site runs are refused', async () => {
+    for (const [role, key] of [['FLOOR_OPERATOR', 'operator'], ['CLIENT_VIEWER', 'client']] as const) {
+      const c = await as(role, key);
+      expect((await c.post('/api/v1/agent/runs', { data: {}, headers: ORIGIN })).status()).toBe(403);
+      expect((await c.get('/api/v1/agent')).status()).toBe(403);
+    }
+    const ctrl = await as('INVENTORY_CONTROLLER', 'controller');
+    expect((await ctrl.post('/api/v1/agent/runs', { data: {}, headers: { origin: 'https://evil.example' } })).status()).toBe(403);
+  });
+});
+

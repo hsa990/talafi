@@ -181,6 +181,16 @@ textarea {
   }
 }
 
+/* Shift agent: a recorded step enters once, so a person can follow the run as it executes. */
+.agent-step-in {
+  animation: agent-step-in 200ms var(--ease-out);
+}
+@keyframes agent-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .press:active:not(:disabled) {
     transform: none;
@@ -188,6 +198,7 @@ textarea {
   .drawer[data-state='open'],
   .drawer[data-state='closed'],
   .pop[data-state='open'],
+  .agent-step-in,
   .toast {
     animation-name: fade-in;
   }

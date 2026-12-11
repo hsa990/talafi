@@ -750,3 +750,42 @@ model AuditEvent {
   @@index([tenantId, createdAt])
   @@index([tenantId, entity, entityId])
 }
+
+/// One execution of the shift agent: a deterministic playbook of registered tool calls on behalf of the
+/// user who started it. It can read, analyse and propose; approval stays with a supervisor.
+model AgentRun {
+  id            String      @id @default(uuid()) @db.Uuid
+  tenantId      String      @db.Uuid
+  kind          String      // SHIFT_REPLAN
+  status        String      // RUNNING | PROPOSED | NO_ACTION | BLOCKED | FAILED
+  startedById   String      @db.Uuid
+  startedAt     DateTime
+  finishedAt    DateTime?
+  planId        String?     @db.Uuid
+  outcome       Json?
+  correlationId String
+  steps         AgentStep[]
+
+  @@index([tenantId, startedAt])
+}
+
+model AgentStep {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  runId      String   @db.Uuid
+  run        AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  seq        Int
+  kind       String   // TOOL | DECISION
+  tool       String?
+  effect     String?  // READ | ANALYSE | PROPOSE
+  status     String   // OK | BLOCKED | FAILED | SKIPPED
+  input      Json?
+  output     Json?
+  message    String   // i18n key
+  params     Json?
+  durationMs Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@unique([runId, seq])
+  @@index([tenantId, runId])
+}

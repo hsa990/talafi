@@ -6,6 +6,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import {
   Activity, BarChart3, ClipboardCheck, FlaskConical, GitCompareArrows, Languages, ListChecks, LogOut, Menu as MenuIcon, PackageSearch, Radar, Search, Settings2, ShieldAlert, UserRound, X,
+  Workflow,
 } from 'lucide-react';
 import { useI18n } from '@/components/i18n';
 import { Mark, Wordmark } from '@/components/brand/mark';
@@ -13,7 +14,7 @@ import { cx, Kbd } from '@/components/ui/primitives';
 import { api } from '@/lib/client-api';
 import type { NavItem } from '@/lib/nav';
 
-const ICONS = { tower: Radar, recon: GitCompareArrows, orders: PackageSearch, predict: Activity, priority: ListChecks, cases: ShieldAlert, field: ClipboardCheck, insights: BarChart3, lab: FlaskConical, admin: Settings2 };
+const ICONS = { tower: Radar, recon: GitCompareArrows, orders: PackageSearch, predict: Activity, priority: ListChecks, agent: Workflow, cases: ShieldAlert, field: ClipboardCheck, insights: BarChart3, lab: FlaskConical, admin: Settings2 };
 
 export interface ShellInfo {
   userName: string;

@@ -104,6 +104,18 @@
       "expect": {
         "classification": "SUSPECTED_DUPLICATE"
       }
+    },
+    "I": {
+      "title": "Mid-shift disruption: urgent order and a safety deferral after the morning plan is approved",
+      "file": "orders_urgent_2026-12-11.csv",
+      "skus": [
+        "SKU-40177",
+        "SKU-70090",
+        "SKU-40100"
+      ],
+      "expect": {
+        "agent": "proposes a mid-shift plan only if it protects more order lines than carrying on unchanged; numbers come from the persisted agent run"
+      }
     }
   }
 }

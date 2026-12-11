@@ -2,7 +2,7 @@ import type { Role } from '@prisma/client';
 export interface NavItem {
   href: string;
   key: string;
-  icon: 'tower' | 'recon' | 'orders' | 'predict' | 'priority' | 'cases' | 'field' | 'insights' | 'lab' | 'admin';
+  icon: 'tower' | 'recon' | 'orders' | 'predict' | 'priority' | 'agent' | 'cases' | 'field' | 'insights' | 'lab' | 'admin';
   roles: Role[];
   group: 'operate' | 'improve' | 'system';
 }
@@ -12,6 +12,7 @@ export const NAV: NavItem[] = [
   { href: '/reconciliation', key: 'reconciliation', icon: 'recon', roles: MGMT, group: 'operate' },
   { href: '/orders', key: 'orders', icon: 'orders', roles: [...MGMT, 'CLIENT_VIEWER'], group: 'operate' },
   { href: '/priority', key: 'priority', icon: 'priority', roles: MGMT, group: 'operate' },
+  { href: '/agent', key: 'agent', icon: 'agent', roles: MGMT, group: 'operate' },
   { href: '/exceptions', key: 'exceptions', icon: 'cases', roles: MGMT, group: 'operate' },
   { href: '/field', key: 'field', icon: 'field', roles: ['FLOOR_OPERATOR', 'SUPERVISOR'], group: 'operate' },
   { href: '/predict', key: 'predict', icon: 'predict', roles: MGMT, group: 'improve' },

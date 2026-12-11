@@ -38,8 +38,12 @@ It is enforced in the services and again in the database: a check constraint rej
 **12. "Time discipline?"**
 The P0 loop was built and tested before the ML and the lab. Each later phase degrades cleanly: with Python down, the planner falls back to the TypeScript solver and says so.
 
+**13. "Your 'agent' is a buzzword."**
+It uses no language model, and the page says so. What it does have: it perceives what changed (deferrals, counts, imports), acts through six permissioned tools as the person who ran it, compares two options with an exact solver against carrying on unchanged, and proposes a draft. Every step and number is stored and audited. It cannot approve, count, correct or export. In scenario I it protects 41 lines instead of 38, including all three urgent ones, and it shows the one line it gives up. A re-plan that goes stale before approval is refused (`docs/agent.md`).
+
 ## Weak points we accept
 
+- The shift agent's gain (+3 lines) comes from one synthetic scenario. A person starts each run, and moved operators are not notified.
 - Every number is synthetic. Real behaviour, especially posting habits and the cause mix, could change the ranking of policies.
 - Demo history lacks book quantities, so live demo risk scores are partly out of distribution (flagged in the UI).
 - No production deployment, no penetration test. `npm audit` findings in the Prisma CLI chain (not in the server bundle) and in Vitest remain until the Prisma 7 and Vitest 5 upgrades.

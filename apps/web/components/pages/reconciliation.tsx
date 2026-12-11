@@ -20,7 +20,7 @@ const SAMPLES: Record<string, string[]> = {
   WMS_SNAPSHOT: ['wms_snapshot_2026-12-10.csv', 'wms_snapshot_2026-12-11.csv'],
   EVENTS: ['events_2026-12-10.csv', 'events_2026-12-11.csv'],
   COUNTS: ['counts_history.csv'],
-  ORDERS: ['orders_2026-12-11.csv'],
+  ORDERS: ['orders_urgent_2026-12-11.csv', 'orders_2026-12-11.csv'],
   MONTHLY_METRICS: ['monthly_metrics.csv'],
 };
 

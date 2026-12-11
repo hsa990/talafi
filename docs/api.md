@@ -36,6 +36,8 @@
 | `POST /plans` | controller, supervisor, manager | `{policy: DETERMINISTIC|ML_ENHANCED|LARGEST_GAP, budgetMins 4–960, zone?}` → stored draft with solver, status, schedule, omitted reasons, baseline |
 | `POST /plans/:id/approve` | supervisor ≠ proposer | `{reason?}` → assigns count tasks |
 | `POST /plans/:id/reject` | supervisor | `{reason}` |
+| `GET /agent?run=` | controller, supervisor, manager | latest (or given) shift agent run with steps, outcome and linked plan status; live signals since the last run; tool registry with what your role may use |
+| `POST /agent/runs` | controller, supervisor, manager | runs the shift agent as you; returns `{runId, status: PROPOSED|NO_ACTION|BLOCKED|FAILED, planId, outcome}`. It can propose a draft plan; it cannot approve. `409 AGENT_BUSY` while another run is in progress |
 | `GET /field/tasks` | operator, supervisor | own tasks: location, SKU, UOM, safety class, due time (**no quantities**) |
 | `POST /field/tasks/:id/start` | operator, supervisor | `{version}` |
 | `POST /field/tasks/:id/count` | assigned operator | `{observedQty, uom, checks[], idempotencyKey, version}` → `{status, countId, replayed}` only |
@@ -68,3 +70,5 @@ All `/v1/*` routes need `Authorization: Bearer $INTELLIGENCE_TOKEN` (constant-ti
 | `POST /v1/predict` | `{featureContract, histories[]}` → scores, top contributions, data-quality issues; 409 on contract mismatch |
 | `POST /v1/plan` | plan input (contract v1, ≤400 tasks, ≤2000 lines) → CP-SAT result; re-validated by the web app |
 | `POST /v1/simulate` | `{seeds≤5, regime, horizonDays≤14, budgetMins, auditMins, policies}` → paired experiment summary |
+
+Mid-shift plans (from the shift agent) carry `context.mode` (`TOP_UP` or `REPLAN`) and `changes`. Approving a `REPLAN` returns `{tasksCreated, kept, reassigned, cancelled}`. If any count the plan would change has started or moved since it was proposed, approval returns `409 PLAN_STALE`.

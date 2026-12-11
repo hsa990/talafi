@@ -173,6 +173,26 @@ function Approval({ plan, role }: { plan: Plan; role: string }) {
   );
 }
 
+/** A mid-shift plan from the shift agent: say exactly what approving it changes on the floor. */
+function MidShift({ plan }: { plan: Plan }) {
+  const { t, locale } = useI18n();
+  const r = plan.result as Plan['result'] & { changes?: { kept: number; reassigned: number; cancelled: string[]; added: number }; agentRunId?: string | null };
+  const committed = r.context.coveredByCommitted?.length ?? 0;
+  const n = (v: number) => fmtInt(v, locale) ?? String(v);
+  const c = r.changes;
+  return (
+    <Notice
+      tone={r.context.mode === 'REPLAN' && c && (c.cancelled.length || c.reassigned) ? 'warning' : 'info'}
+      title={t(`plan.mid.${r.context.mode}.title`)}
+      action={r.agentRunId ? <a href={`/agent?run=${r.agentRunId}`} className="text-dense font-semibold underline">{t('plan.mid.openRun')}</a> : undefined}
+    >
+      <span className="block">{t('plan.mid.protects', { total: n(committed + r.coveredLineIds.length), committed: n(committed), added: n(r.coveredLineIds.length) })}</span>
+      {r.context.mode === 'REPLAN' && c && <span className="block">{t('plan.mid.changes', { kept: n(c.kept), moved: n(c.reassigned), cancelled: n(c.cancelled.length), added: n(c.added) })}</span>}
+      {r.context.mode === 'TOP_UP' && <span className="block">{t('plan.mid.topUpBody')}</span>}
+    </Notice>
+  );
+}
+
 export function PlanPage({ data, role }: { data: PlanView; role: string }) {
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -204,6 +224,7 @@ export function PlanPage({ data, role }: { data: PlanView; role: string }) {
               </dl>
               <p className="text-dense text-ink-3">{t('plan.baselineNote')}</p>
               {r.fallback && <Notice tone="warning" title={t('plan.fallbackTitle')}>{t('plan.fallbackBody')}</Notice>}
+              {r.context.mode && <MidShift plan={plan} />}
               <Approval plan={plan} role={role} />
             </Panel>
             {r.schedule.length > 0 && <Panel title={t('plan.timeline')}><Timeline plan={plan} /></Panel>}

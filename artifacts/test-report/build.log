@@ -7,26 +7,29 @@
  Detected additional lockfiles: 
    * <repo>/apps/web/package-lock.json
 
-✓ Running next.config.ts took 92ms
+✓ Running next.config.ts took 91ms
 
   Creating an optimized production build ...
-✓ Compiled successfully in 1732ms
+✓ Compiled successfully in 1562ms
   Running TypeScript ...
-  Finished TypeScript in 8.2s ...
+  Finished TypeScript in 2.8s ...
   Collecting page data using 7 workers ...
-  Generating static pages using 7 workers (0/24) ...
-  Generating static pages using 7 workers (6/24) 
-  Generating static pages using 7 workers (12/24) 
-  Generating static pages using 7 workers (18/24) 
-✓ Generating static pages using 7 workers (24/24) in 144ms
+  Generating static pages using 7 workers (0/26) ...
+  Generating static pages using 7 workers (6/26) 
+  Generating static pages using 7 workers (12/26) 
+  Generating static pages using 7 workers (19/26) 
+✓ Generating static pages using 7 workers (26/26) in 128ms
   Finalizing page optimization ...
 
 Route (app)
 ┌ ƒ /
 ├ ƒ /_not-found
 ├ ƒ /admin
+├ ƒ /agent
 ├ ƒ /api/v1/admin/audit
 ├ ƒ /api/v1/admin/sites/[id]
+├ ƒ /api/v1/agent
+├ ƒ /api/v1/agent/runs
 ├ ƒ /api/v1/auth/demo
 ├ ƒ /api/v1/auth/login
 ├ ƒ /api/v1/auth/logout

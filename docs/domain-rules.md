@@ -48,6 +48,15 @@ Shelf evidence (physical state) is separate: `MATCHED`, `MISMATCH`, `STALE` (old
 - Solvers: CP-SAT (Python, 5-second limit) → TypeScript exact search (up to 14 candidates) → greedy with feasibility check. The plan records which one ran and why. Results from Python are re-validated by the web app before use.
 - Nothing is assigned until a supervisor who did not propose the plan approves it. [integration plan approval]
 
+## Mid-shift planning (shift agent)
+
+- Spent minutes are gone: count minutes used by submitted counts this shift are subtracted from each operator's released minutes.
+- Committed minutes come first: counts in progress (and, for a top-up, every assigned count) keep their slots, and new work for that operator starts after them (`availableFromMin`). A line whose positions are all being counted by such counts is *protected by committed counts* and is not planned again.
+- A count deferred for safety this shift is not sent back out by a re-plan; the supervisor clears it.
+- A re-plan may move or cancel only counts nobody has started. Its objective, in order: protected order lines, then keeping each count with the operator who holds it, then fewer minutes.
+- Decision rule: propose nothing if no option beats carrying on unchanged; propose the re-plan only if it protects at least one more line than the top-up; otherwise propose the top-up.
+- Approval re-checks that every count the plan changes is still assigned to the same operator (`PLAN_STALE` otherwise). A case waiting only on a cancelled count returns to triage, with the reason in its history. [`agent.test.ts`, `planner.test.ts`]
+
 ## Blind counts and field safety
 
 - Operators receive location, SKU, UOM, safety class and due time. Expected, recorded and ERP quantities never leave the server for them. [integration + E2E leak tests]
