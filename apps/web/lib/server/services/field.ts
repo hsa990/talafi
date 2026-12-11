@@ -69,6 +69,11 @@ export async function deferUnsafe(actor: Actor, taskId: string, reason: string) 
   if (['SUBMITTED', 'CANCELLED'].includes(t.status)) throw conflict('Task already closed', 'INVALID_STATE');
   await db.$transaction(async (tx) => {
     await tx.countTask.update({ where: { id: taskId }, data: { status: 'DEFERRED_SAFETY', deferReason: reason.slice(0, 200), version: { increment: 1 } } });
+    // Make the stall visible where the supervisor works the case (its history), not only as a control-tower count.
+    if (t.caseId) {
+      const kase = await tx.exceptionCase.findUnique({ where: { id: t.caseId } });
+      if (kase) await tx.caseAction.create({ data: { tenantId: actor.tenantId, createdAt: actor.now, caseId: kase.id, actorId: actor.userId, fromState: kase.state, toState: null, kind: 'COUNT_DEFERRED_SAFETY', note: reason.slice(0, 200), data: { taskId } } });
+    }
     await audit(tx, actor, { entity: 'CountTask', entityId: taskId, action: 'TASK_DEFERRED_SAFETY', prev: { status: t.status }, next: { status: 'DEFERRED_SAFETY' }, reason, correlationId: actor.correlationId });
   });
   return { status: 'DEFERRED_SAFETY' as const };
@@ -161,7 +166,9 @@ export async function decideFieldReport(actor: Actor, id: string, decision: Repo
   if (!DISPOSITIONS[r.kind].includes(decision)) throw invalid('Disposition not allowed for this report');
   if (decision === 'RELEASED_SELLABLE' && note.trim().length < 5) throw invalid('Explain the inspection result before releasing to sellable', { note: 'REQUIRED' });
   await db.$transaction(async (tx) => {
-    await tx.fieldReport.update({ where: { id }, data: { status: decision, decidedById: actor.userId, decisionNote: note.slice(0, 300) } });
+    // Conditional write: only the first of two concurrent decisions can succeed.
+    const upd = await tx.fieldReport.updateMany({ where: { id, tenantId: actor.tenantId, status: r.status }, data: { status: decision, decidedById: actor.userId, decisionNote: note.slice(0, 300) } });
+    if (!upd.count) throw conflict('Report already decided', 'INVALID_STATE');
     await audit(tx, actor, { entity: 'FieldReport', entityId: id, action: 'DISPOSITION_DECIDED', prev: { status: r.status }, next: { status: decision }, reason: note, correlationId: actor.correlationId });
   });
   return { status: decision };

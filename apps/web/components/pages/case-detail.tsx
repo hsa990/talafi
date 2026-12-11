@@ -19,7 +19,7 @@ interface Detail {
   hypotheses: { id: string; code: string; status: string; score: number; evidence: { eventIds?: string[]; countIds?: string[] }; missingInfo: string[] }[];
   timeline: { id: string; kind: string; fromState: string | null; toState: string | null; note: string | null; createdAt: string; actor: Person }[];
   proposals: { id: string; source: string; deltaQty: number; reason: string; status: string; locationCode: string | null; proposedBy: Person; approvedBy: Person; decisionReason: string | null; ackMode: string | null; createdAt: string }[];
-  tasks: { id: string; status: string; locationCode: string | null; assignedTo: Person }[];
+  tasks: { id: string; status: string; locationCode: string | null; assignedTo: Person; dueAt: string | null; deferReason: string | null }[];
   counts: { id: string; observedQty: number; systemQtyAtCount: number | null; countedAt: string; locationCode: string | null; countedBy: Person }[];
   reports: { id: string; kind: string; status: string; quantity: number; locationCode: string | null }[];
   events: { id: string; source: string; sourceEventId: string; businessRef: string | null; type: string; quantity: number; effectiveAt: string; locationCode: string | null }[];
@@ -42,13 +42,39 @@ function Lifecycle({ state }: { state: string }) {
         const done = idx >= 0 && i < idx;
         const cur = i === idx;
         return (
-          <li key={s} aria-current={cur ? 'step' : undefined} className={cx('inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-meta font-semibold border', cur ? 'bg-primary text-white border-primary' : done ? 'bg-success-soft text-success border-transparent' : 'bg-surface text-ink-3 border-border')}>
+          <li key={s} aria-current={cur ? 'step' : undefined} className={cx('inline-flex items-center h-7 px-2 rounded-full text-meta font-semibold border whitespace-nowrap', cur ? 'bg-primary text-white border-primary' : done ? 'bg-success-soft text-success border-transparent' : 'bg-surface text-ink-3 border-border')}>
             {cur && state === 'PARTIALLY_RESOLVED' ? t('enum.case.PARTIALLY_RESOLVED') : t(`enum.case.${s}`)}
           </li>
         );
       })}
       {terminal && state !== 'PARTIALLY_RESOLVED' && <li className="ms-2"><StateChip kind="case" value={state} /></li>}
     </ol>
+  );
+}
+
+/** While a case waits on a blind count, say exactly who counts where and by when (or why it stalled). */
+function WaitingOnCount({ d }: { d: Detail }) {
+  const { t, locale } = useI18n();
+  if (d.case.state !== 'VERIFICATION_ASSIGNED') return null;
+  const open = d.tasks.filter((x) => ['ASSIGNED', 'IN_PROGRESS', 'RECOUNT_REQUESTED', 'DEFERRED_SAFETY'].includes(x.status));
+  if (!open.length) return <p className="text-dense text-ink-2">{t('case.wait.noTask')}</p>;
+  return (
+    <ul className="flex flex-col gap-2" aria-label={t('case.wait.title')}>
+      {open.map((x) => {
+        const who = x.assignedTo ? (locale === 'ar' ? x.assignedTo.nameAr : x.assignedTo.name) : t('case.system');
+        const deferred = x.status === 'DEFERRED_SAFETY';
+        return (
+          <li key={x.id} className={cx('rounded-control border px-3 py-2 text-dense', deferred ? 'border-warning/40 bg-warning-soft' : 'border-border bg-surface-2')}>
+            <p className="text-ink">
+              {deferred ? t('case.wait.deferred', { who }) : t('case.wait.task', { who })} <Ltr className="font-semibold">{x.locationCode ?? '—'}</Ltr>
+              {x.dueAt && !deferred && <span className="text-ink-2"> · {t('case.wait.due', { time: fmtDateTime(x.dueAt, locale)! })}</span>}
+            </p>
+            {deferred && <p className="text-ink-2 mt-0.5">{x.deferReason ? `${t('case.wait.reason')}: “${x.deferReason}”` : null} {t('case.wait.deferredHint')}</p>}
+            {!deferred && <p className="text-ink-3 mt-0.5">{t('case.wait.hint')}</p>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -78,7 +104,7 @@ function Actions({ d, onDone }: { d: Detail; onDone: () => void }) {
   }
   const visible = d.actions.filter((a) => a.blockedBy !== 'FORBIDDEN_ROLE' && a.blockedBy !== 'SYSTEM_ONLY');
   const forbidden = d.actions.filter((a) => a.blockedBy === 'FORBIDDEN_ROLE');
-  if (!visible.length) return <p className="text-dense text-ink-3">{forbidden.length ? t('case.noActionsRole') : d.case.state === 'SOURCE_ACTION_PENDING' ? t('case.waitingSource') : t('case.noActions')}</p>;
+  if (!visible.length) return d.case.state === 'VERIFICATION_ASSIGNED' ? null : <p className="text-dense text-ink-3">{forbidden.length ? t('case.noActionsRole') : d.case.state === 'SOURCE_ACTION_PENDING' ? t('case.waitingSource') : t('case.noActions')}</p>;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
@@ -189,6 +215,7 @@ export function CaseDetailView({ data: d, role, isDemo }: { data: Detail; role: 
         <div className="flex flex-col gap-5 min-w-0">
           {internal && (
             <Panel title={t('case.nextStep')} bodyClass="p-5 flex flex-col gap-4">
+              <WaitingOnCount d={d} />
               <Actions d={d} onDone={() => router.refresh()} />
               {canDraft && <ProposalForm d={d} onDone={() => router.refresh()} />}
               {canSourceStep && (

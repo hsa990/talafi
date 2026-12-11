@@ -9,11 +9,28 @@ import { traceHypotheses } from '@/lib/domain/hypotheses';
 
 export const CUTOFF_TOLERANCE_MINS = 30;
 
+/**
+ * The newest ERP + WMS snapshot pair whose cutoffs agree (within tolerance). A newer export without its
+ * partner is reported as `waiting` instead of being reconciled against a different point in time, which
+ * would mark every row non-comparable. With no matching pair at all, fall back to the latest of each.
+ */
 export async function latestBatches(tenantId: string) {
-  const pick = (kind: 'ERP_SNAPSHOT' | 'WMS_SNAPSHOT') =>
-    db.importBatch.findFirst({ where: { tenantId, kind, status: { in: ['ACCEPTED', 'PARTIAL'] } }, orderBy: [{ cutoffAt: 'desc' }, { createdAt: 'desc' }] });
-  const [erp, wms] = await Promise.all([pick('ERP_SNAPSHOT'), pick('WMS_SNAPSHOT')]);
-  return { erp, wms };
+  const list = (kind: 'ERP_SNAPSHOT' | 'WMS_SNAPSHOT') =>
+    db.importBatch.findMany({ where: { tenantId, kind, status: { in: ['ACCEPTED', 'PARTIAL'] }, cutoffAt: { not: null } }, orderBy: [{ cutoffAt: 'desc' }, { createdAt: 'desc' }], take: 30 });
+  const [erps, wmss] = await Promise.all([list('ERP_SNAPSHOT'), list('WMS_SNAPSHOT')]);
+  const tol = CUTOFF_TOLERANCE_MINS * 60_000;
+  let best: { erp: (typeof erps)[number]; wms: (typeof wmss)[number]; at: number } | null = null;
+  for (const e of erps) {
+    const w = wmss.find((x) => Math.abs(x.cutoffAt!.getTime() - e.cutoffAt!.getTime()) <= tol);
+    if (!w) continue;
+    const at = Math.min(e.cutoffAt!.getTime(), w.cutoffAt!.getTime());
+    if (!best || at > best.at) best = { erp: e, wms: w, at };
+  }
+  const erp = best?.erp ?? erps[0] ?? null;
+  const wms = best?.wms ?? wmss[0] ?? null;
+  const pairedAt = best ? Math.max(best.erp.cutoffAt!.getTime(), best.wms.cutoffAt!.getTime()) : null;
+  const waiting = pairedAt === null ? [] : [...erps, ...wmss].filter((b) => b.cutoffAt!.getTime() > pairedAt + tol).map((b) => ({ id: b.id, kind: b.kind, fileName: b.fileName, cutoffAt: b.cutoffAt!.toISOString() }));
+  return { erp, wms, paired: !!best, waiting };
 }
 
 export async function loadReconInputs(tenantId: string, erpBatchId: string, wmsBatchId: string) {
@@ -89,7 +106,10 @@ export async function runReconciliation(actor: Actor, opts: { erpBatchId?: strin
       const skus = new Map((await tx.sku.findMany({ where: { tenantId: actor.tenantId }, select: { id: true, code: true, name: true } })).map((s) => [s.id, s]));
       let opened = 0;
       for (const r of rows) {
-        const actionable = CASE_CLASSES.includes(r.classification as ReconClass) || r.physicalState === 'MISMATCH';
+        // A row that is non-comparable only because the two sources are from different times is a data
+        // freshness condition shown on the run, not an exception for each SKU.
+        const cutoffOnly = r.classification === 'NON_COMPARABLE' && r.reasons.every((x) => x.code === 'CUTOFF_MISMATCH');
+        const actionable = (CASE_CLASSES.includes(r.classification as ReconClass) && !cutoffOnly) || r.physicalState === 'MISMATCH';
         const key = `${r.skuId}|${r.bucket}`;
         if (!actionable || openKeys.has(key)) continue;
         caseSeq++;

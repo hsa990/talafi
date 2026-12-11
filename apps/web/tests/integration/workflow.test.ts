@@ -12,10 +12,10 @@ import { db } from '@/lib/server/db';
 import type { Actor } from '@/lib/server/actor';
 import { getExposure } from '@/lib/server/services/exposure';
 import { createPlan, approvePlan } from '@/lib/server/services/planner';
-import { myTasks, startTask, submitCount, decideFieldReport, createFieldReport } from '@/lib/server/services/field';
+import { myTasks, startTask, submitCount, decideFieldReport, createFieldReport, deferUnsafe } from '@/lib/server/services/field';
 import { listCases, caseDetail, transitionCase, proposeCorrection, exportInstructions, simulateSourceAck, decideOrderLine } from '@/lib/server/services/cases';
 import { commitImport } from '@/lib/server/services/imports';
-import { runReconciliation } from '@/lib/server/services/recon';
+import { latestBatches, runReconciliation } from '@/lib/server/services/recon';
 import type { PlanResult } from '@/lib/domain/planner';
 
 const FIX = path.resolve(__dirname, '..', '..', '..', '..', 'fixtures', 'demo');
@@ -51,6 +51,20 @@ describe('P0 workflow (intelligence service down)', () => {
     const r = await commitImport(at('controller'), 'ERP_SNAPSHOT', 'erp_snapshot_2026-12-10.csv', fs.readFileSync(path.join(FIX, 'erp_snapshot_2026-12-10.csv'), 'utf8'));
     expect(r.status).toBe('DUPLICATE');
     expect(await db.snapshotRow.count({ where: { tenantId } })).toBe(before);
+  });
+
+  it('a newer export without its pair waits; reconciliation keeps the matching pair and opens no cutoff cases', async () => {
+    const ctrl = at('controller', 1);
+    const before = await db.exceptionCase.count({ where: { tenantId } });
+    await commitImport(ctrl, 'ERP_SNAPSHOT', 'erp_snapshot_2026-12-11.csv', fs.readFileSync(path.join(FIX, 'erp_snapshot_2026-12-11.csv'), 'utf8'));
+    const pair = await latestBatches(tenantId);
+    expect(pair.paired).toBe(true);
+    expect(pair.waiting.map((w) => w.fileName)).toEqual(['erp_snapshot_2026-12-11.csv']);
+    expect(pair.erp!.fileName).not.toBe('erp_snapshot_2026-12-11.csv');
+    const r = await runReconciliation(ctrl);
+    const rows = await db.reconciliationRow.findMany({ where: { runId: r.runId } });
+    expect(rows.filter((x) => x.classification === 'NON_COMPARABLE' && JSON.stringify(x.reasons).includes('CUTOFF_MISMATCH'))).toHaveLength(0);
+    expect(await db.exceptionCase.count({ where: { tenantId } })).toBe(before);
   });
 
   it('scenario E: morning source export aligns the pending posting', async () => {
@@ -127,6 +141,16 @@ describe('P0 workflow (intelligence service down)', () => {
     expect(exp.rows.filter((r) => r.skuId === s22).some((r) => r.state === 'CONFIRMED_SHORT')).toBe(true);
   });
 
+  it('a safety deferral is written to the linked case history', async () => {
+    const t = await db.countTask.findFirst({ where: { tenantId, status: 'ASSIGNED', caseId: { not: null } }, orderBy: { scheduledStartMin: 'desc' } });
+    expect(t).not.toBeNull();
+    const key = Object.keys(U).find((k) => U[k]!.id === t!.assignedToId)!;
+    await deferUnsafe(at(key, 19), t!.id, 'Forklift working in the aisle');
+    const acts = await db.caseAction.findMany({ where: { caseId: t!.caseId!, kind: 'COUNT_DEFERRED_SAFETY' } });
+    expect(acts).toHaveLength(1);
+    expect(acts[0]!.note).toBe('Forklift working in the aisle');
+  });
+
   it('scenario A: triage → investigate → propose → segregated approval → export → simulated ack → reverify → partial close', async () => {
     const k0 = (await caseFor('SKU-70015'))!;
     let v = (await transitionCase(at('controller', 20), k0.id, 'TRIAGED', k0.version, null)).version;
@@ -178,6 +202,7 @@ describe('P0 workflow (intelligence service down)', () => {
     expect(await code(decideFieldReport(at('controller', 55), ret.id, 'RELEASED_SELLABLE', 'looks fine'))).toBe('FORBIDDEN');
     expect(await code(decideFieldReport(at('supervisor', 55), ret.id, 'RELEASED_SELLABLE', ''))).toBe('VALIDATION_FAILED');
     await decideFieldReport(at('supervisor', 56), ret.id, 'RELEASED_SELLABLE', 'Unopened, seal intact, inspected');
+    expect(await code(decideFieldReport(at('supervisor', 56), ret.id, 'QUARANTINED', 'second decision'))).toBe('INVALID_STATE');
     const own = await createFieldReport(at('supervisor', 57), { kind: 'DAMAGE', skuId: ret.skuId, locationId: ret.locationId, quantity: 1, reason: 'CRUSHED', safeToHandle: true, idempotencyKey: 'sup-own' });
     expect(await code(decideFieldReport(at('supervisor', 58), own.id, 'WRITE_OFF_PROPOSED', 'own report'))).toBe('FORBIDDEN');
   });

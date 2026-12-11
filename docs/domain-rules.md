@@ -29,6 +29,8 @@ ERP and WMS are compared at the same cutoff, in base units, for stock whose mapp
 | `MISSING_IN_ERP` / `MISSING_IN_WMS` | Present on one side only (full outer join) |
 | `NON_COMPARABLE` | Unmapped status, unknown UOM, or a stale or partial snapshot |
 
+**Snapshot pairing.** Reconciliation uses the newest ERP and WMS snapshots whose cutoffs agree within 30 minutes. A newer export without its partner is listed as *waiting for its pair* on the reconciliation page. It is never compared with a snapshot from a different time. If no pair exists at all, the latest of each is used. Rows that are non-comparable **only** because of a cutoff gap open no exception case: that is a freshness condition of the run, not a per-SKU exception. [integration: "a newer export without its pair waits"]
+
 Shelf evidence (physical state) is separate: `MATCHED`, `MISMATCH`, `STALE` (older than 72 hours by default, or with WMS movements after the count) or `NONE`. A location count proves that location at that time only, never the warehouse total. A rerun creates a new run and keeps the old ones. [`recon.test.ts`, scenario E]
 
 ## Order exposure

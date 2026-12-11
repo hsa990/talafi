@@ -249,7 +249,7 @@ function RowDrawer({ row, onClose }: { row: Row | null; onClose: () => void }) {
   );
 }
 
-export function ReconciliationView({ report, batches, canImport, isDemo, initialQuery }: { report: ReconReport | null; batches: Batch[]; canImport: boolean; isDemo: boolean; initialQuery: string }) {
+export function ReconciliationView({ report, batches, canImport, isDemo, initialQuery, waiting = [] }: { report: ReconReport | null; batches: Batch[]; canImport: boolean; isDemo: boolean; initialQuery: string; waiting?: { id: string; kind: string; fileName: string; cutoffAt: string }[] }) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const toast = useToast();
@@ -303,6 +303,17 @@ export function ReconciliationView({ report, batches, canImport, isDemo, initial
           </>
         }
       />
+      {waiting.length > 0 && (
+        <div className="mb-5">
+          <Notice tone="warning" title={t('recon.waitingTitle')}>
+            {waiting.map((b) => (
+              <span key={b.id} className="block">
+                {t('recon.waitingBody', { source: t(`imports.kinds.${b.kind}`), time: fmtDateTime(b.cutoffAt, locale)!, other: t(b.kind === 'ERP_SNAPSHOT' ? 'imports.kinds.WMS_SNAPSHOT' : 'imports.kinds.ERP_SNAPSHOT') })} <Ltr className="text-ink-3">{b.fileName}</Ltr>
+              </span>
+            ))}
+          </Notice>
+        </div>
+      )}
       {(erpB?.fileName.startsWith('SIMULATED') || wmsB?.fileName.startsWith('SIMULATED')) && (
         <div className="mb-5"><Notice tone="accent" title={t('recon.simulatedTitle')}>{t('recon.simulatedBody')}</Notice></div>
       )}

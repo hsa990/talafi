@@ -39,7 +39,7 @@ Sign in from `/demo` by picking a role. Each role is a separate seeded user, whi
 | 1:30–2:30 | `/predict` | A ranking, honestly labelled | Model score beside "Differed in testing"; synthetic banner; model card |
 | | `/priority` → Rules, all zones, 180 min → Propose | The solver, not a guess | CP-SAT optimal: **42 of 50 lines** in 180 min; largest-gap baseline about **19–20** (it shifts as the business clock moves deadlines). Live aisle M-03-01 excluded for safety |
 | | Switch to supervisor → Approve | Proposer cannot approve own plan | "Count tasks assigned" |
-| 2:30–3:25 | Phone width, operator `/field` | Blind count: no expected number anywhere | Tick both safety checks → enter count → "Count recorded" |
+| 2:30–3:25 | Phone width, operator `/field` | Blind count: no expected number anywhere | Tick both safety checks → enter count → "Count recorded". The solver decides who gets which count. Any case under count names the operator, so sign in as that person (Omar or Saeed) from `/demo` |
 | | Controller → `/exceptions` → EX for SKU-70015 | Triage → Investigating → draft ERP −5 and WMS −2 → submit | Supervisor approves with a reason. Drafter's own approve is blocked |
 | | Export instructions → *Simulate source acknowledgment* | The ERP is not written to | Proposals show "Posted by source · Simulated" → controller confirms re-verified. Resolve is blocked while order lines are still short; "Resolve with remaining shortage" is offered |
 | 3:25–4:15 | `/lab` (manager) | Same minutes, 20 seeds | Short lines 4.9 → 3.2 with order-aware rules. **The model is not significantly better than the rules: −0.15 [−0.31, 0.01]**, so rules are the default |
@@ -60,4 +60,6 @@ Control tower → reconciliation row SKU-70015 → priority (propose 180 min) �
 | Intelligence service down | Planner shows "fallback" and solves in TypeScript. Say so: this is the designed degraded mode. Lab shows the saved run |
 | Odd times or no upcoming picks | Clock drifted: `npm run demo:reset` |
 | Port 3000 busy | `npm run dev` reuses running services; otherwise stop the other process |
+| A case shows "Count assigned" | Its Next step panel names the operator, location and due time. Count as that operator, or as supervisor choose *Unassign* to send it back to triage |
+| Someone imports one new export | Reconciliation keeps the matching pair and shows "A newer export is waiting for its pair". No case flood. Import the matching file to move on |
 | Anything else | Switch to `artifacts/screenshots/` |

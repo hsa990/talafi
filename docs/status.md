@@ -34,8 +34,8 @@ Damage and returns: reported by operators, quarantined or pending inspection, di
 | Tenant scoping from the session on every read and write | Done, Tested (integration tenant isolation) |
 | Append-only audit (DB trigger rejects UPDATE/DELETE; demo reset is the single, session-flagged exception) | Done, Tested |
 | Error shape `{code,message,fieldErrors,requestId}` | Done, Tested |
-| English and Arabic (RTL), every page | Done, Tested (E2E renders all 11 routes in both, no raw keys) |
-| Accessibility: axe WCAG 2 A/AA, no serious or critical violations on 11 routes × 2 locales | Tested |
+| English and Arabic (RTL), every page | Done, Tested (E2E renders all 11 routes, plus sign-in, case detail and the blind-count screen, in both languages with no raw keys) |
+| Accessibility: axe WCAG 2 A/AA, no serious or critical violations on 14 screens × 2 locales | Tested |
 | Mobile-first field app | Done (screenshots at 390 px) |
 | `npm run setup`, `npm run dev`, `npm run demo:reset` | Done, run on this machine |
 | Production build (`next build`), strict typecheck, ESLint | Pass |
@@ -69,3 +69,9 @@ historical counts with timestamps **and the book quantity at count time**, SKU/s
 9. design-taste-frontend is a marketing-site kit (photographs, dealt heroes, scroll moments). This product is an Operate-mode tool, so only its transferable rules were applied (no captions, one system, tap sizes, contrast, reduced motion) and its finish gate was not run.
 10. The largest-gap baseline used to be re-optimised by CP-SAT when chosen as a plan policy. It is now always the fixed greedy rule (integration test). Planner tie-breaks use location|SKU codes rather than regenerated database IDs, so repeated demo resets give identical plans.
 11. `services/intelligence/.env` must hold the same token as `apps/web/.env`. `npm run setup` now writes both (mode 600). Earlier versions wrote only the web file.
+12. Audit of 2026-12-11 (`docs/audit-2026-12-11.md`). Fixed:
+    - A case waiting on a count now names the operator, location and due time, or shows the safety deferral and the supervisor's next step.
+    - A newer export without its pair no longer floods the queue with cutoff-mismatch cases.
+    - Safety deferrals are written to the case history.
+    - Report decisions are race-safe.
+    - The hero screens are covered by accessibility and Arabic checks.

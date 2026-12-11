@@ -33,7 +33,7 @@ The expected quantity never leaves the server for operators, in the UI or the AP
 It is enforced in the services and again in the database: a check constraint rejects `approvedById = proposedById`. E2E tests show a supervisor's own draft returning `SELF_APPROVAL_FORBIDDEN`, and the tenant admin getting 403.
 
 **11. "Did you finish, or is half of it mocked?"**
-`docs/status.md` lists what is simulated (the source acknowledgment) and what is not built (Copilot, camera scan, offline queue, Docker run). The rest is exercised by 47 Vitest, 11 pytest and 37 Playwright tests run on 2026-12-11.
+`docs/status.md` lists what is simulated (the source acknowledgment) and what is not built (Copilot, camera scan, offline queue, Docker run). The rest is exercised by 49 Vitest, 11 pytest and 43 Playwright tests run on 2026-12-11, plus two HTTP journeys through every role (see `docs/audit-2026-12-11.md`).
 
 **12. "Time discipline?"**
 The P0 loop was built and tested before the ML and the lab. Each later phase degrades cleanly: with Python down, the planner falls back to the TypeScript solver and says so.

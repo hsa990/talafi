@@ -88,7 +88,7 @@ infra/                    Docker Compose and Dockerfiles (written, not run: no D
 
 ## Documents
 
-[Architecture](docs/architecture.md) · [Domain rules](docs/domain-rules.md) · [API contract](docs/api.md) · [Security](docs/security.md) · [Evaluation and simulation results](docs/evaluation.md) · [Model card](docs/model-card.md) · [Demo runbook](docs/demo-runbook.md) · [Test report](docs/test-report.md) · [Status](docs/status.md) · [Implementation plan](docs/implementation-plan.md) · [Hostile judge review](docs/hostile-judge-review.md) · [Pitch evidence](docs/pitch-evidence.md) · [Product](PRODUCT.md) · [Design](DESIGN.md) · [CSV templates](docs/templates/)
+[Architecture](docs/architecture.md) · [Domain rules](docs/domain-rules.md) · [API contract](docs/api.md) · [Security](docs/security.md) · [Evaluation and simulation results](docs/evaluation.md) · [Model card](docs/model-card.md) · [Demo runbook](docs/demo-runbook.md) · [Test report](docs/test-report.md) · [Audit 2026-12-11](docs/audit-2026-12-11.md) · [Status](docs/status.md) · [Implementation plan](docs/implementation-plan.md) · [Hostile judge review](docs/hostile-judge-review.md) · [Pitch evidence](docs/pitch-evidence.md) · [Product](PRODUCT.md) · [Design](DESIGN.md) · [CSV templates](docs/templates/)
 
 ## Deployment
 

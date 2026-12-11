@@ -335,7 +335,9 @@
   "gapValue": "Record gap valued at {value} (fictional cost)",
   "locations": "Shelf evidence by location",
   "noLocations": "No WMS location holds this SKU.",
-  "locationsNote": "A location count proves that location only. Warehouse totals need every location counted."
+  "locationsNote": "A location count proves that location only. Warehouse totals need every location counted.",
+  "waitingTitle": "A newer export is waiting for its pair",
+  "waitingBody": "{source} at cutoff {time} has no {other} with the same cutoff yet, so reconciliation still compares the newest matching pair. Import the matching file to move forward."
  },
  "reason": {
   "MATCHED": "ERP and WMS agree at the cutoff.",
@@ -658,7 +660,7 @@
   "unsafe": "I can't count this safely",
   "deferWhy": "What is unsafe?",
   "deferConfirm": "Defer for safety",
-  "deferred": "Deferred. Your supervisor has been told.",
+  "deferred": "Deferred. Your supervisor sees it on the control tower and in the case history.",
   "reportKind": "What are you reporting?",
   "whatHappened": "What happened",
   "safeToHandle": "Safe to handle",
@@ -780,11 +782,22 @@
    "COUNT_TASK_ASSIGNED": "Count task assigned",
    "CORRECTION_DRAFTED": "Correction drafted",
    "SOURCE_ACK_SIMULATED": "Source acknowledgment (simulated)",
-   "TRANSITION": "Stage changed"
+   "TRANSITION": "Stage changed",
+   "COUNT_DEFERRED_SAFETY": "Count deferred for safety"
   },
   "recordsAsOf": "As of the latest reconciliation, source cutoff {time}",
   "atOpening": "When the case opened: ERP {erp}, WMS {wms}, shelf {shelf}.",
-  "importedCount": "Imported count history"
+  "importedCount": "Imported count history",
+  "wait": {
+   "title": "Waiting for a blind count",
+   "task": "{who} is assigned to blind-count",
+   "due": "due {time}",
+   "hint": "The case moves to Evidence received automatically when the count is submitted. The person counting never sees the recorded quantity.",
+   "deferred": "{who} deferred the count for safety at",
+   "reason": "Reason",
+   "deferredHint": "A supervisor can unassign the count and plan it again with an approved access window.",
+   "noTask": "No open count task is linked to this case. A supervisor can unassign it and plan the count again."
+  }
  },
  "block": {
   "PHYSICAL_EVIDENCE_REQUIRED": "needs a fresh blind count first. Plan a verification count.",

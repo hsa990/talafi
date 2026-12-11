@@ -10,6 +10,7 @@ This follows the mandate's phase order, which protects the P0 loop first. All ph
 | 3 | Python features, model training and evaluation, predictions UI, CP-SAT with fallback, simulator with baselines and ablation, saved and live runs | Done |
 | 4 | Copilot (P1) | Not built (no approved key or budget); documented |
 | 5 | Visual review in browser at 5 widths × 2 languages, accessibility (axe), security tests, lint, build, docs | Done. Compose not runnable here |
+| 6 | Critical audit: two HTTP journeys through every role, a database check, UI review, fixes | Done. 2 P0 and 3 P1 issues fixed and re-verified; 3 P1 issues accepted and documented (`docs/audit-2026-12-11.md`) |
 
 ## Key decisions
 
