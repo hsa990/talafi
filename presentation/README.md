@@ -15,13 +15,19 @@ For FLOW Hackathon 2026, Challenge 3. The format is 5 minutes of pitch plus 2 mi
 | `REFERENCES.md` | Evidence map: what is measured, simulated, external or a hypothesis, and where each figure comes from |
 | `assets/` | Screenshots (2× scale), crops, brand mark and QR code |
 | `fonts/` | Manrope and IBM Plex Sans Arabic (SIL Open Font License, licence files included) |
-| `build/` | The generator: `content.js` (all copy and notes), `build-deck.js`, `make-scripts.js`, `prep_assets.py`, `make_marks.py` |
+| `build/` | The generator: `content.js` (all copy and notes), `build-deck.js`, `motion.js` (transitions and builds), `make_backgrounds.py` (background art), `make-scripts.js`, `prep_assets.py`, `make_marks.py` |
 
 ## Before presenting
 
 1. **Install the fonts** from `fonts/` (double-click each `.ttf` on macOS, or right-click and Install on Windows). Without them PowerPoint substitutes other fonts and the layout shifts. If you cannot install fonts, present the PDF.
 2. Run through `DEMO-SCRIPT.md` 30 minutes before, including `npm run demo:check`.
 3. Keep the PDF open as a backup in case the deck file fails.
+
+## Motion
+
+The seven pitch slides fade into each other, and their parts build on your clicks, as Presentation Mode does: 12 clicks across the pitch, each build 0.4 to 0.5 seconds, so they fit inside the 290 seconds while you speak. Slide 4 builds on its own, and no slide ever advances by itself. Each slide's notes end with what its clicks show. Backup slides have no motion, so you can jump to them. The PDFs show every slide fully built.
+
+Backgrounds are flat brand colours with a faint grid of rack positions; the hook and closing slides add the TALAFI symbol (three records converging into one decision). No gradients.
 
 ## Rebuilding
 
@@ -30,7 +36,8 @@ The decks, PDFs and scripts are generated. Edit `build/content.js`, not the `.pp
 ```bash
 cd presentation/build
 npm install --no-save pptxgenjs@3      # once, or point NODE_PATH at an existing install
-node build-deck.js all                 # writes ../TALAFI-pitch-EN.pptx and ../TALAFI-pitch-AR.pptx
+python make_backgrounds.py             # once: writes ../assets/bg/ (needs Pillow)
+node build-deck.js all                 # writes ../TALAFI-pitch-EN.pptx and ../TALAFI-pitch-AR.pptx, with motion
 node make-scripts.js                   # writes ../SCRIPT-EN.md and ../SCRIPT-AR.md
 ```
 

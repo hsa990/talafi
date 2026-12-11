@@ -53,6 +53,14 @@ function build(lang) {
   pres.rtlMode = rtl;
   pres.theme = { headFontFace: F.xbold, bodyFontFace: F.body };
 
+  // Build groups (see motion.js): shapes made while G is set are named "<G>.u<U>.<n>".
+  let G = null, U = 0, seq = 0;
+  const nm = (o = {}) => o.name || (G ? `${G}.u${U}.${seq++}` : undefined);
+  const tag = (g, u = 0) => { G = g; U = u; };
+  const untag = () => { G = null; };
+  const ANIM = [];
+  let slideNo = 0;
+  const motion = (transition, groups = []) => ANIM.push({ slide: slideNo, transition, groups });
   const mx = (x, w) => (rtl ? W - x - w : x);
   const al = (a = 'left') => (rtl ? (a === 'left' ? 'right' : a === 'right' ? 'left' : a) : a);
   const fontOpts = (weight) => {
@@ -68,7 +76,7 @@ function build(lang) {
       x: mx(o.x, o.w), y: o.y, w: o.w, h: o.h, isTextBox: true, margin: o.margin ?? 0,
       fontSize: o.size || 16, color: o.color || K.ink, align: o.align ? al(o.align) : al('left'), valign: o.valign || 'top',
       rtlMode: rtl && !o.ltr, lang: rtl ? 'ar-SA' : 'en-US', lineSpacingMultiple: o.lineSpacing || (rtl ? 1.12 : 1.05),
-      paraSpaceAfter: o.paraSpaceAfter, fit: 'none', hyperlink: o.hyperlink, objectName: o.name, ...f,
+      paraSpaceAfter: o.paraSpaceAfter, fit: 'none', hyperlink: o.hyperlink, objectName: nm(o), ...f,
     });
   }
   function bullets(s, items, o) {
@@ -80,11 +88,11 @@ function build(lang) {
     s.addShape(shape, {
       x: mx(o.x, o.w), y: o.y, w: o.w, h: o.h, rectRadius: o.radius, fill: o.fill ? { color: o.fill } : { type: 'none' },
       line: o.line ? { color: o.line, width: o.lineWidth || 0.75, dashType: o.dash } : { type: 'none' },
-      shadow: o.shadow ? { type: 'outer', color: K.deep, opacity: 0.14, blur: 10, offset: 3, angle: 90 } : undefined, objectName: o.name,
+      shadow: o.shadow ? { type: 'outer', color: K.deep, opacity: 0.14, blur: 10, offset: 3, angle: 90 } : undefined, objectName: nm(o),
     });
   }
   function oval(s, o) {
-    s.addShape(pres.shapes.OVAL, { x: mx(o.x, o.w), y: o.y, w: o.w, h: o.h, fill: { color: o.fill }, line: { type: 'none' } });
+    s.addShape(pres.shapes.OVAL, { x: mx(o.x, o.w), y: o.y, w: o.w, h: o.h, fill: { color: o.fill }, line: { type: 'none' }, objectName: nm(o) });
   }
   // Horizontal or vertical line with optional arrowhead at its logical end
   function line(s, x1, y1, x2, y2, o = {}) {
@@ -94,12 +102,12 @@ function build(lang) {
     const flipV = y2 < y1;
     s.addShape(pres.shapes.LINE, {
       x: Math.min(ax1, ax2), y: Math.min(y1, y2), w: Math.abs(ax2 - ax1), h: Math.abs(y2 - y1), flipH, flipV,
-      line: { color: o.color || K.borderStrong, width: o.width || 1.25, endArrowType: o.arrow ? 'triangle' : undefined, dashType: o.dash },
+      line: { color: o.color || K.borderStrong, width: o.width || 1.25, endArrowType: o.arrow ? 'triangle' : undefined, dashType: o.dash }, objectName: nm(o),
     });
   }
   function image(s, file, o) {
     if (o.frame !== false) rect(s, { x: o.x, y: o.y, w: o.w, h: o.h, radius: o.radius ?? 0.08, fill: K.white, shadow: true });
-    s.addImage({ path: A(file), x: mx(o.x, o.w), y: o.y, w: o.w, h: o.h, altText: o.alt || altFor(file) });
+    s.addImage({ path: A(file), x: mx(o.x, o.w), y: o.y, w: o.w, h: o.h, altText: o.alt || altFor(file), objectName: nm(o) });
   }
   function altFor(file) {
     const k = path.basename(file).replace(/-(en|ar)\.png$/, '');
@@ -122,22 +130,24 @@ function build(lang) {
     return objs;
   };
   const slideNumber = (dark) => ({ x: mx(W - 1.1, 0.5), y: 6.96, w: 0.5, h: 0.26, fontFace: 'Manrope', fontSize: 10, color: dark ? K.navMuted : K.ink3, align: al('right') });
-  pres.defineSlideMaster({ title: 'COVER_DARK', background: { color: K.deep }, objects: [] });
+  const bg = (n) => ({ path: A(`bg/${n}${rtl ? '-rtl' : ''}.png`) }); // make_backgrounds.py
+  pres.defineSlideMaster({ title: 'COVER_DARK', background: bg('cover'), objects: [] });
   pres.defineSlideMaster({
-    title: 'CONTENT_LIGHT', background: { color: K.ivory }, slideNumber: slideNumber(false),
+    title: 'CONTENT_LIGHT', background: bg('light'), slideNumber: slideNumber(false),
     objects: [...footer(false), { placeholder: { options: { name: 'title', type: 'title', ...titleOpts(K.deep) }, text: '' } }],
   });
   pres.defineSlideMaster({
-    title: 'CONTENT_DARK', background: { color: K.deep }, slideNumber: slideNumber(true),
+    title: 'CONTENT_DARK', background: bg('dark'), slideNumber: slideNumber(true),
     objects: [...footer(true), { placeholder: { options: { name: 'title', type: 'title', ...titleOpts(K.ivory) }, text: '' } }],
   });
   pres.defineSlideMaster({
-    title: 'BACKUP', background: { color: K.white }, slideNumber: slideNumber(false),
+    title: 'BACKUP', background: bg('backup'), slideNumber: slideNumber(false),
     objects: [...footer(false, T.meta.backup), { placeholder: { options: { name: 'title', type: 'title', ...titleOpts(K.deep), fontSize: rtl ? 24 : 26 }, text: '' } }],
   });
 
   const add = (master, section, title) => {
     const s = pres.addSlide({ masterName: master, sectionTitle: section });
+    slideNo += 1;
     if (title) s.addText(title, { placeholder: 'title' });
     return s;
   };
@@ -146,6 +156,20 @@ function build(lang) {
   const lede = (s, t, color = K.ink2) => text(s, t, { x: 0.6, y: 1.28, w: 11.2, h: 0.5, size: 16, color });
   const caption = (s, t, color = K.ink3) => text(s, t, { x: 0.6, y: 6.5, w: 11.6, h: 0.3, size: 11, color });
   const chartFont = rtl ? F.body : 'Manrope';
+
+  // Presenter cue added to each pitch slide's notes: what each click shows. Builds run while you speak.
+  const CUES = rtl ? {
+    hook: 'النقرات: 1 السجلات الثلاثة، 2 الفجوة.', drift: 'النقرات: 1 مواضع الخلل، 2 التوقيت والدليل.',
+    layer: 'النقرات: 1 الخطوات الخمس، 2 المخرجات، 3 الضمانات الثلاث.', demo: 'دون نقر: تظهر الخطوات تلقائياً.',
+    evidence: 'النقرات: 1 مخطط مختبر السياسات، 2 حدود النتائج.', rollout: 'النقرات: 1 قواعد السلامة، 2 أهداف التجربة.',
+    close: 'النقرة: 1 الطلب ورمز QR.',
+  } : {
+    hook: 'Clicks: 1 the three records, 2 the gap.', drift: 'Clicks: 1 where it breaks, 2 timing and the evidence.',
+    layer: 'Clicks: 1 the five steps, 2 the outputs, 3 the three guarantees.', demo: 'No clicks: the steps appear on their own.',
+    evidence: 'Clicks: 1 the policy lab chart, 2 the honest limits.', rollout: 'Clicks: 1 the safety rules, 2 the pilot targets.',
+    close: 'Click: 1 the ask and the QR code.',
+  };
+  const notes = (s, C, key) => s.addNotes(`${C.notes}\n\n${CUES[key]}`);
 
   // ---------- Pitch: the 7 scenes of Presentation Mode (290 s) ----------
   pres.addSection({ title: SEC_PITCH });
@@ -170,16 +194,21 @@ function build(lang) {
     rows.forEach(([v, col], i) => {
       const y = 2.15 + i * 0.85;
       text(s, C.rows[i], { x: 7.35, y: y - 0.04, w: 0.8, h: 0.44, size: 15, weight: 'semi', color: K.navInk, valign: 'middle', latin: i < 2 });
+      tag('c1', i);
       rect(s, { x: x0, y, w: v * unit, h: 0.36, fill: col, radius: 0.04 });
       text(s, String(v), { x: x0 + v * unit + 0.15, y: y - 0.1, w: 0.8, h: 0.56, size: 26, weight: 'xbold', latin: true, color: K.white, valign: 'middle' });
+      untag();
     });
+    tag('c2');
     const bx1 = x0 + 10 * unit, bx2 = x0 + 15 * unit, by = 4.75;
     line(s, bx1, by, bx2, by, { color: 'E8877F', width: 1.75 });
     line(s, bx1, by - 0.14, bx1, by, { color: 'E8877F', width: 1.75 });
     line(s, bx2, by - 0.14, bx2, by, { color: 'E8877F', width: 1.75 });
     text(s, C.bracket, { x: 7.35, y: by + 0.12, w: 5.2, h: 0.4, size: 14, weight: 'semi', color: 'F2B1AA', align: 'right' });
     text(s, C.illustrative, { x: 7.0, y: 6.05, w: 5.73, h: 0.3, size: 11, color: K.navMuted });
-    s.addNotes(C.notes);
+    untag();
+    motion('fade', [{ id: 'c1', effect: 'wipe', stagger: 0.12 }, { id: 'c2', effect: 'fade' }]);
+    notes(s, C, 'hook');
   }
 
   // ---------- S2. Drift ----------
@@ -196,21 +225,27 @@ function build(lang) {
     const handover = [1, 2, 3, 5];
     const cw = 1.95;
     C.causes.forEach(([t], k) => {
+      tag('c1', k);
       const hx = 0.6 + handover[k] * (sw + g) - g / 2;
       oval(s, { x: hx - 0.09, y: 2.44, w: 0.18, h: 0.18, fill: K.danger });
       line(s, hx, 2.62, hx, 2.95, { color: K.danger, width: 1.25 });
       rect(s, { x: hx - cw / 2, y: 2.95, w: cw, h: 0.82, radius: 0.08, fill: K.dangerSoft });
       text(s, t, { x: hx - cw / 2 + 0.12, y: 2.95, w: cw - 0.24, h: 0.82, size: 13, color: K.danger, weight: 'semi', align: 'center', valign: 'middle' });
+      untag();
     });
+    tag('c2', 0);
     rect(s, { x: 0.6, y: 4.2, w: 7.3, h: 2.0, radius: 0.1, fill: K.deep });
     text(s, C.timingTitle, { x: 0.9, y: 4.38, w: 6.7, h: 0.45, size: 20, weight: 'xbold', color: K.white });
     text(s, C.timing, { x: 0.9, y: 4.88, w: 6.7, h: 0.7, size: 15, color: K.navInk });
     text(s, C.agree, { x: 0.9, y: 5.62, w: 6.7, h: 0.4, size: 14, weight: 'semi', color: K.jade });
     const rx = 8.4, rw = W - 0.6 - rx;
+    U = 1;
     text(s, C.stat, { x: rx, y: 4.1, w: rw, h: 0.95, size: 56, weight: 'xbold', color: K.deep, latin: true });
     text(s, C.statText, { x: rx, y: 5.05, w: rw, h: 0.75, size: 14, color: K.ink2 });
     text(s, C.statSrc, { x: rx, y: 5.85, w: rw, h: 0.3, size: 10, color: K.ink3 });
-    s.addNotes(C.notes);
+    untag();
+    motion('fade', [{ id: 'c1', effect: 'fade', stagger: 0.1 }, { id: 'c2', effect: 'fade', stagger: 0.15 }]);
+    notes(s, C, 'drift');
   }
 
   // ---------- S3. TALAFI ----------
@@ -228,29 +263,36 @@ function build(lang) {
     // five steps
     const sx = 3.3, sw = 1.3, gap = 0.16;
     C.steps.forEach(([h, b], i) => {
+      tag('c1', i);
       const x = sx + i * (sw + gap);
       rect(s, { x, y: 2.0, w: sw, h: 3.05, radius: 0.08, fill: K.white, line: K.border, shadow: false });
       oval(s, { x: x + 0.15, y: 2.18, w: 0.42, h: 0.42, fill: K.deep });
       text(s, String(i + 1), { x: x + 0.15, y: 2.18, w: 0.42, h: 0.42, size: 13, weight: 'xbold', latin: true, color: K.white, align: 'center', valign: 'middle' });
       text(s, h, { x: x + 0.15, y: 2.75, w: sw - 0.25, h: 0.4, size: 15, weight: 'semi', color: K.deep });
       text(s, b, { x: x + 0.15, y: 3.2, w: sw - 0.25, h: 1.75, size: 12, color: K.ink2, lineSpacing: 1.12 });
+      untag();
     });
     const endX = sx + 5 * sw + 4 * gap;
+    tag('c2', 0);
     line(s, endX + 0.12, 3.55, endX + 0.47, 3.55, { arrow: true, color: K.ink3 });
     const ox = endX + 0.6, ow = W - 0.6 - ox;
     text(s, C.outLabel, { x: ox, y: 2.0, w: ow, h: 0.3, size: 12, color: K.ink3 });
     C.outputs.forEach((t, i) => {
+      U = i + 1;
       rect(s, { x: ox, y: 2.4 + i * 0.88, w: ow, h: 0.76, radius: 0.06, fill: K.accentSoft });
       text(s, t, { x: ox + 0.12, y: 2.4 + i * 0.88, w: ow - 0.24, h: 0.76, size: 12.5, color: K.accentInk, weight: 'semi', valign: 'middle' });
     });
     const gw = (W - 1.2 - 2 * 0.3) / 3;
     C.guarantees.forEach((g, i) => {
+      tag('c3', i);
       const x = 0.6 + i * (gw + 0.3);
       rect(s, { x, y: 5.45, w: gw, h: 0.7, radius: 0.08, fill: K.deep });
-      s.addImage({ path: A('brand/mark-jade.png'), x: mx(x + 0.22, 0.3), y: 5.65, w: 0.3, h: 0.3, altText: rtl ? 'علامة تلافي' : 'TALAFI mark' });
+      s.addImage({ path: A('brand/mark-jade.png'), x: mx(x + 0.22, 0.3), y: 5.65, w: 0.3, h: 0.3, altText: rtl ? 'علامة تلافي' : 'TALAFI mark', objectName: nm() });
       text(s, g, { x: x + 0.65, y: 5.45, w: gw - 0.8, h: 0.7, size: 15, weight: 'semi', color: K.white, valign: 'middle' });
     });
-    s.addNotes(C.notes);
+    untag();
+    motion('fade', [{ id: 'c1', effect: 'wipe', stagger: 0.1 }, { id: 'c2', effect: 'fade', stagger: 0.1 }, { id: 'c3', effect: 'fade', stagger: 0.1 }]);
+    notes(s, C, 'layer');
   }
 
   // ---------- S4. Live ----------
@@ -259,15 +301,19 @@ function build(lang) {
     const s = add('CONTENT_DARK', SEC_PITCH, C.title);
     lede(s, C.lede, K.navInk);
     C.steps.forEach((t, i) => {
+      tag('a1', i + 1);
       const y = 1.98 + i * 0.72;
       oval(s, { x: 0.6, y: y + 0.05, w: 0.42, h: 0.42, fill: K.jade });
       text(s, String(i + 1), { x: 0.6, y: y + 0.05, w: 0.42, h: 0.42, size: 13, weight: 'xbold', latin: true, color: K.deep, align: 'center', valign: 'middle' });
       text(s, t, { x: 1.2, y, w: 5.0, h: 0.62, size: 13.5, color: K.white, valign: 'middle' });
     });
+    tag('a1', 0);
     image(s, shot('ct_full'), { x: 6.6, y: 1.95, w: 5.75, h: 3.59, alt: rtl ? 'برج المراقبة في منتج تلافي' : 'TALAFI control tower' });
     image(s, shot('phone_count'), { x: 11.05, y: 3.05, w: 1.6, h: 3.47, radius: 0.18, alt: rtl ? 'عدّ أعمى على الجوال' : 'Blind count on a phone' });
+    untag();
     caption(s, C.caption, K.navMuted);
-    s.addNotes(C.notes);
+    motion('fade', [{ id: 'a1', effect: 'fade', stagger: 0.09 }]);
+    notes(s, C, 'demo');
   }
 
   // ---------- S5. Validation ----------
@@ -280,19 +326,24 @@ function build(lang) {
     text(s, C.base, { x: 0.6, y: 3.05, w: 1.45, h: 1.1, size: 66, weight: 'xbold', latin: true, color: K.muted });
     text(s, C.baseText, { x: 2.1, y: 3.2, w: 3.0, h: 0.85, size: 14, color: K.ink2 });
     text(s, C.tight, { x: 0.6, y: 4.35, w: 4.5, h: 0.75, size: 14, color: K.ink2 });
+    tag('c1', 0);
     s.addChart(pres.charts.BAR, [{ name: C.chartTitle, labels: C.cats, values: [4.9, 4.65, 4.0, 4.85, 3.2, 3.05] }], {
-      x: mx(5.5, 7.3), y: 1.35, w: 7.3, h: 3.75, barDir: 'bar', chartColors: [K.muted, K.muted, K.muted, K.muted, K.deep, K.jade],
+      objectName: nm(), x: mx(5.5, 7.3), y: 1.35, w: 7.3, h: 3.75, barDir: 'bar', chartColors: [K.muted, K.muted, K.muted, K.muted, K.deep, K.jade],
       catAxisOrientation: 'maxMin', valAxisOrientation: rtl ? 'maxMin' : 'minMax', valAxisMinVal: 0, valAxisMaxVal: 6, valAxisHidden: true,
       valGridLine: { style: 'none' }, catGridLine: { style: 'none' }, catAxisLineShow: false, barGapWidthPct: 40,
       catAxisLabelFontFace: chartFont, catAxisLabelFontSize: 12, catAxisLabelColor: K.ink2,
       showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.00', dataLabelFontFace: 'Manrope', dataLabelFontSize: 13, dataLabelFontBold: true, dataLabelColor: K.ink,
       showTitle: true, title: C.chartTitle, titleFontFace: chartFont, titleFontSize: 13, titleColor: K.ink2, showLegend: false,
     });
+    U = 1;
     text(s, C.ci, { x: 5.7, y: 5.12, w: 7.0, h: 0.55, size: 12, color: K.ink2 });
+    tag('c2');
     rect(s, { x: 0.6, y: 5.75, w: W - 1.2, h: 0.65, radius: 0.08, fill: K.sand });
     text(s, C.honest, { x: 0.8, y: 5.75, w: W - 1.6, h: 0.65, size: 13, color: K.ink, valign: 'middle' });
+    untag();
     caption(s, C.caption);
-    s.addNotes(C.notes);
+    motion('fade', [{ id: 'c1', effect: 'wipe', stagger: 0.45 }, { id: 'c2', effect: 'fade' }]);
+    notes(s, C, 'evidence');
   }
 
   // ---------- S6. Rollout and safety ----------
@@ -309,23 +360,29 @@ function build(lang) {
       text(s, b, { x: 1.18, y: y + 0.34, w: 5.3, h: 0.36, size: 11.5, color: K.ink2 });
     });
     const sx = 6.7, sw2 = (W - 0.6 - sx - 0.2) / 2;
+    tag('c1', 0);
     text(s, C.safetyLabel, { x: sx, y: 1.45, w: 6, h: 0.32, size: 13, weight: 'semi', color: K.ink3 });
     C.safety.forEach(([h, b], i) => {
+      U = i;
       const x = sx + (i % 2) * (sw2 + 0.2), y = 1.85 + Math.floor(i / 2) * 1.2;
       rect(s, { x, y, w: sw2, h: 1.08, radius: 0.08, fill: K.white, line: K.border });
-      s.addImage({ path: A('brand/mark-jade.png'), x: mx(x + 0.16, 0.22), y: y + 0.16, w: 0.22, h: 0.22, altText: rtl ? 'علامة تلافي' : 'TALAFI mark' });
+      s.addImage({ path: A('brand/mark-jade.png'), x: mx(x + 0.16, 0.22), y: y + 0.16, w: 0.22, h: 0.22, altText: rtl ? 'علامة تلافي' : 'TALAFI mark', objectName: nm() });
       text(s, h, { x: x + 0.48, y: y + 0.1, w: sw2 - 0.6, h: 0.34, size: 13.5, weight: 'semi', color: K.deep });
       text(s, b, { x: x + 0.48, y: y + 0.46, w: sw2 - 0.6, h: 0.56, size: 11.5, color: K.ink2 });
     });
+    tag('c2', 0);
     rect(s, { x: 0.6, y: 5.72, w: W - 1.2, h: 0.92, radius: 0.08, fill: K.sand });
     text(s, C.kpiLabel, { x: 0.85, y: 5.72, w: 2.6, h: 0.92, size: 12.5, weight: 'semi', color: K.warning, valign: 'middle' });
     const kw = (W - 1.2 - 2.9) / 4;
     C.kpis.forEach(([n, t], i) => {
+      U = i + 1;
       const x = 3.5 + i * kw;
       text(s, n, { x, y: 5.76, w: kw - 0.1, h: 0.5, size: 22, weight: 'xbold', color: K.deep, latin: !rtl });
       text(s, t, { x, y: 6.22, w: kw - 0.1, h: 0.36, size: 11.5, color: K.ink2 });
     });
-    s.addNotes(C.notes);
+    untag();
+    motion('fade', [{ id: 'c1', effect: 'fade', stagger: 0.08 }, { id: 'c2', effect: 'fade', stagger: 0.1 }]);
+    notes(s, C, 'rollout');
   }
 
   // ---------- S7. Close ----------
@@ -334,16 +391,22 @@ function build(lang) {
     const s = add('COVER_DARK', SEC_PITCH);
     brandRow(s);
     text(s, C.big, { x: 0.6, y: 1.55, w: 8.9, h: 1.95, size: rtl ? 42 : 40, weight: 'xbold', color: K.white, lineSpacing: rtl ? 1.2 : 1.05 });
+    tag('a1', 0);
     text(s, C.sub, { x: 0.6, y: 3.7, w: 8.0, h: 1.0, size: 17, color: K.navInk, lineSpacing: 1.2 });
+    U = 1;
     text(s, C.slogan, { x: 0.6, y: 4.85, w: 8.0, h: 0.5, size: 20, weight: 'semi', color: K.jade });
+    tag('c1', 0);
     rect(s, { x: 0.6, y: 5.6, w: 8.0, h: 0.75, radius: 0.08, fill: K.sand });
     text(s, C.ask, { x: 0.85, y: 5.6, w: 7.5, h: 0.75, size: 16, weight: 'semi', color: K.deep, valign: 'middle' });
+    U = 1;
     rect(s, { x: 9.85, y: 1.9, w: 2.85, h: 2.85, radius: 0.12, fill: K.white });
-    s.addImage({ path: A('brand/qr-demo.png'), x: mx(10.0, 2.55), y: 2.05, w: 2.55, h: 2.55, altText: 'QR code for talafi-demo.netlify.app/demo' });
+    s.addImage({ path: A('brand/qr-demo.png'), x: mx(10.0, 2.55), y: 2.05, w: 2.55, h: 2.55, altText: 'QR code for talafi-demo.netlify.app/demo', objectName: nm() });
     text(s, C.try, { x: 9.85, y: 4.9, w: 2.85, h: 0.35, size: 14, weight: 'semi', color: K.navInk, align: 'center' });
     text(s, C.url, { x: 9.5, y: 5.25, w: 3.55, h: 0.35, size: 13, color: K.white, align: 'center', latin: true, ltr: true, hyperlink: { url: 'https://talafi-demo.netlify.app/demo' } });
+    untag();
     text(s, C.caption, { x: 0.6, y: 6.7, w: 8, h: 0.3, size: 12, color: K.navMuted });
-    s.addNotes(C.notes);
+    motion('fade', [{ id: 'a1', effect: 'fade', delay: 0.3, stagger: 0.18 }, { id: 'c1', effect: 'fade', stagger: 0.12 }]);
+    notes(s, C, 'close');
   }
 
   // ---------- Backup ----------
@@ -558,19 +621,21 @@ function build(lang) {
   }
 
 
-  return { pres, THEME: { name: 'TALAFI', headFontFace: F.xbold, bodyFontFace: F.body, colors: THEME_COLORS } };
+  return { pres, ANIM, THEME: { name: 'TALAFI', headFontFace: F.xbold, bodyFontFace: F.body, colors: THEME_COLORS } };
 }
 
 (async () => {
   const which = process.argv[2] || 'all';
   const outDir = ROOT;
+  const { addMotion } = require('./motion');
   let applyTheme = null;
   try { ({ applyTheme } = require(process.env.PPTX_APPLY_THEME || 'apply_theme')); } catch { /* optional */ }
   for (const lang of which === 'all' ? ['en', 'ar'] : [which]) {
-    const { pres, THEME } = build(lang);
+    const { pres, THEME, ANIM } = build(lang);
     const file = path.join(outDir, `TALAFI-pitch-${lang.toUpperCase()}.pptx`);
     await pres.writeFile({ fileName: file });
     if (applyTheme) await applyTheme(file, THEME);
-    console.log('wrote', path.relative(process.cwd(), file), applyTheme ? '(theme applied)' : '');
+    await addMotion(file, ANIM, lang === 'ar');
+    console.log('wrote', path.relative(process.cwd(), file), applyTheme ? '(theme applied)' : '', `motion on ${ANIM.length} slides`);
   }
 })();
