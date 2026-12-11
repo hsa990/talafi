@@ -23,3 +23,6 @@ backups/
 apps/web/.next-netlify/
 apps/web/.netlify/
 *.netlify-build-aside
+
+# raw 2x screenshots for the pitch deck: regenerate with apps/web/scripts/screenshots.mjs (see presentation/README.md)
+presentation/assets/screens/

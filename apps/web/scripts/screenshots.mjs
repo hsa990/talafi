@@ -1,5 +1,6 @@
 // Reproducible screenshot set from the synthetic demo tenant only. Resets the demo tenant before and after.
 // Usage: node scripts/screenshots.mjs   (needs `npm run dev` running). Output: artifacts/screenshots/*.png
+// SHOT_DPR=2 renders at 2x pixel density (slides, print); SHOT_OUT=<dir> writes elsewhere (e.g. presentation/assets).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium, request } from '@playwright/test';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.resolve(here, '..', '..', '..', 'artifacts', 'screenshots');
+const OUT = process.env.SHOT_OUT ? path.resolve(process.env.SHOT_OUT) : path.resolve(here, '..', '..', '..', 'artifacts', 'screenshots');
+const DPR = Number(process.env.SHOT_DPR ?? 1);
 const BASE = 'http://localhost:3000';
 const H = { origin: BASE };
 fs.mkdirSync(OUT, { recursive: true });
@@ -23,7 +25,7 @@ async function api(role, key) {
 }
 async function shot(name, role, key, url, { w = 1440, h = 900, locale = 'en', full = false, before } = {}) {
   const a = await api(role, key);
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, storageState: await a.storageState() });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: DPR, storageState: await a.storageState() });
   await ctx.addCookies([{ name: 'talafi_locale', value: locale, url: BASE }]);
   const page = await ctx.newPage();
   const errors = [];
@@ -66,7 +68,7 @@ await shot('05-plan-approved', 'INVENTORY_CONTROLLER', 'controller', '/priority'
 // 3. Floor operator, phone: task list and a blind count screen (no expected quantity).
 await shot('06-field-tasks', 'FLOOR_OPERATOR', 'operator', '/field', { w: 390, h: 844 });
 await shot('06-field-tasks', 'FLOOR_OPERATOR', 'operator', '/field', { w: 390, h: 844, locale: 'ar' });
-await shot('07-blind-count', 'FLOOR_OPERATOR', 'operator', '/field', { w: 390, h: 844, before: async (p) => { await p.locator('main li button:enabled').first().click(); await p.waitForLoadState('networkidle'); } });
+for (const locale of ['en', 'ar']) await shot('07-blind-count', 'FLOOR_OPERATOR', 'operator', '/field', { w: 390, h: 844, locale, before: async (p) => { await p.locator('main li button:enabled').first().click(); await p.waitForLoadState('networkidle'); } });
 
 // 4. Exceptions and one case.
 await shot('08-exceptions', 'INVENTORY_CONTROLLER', 'controller', '/exceptions');
