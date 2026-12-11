@@ -1,5 +1,7 @@
 # Demo runbook
 
+> Start with [DEMO_GUIDE.md](../DEMO_GUIDE.md): it covers preparation (`npm start`, `npm run demo:check`), the flagship scenario and backup scenarios. This page keeps the full five-minute product walk-through.
+
 ## Before the room (within the hour)
 
 ```bash

@@ -17,3 +17,5 @@ apps/web/playwright-report/
 next-env.d.ts.bak
 .taste-skill/
 .claude/settings.local.json
+backups/
+.data/pg.before-restore-*

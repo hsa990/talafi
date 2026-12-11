@@ -89,4 +89,5 @@ historical counts with timestamps **and the book quantity at count time**, SKU/s
     - Admin tables scroll inside their panel: 0px page overflow at 390, 768, 1440 in EN and AR.
     - eslint, tsc, vitest 57, pytest 13, Playwright 47 (axe, EN+AR) green; 30 screenshots, 0 console errors.
 15. Security, reliability and performance assessment (2026-12-11). Done, Tested: see `docs/security.md`, Assessment. Login limit no longer bypassable by a spoofed client address; bad ids return 404; per-user rate limits on expensive operations; one agent run per tenant with interrupted runs closed out; hung intelligence service falls back in ~1.6 s instead of 12 s; Vitest 5 clears the critical dev findings. vitest 61, pytest 13, Playwright 47, 41/41 live probes.
+16. Release and demo readiness (2026-12-11). Done, Tested: `npm start` (production build), `/api/health`, `npm run demo:check` (rehearsal that measures rather than asserts, leaves a clean reset), `db:backup`/`db:restore`, deterministic fallback planner (worker ties no longer broken by regenerated ids). DEMO_GUIDE.md, DEPLOYMENT.md, PRESENTATION_FACTS.md, README updated. 47/47 browser tests against the production build.
 

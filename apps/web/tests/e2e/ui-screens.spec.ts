@@ -8,7 +8,7 @@ import { as, ORIGIN } from './helpers';
 async function open(browser: Browser, locale: 'en' | 'ar', role?: string, key?: string) {
   const api = role ? await as(role, key) : null;
   const ctx = await browser.newContext({ ...(api ? { storageState: await api.storageState() } : {}), locale: locale === 'ar' ? 'ar-SA' : 'en-US' });
-  await ctx.addCookies([{ name: 'talafi_locale', value: locale, url: 'http://localhost:3000' }]);
+  await ctx.addCookies([{ name: 'talafi_locale', value: locale, url: process.env.E2E_URL ?? 'http://localhost:3000' }]);
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

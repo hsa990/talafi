@@ -1,5 +1,5 @@
 import { request, type APIRequestContext } from '@playwright/test';
-export const BASE = 'http://localhost:3000';
+export const BASE = process.env.E2E_URL ?? 'http://localhost:3000';
 export const ORIGIN = { origin: BASE };
 /** A fresh API context signed in through the demo endpoint as a given seeded user. */
 export async function as(role: string, userKey?: string): Promise<APIRequestContext> {

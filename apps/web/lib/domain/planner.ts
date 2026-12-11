@@ -146,7 +146,9 @@ function scheduleList(ids: string[], tasks: Map<string, PlanTaskInput>, workers:
       const limit = Math.min(w.shiftMins, t.accessToMin ?? Infinity, effDeadline(t, lineDeadline));
       if (end > limit) continue;
       if (prefer && t.preferredWorkerId === w.id) { best = { workerId: w.id, start, end }; break; }
-      if (!best || end < best.end || (end === best.end && w.id < best.workerId)) best = { workerId: w.id, start, end };
+      // Ties keep the earlier worker in the input order (the server sorts workers by email): never compare ids,
+      // which are regenerated on every reseed and would make the same inputs schedule differently.
+      if (!best || end < best.end) best = { workerId: w.id, start, end };
     }
     if (!best) return null;
     free.set(best.workerId, best.end);

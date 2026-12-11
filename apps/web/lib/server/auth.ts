@@ -49,7 +49,8 @@ export async function createSession(userId: string, membershipId: string, isDemo
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    // Secure in production. COOKIE_SECURE=false only for a local production run over plain http://localhost.
+    secure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production',
     path: '/',
     expires: expiresAt,
   });

@@ -30,7 +30,7 @@ for (const locale of ['en', 'ar'] as const) {
     test(`${path} as ${key} (${locale}): renders, no console errors, no serious axe violations`, async ({ browser }) => {
       const api = await as(role, key);
       const ctx = await browser.newContext({ storageState: await api.storageState(), locale: locale === 'ar' ? 'ar-SA' : 'en-US' });
-      await ctx.addCookies([{ name: 'talafi_locale', value: locale, url: 'http://localhost:3000' }]);
+      await ctx.addCookies([{ name: 'talafi_locale', value: locale, url: process.env.E2E_URL ?? 'http://localhost:3000' }]);
       const page = await ctx.newPage();
       const errors: string[] = [];
       page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

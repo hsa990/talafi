@@ -4,6 +4,8 @@
 
 > AI anticipates, optimization prioritizes, deterministic evidence verifies, authorized people decide.
 
+**For judges and presenters:** [DEMO_GUIDE.md](DEMO_GUIDE.md) (how to run and present the demo, backup scenarios) · [PRESENTATION_FACTS.md](PRESENTATION_FACTS.md) (every figure, with its source) · [DEPLOYMENT.md](DEPLOYMENT.md) (run modes, environment, health, backup, rollback).
+
 Built for FLOW Hackathon 2026. **Every record in this repository is synthetic** (`Synthetic demo data / بيانات تجريبية`). There is no FLOW data, no client branding and no live integration.
 
 ## What works
@@ -42,7 +44,21 @@ What `npm run setup` does:
 
 `npm run dev` starts PostgreSQL (54329), the intelligence service (127.0.0.1:8008) and the web app (3000). It reuses any of them that are already running.
 
-Before a demo, reset the clock and data:
+### For a live demo: the production build plus a rehearsal
+
+```bash
+npm start
+```
+
+```bash
+npm run demo:check
+```
+
+- `npm start` builds once (into `apps/web/.next-build`) and serves the production build on port 3000. It reuses PostgreSQL and the intelligence service if they are running.
+- `npm run demo:check` signs in every demo account and opens every role's pages. It then rehearses the flagship scenario twice from clean resets and leaves a clean reset behind. The last run printed 38 → 41 order lines protected, identical each time.
+- Health: http://localhost:3000/api/health.
+
+To reset only the data and clock:
 
 ```bash
 npm run demo:reset
@@ -68,7 +84,9 @@ npm run test:e2e
 - `npm run test:py` runs pytest for features, the model, the optimizer and the simulator.
 - `npm run test:e2e` runs Playwright, covering security, every page in EN and AR with axe, and the live simulation. It resets the demo tenant first.
 
-Results and dates are in `docs/test-report.md`.
+- Run `E2E_URL=http://localhost:3000 npx playwright test` from `apps/web` to run the browser suite against a production build you already started.
+
+Results and dates are in `docs/test-report.md`: 61 unit and integration, 13 Python and 47 browser tests, all passing. The browser suite also passes against the production build. The security assessment is in `docs/security.md`.
 
 ## Repository
 
@@ -90,8 +108,12 @@ infra/                    Docker Compose and Dockerfiles (written, not run: no D
 
 ## Documents
 
-[Shift agent](docs/agent.md) · [Architecture](docs/architecture.md) · [Domain rules](docs/domain-rules.md) · [API contract](docs/api.md) · [Security](docs/security.md) · [Evaluation and simulation results](docs/evaluation.md) · [Model card](docs/model-card.md) · [Demo runbook](docs/demo-runbook.md) · [Test report](docs/test-report.md) · [Audit 2026-12-11](docs/audit-2026-12-11.md) · [Status](docs/status.md) · [Implementation plan](docs/implementation-plan.md) · [Hostile judge review](docs/hostile-judge-review.md) · [Pitch evidence](docs/pitch-evidence.md) · [Product](PRODUCT.md) · [Design](DESIGN.md) · [CSV templates](docs/templates/)
+[Demo guide](DEMO_GUIDE.md) · [Presentation facts](PRESENTATION_FACTS.md) · [Deployment](DEPLOYMENT.md) · [Shift agent](docs/agent.md) · [Architecture](docs/architecture.md) · [Domain rules](docs/domain-rules.md) · [API contract](docs/api.md) · [Security](docs/security.md) · [Evaluation and simulation results](docs/evaluation.md) · [Model card](docs/model-card.md) · [Demo runbook](docs/demo-runbook.md) · [Test report](docs/test-report.md) · [Audit 2026-12-11](docs/audit-2026-12-11.md) · [Status](docs/status.md) · [Implementation plan](docs/implementation-plan.md) · [Hostile judge review](docs/hostile-judge-review.md) · [Pitch evidence](docs/pitch-evidence.md) · [Product](PRODUCT.md) · [Design](DESIGN.md) · [CSV templates](docs/templates/)
 
 ## Deployment
 
-Local is the supported target. `infra/` holds a Compose stack (web, intelligence, postgres; non-root images; database and intelligence service on a private network) for a container host. It has not been run, and nothing has been deployed. A public deployment needs HTTPS, a managed private PostgreSQL, backups, a real secret for `INTELLIGENCE_TOKEN` and `DEMO_MODE=false`, or an isolated demo-only tenant.
+Local is the supported and verified target (`npm start`). Run modes, environment variables, health checks, backup and restore (`npm run db:backup` / `db:restore`), rollback and the fallback ladder are in [DEPLOYMENT.md](DEPLOYMENT.md). `infra/` holds a Compose stack that has never been run. Nothing has been deployed publicly. A public deployment needs:
+- HTTPS with `COOKIE_SECURE=true`;
+- `DEMO_MODE=false`, or an isolated demo-only tenant;
+- managed private PostgreSQL with backups;
+- a real `INTELLIGENCE_TOKEN` from a secret store.

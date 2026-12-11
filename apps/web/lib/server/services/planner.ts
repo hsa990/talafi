@@ -62,7 +62,9 @@ export async function buildPlanInput(actor: Actor, opts: { policy: Policy; budge
   const frozen = open.filter((t) => mode === 'TOP_UP' || t.status !== 'ASSIGNED');
   const movable = open.filter((t) => mode === 'REPLAN' && t.status === 'ASSIGNED');
   const sumBy = (list: { assignedToId: string | null; durationMins: number }[], uid: string) => list.filter((t) => t.assignedToId === uid).reduce((a, t) => a + t.durationMins, 0);
-  const workers: PlanWorker[] = shifts.map((s) => {
+  // Stable worker order (by email): ids are regenerated on every reseed, and tie-breaks must not depend on them.
+  const emailOf = new Map(users.map((u) => [u.id, u.email]));
+  const workers: PlanWorker[] = [...shifts].sort((a, b) => (emailOf.get(a.userId) ?? '').localeCompare(emailOf.get(b.userId) ?? '')).map((s) => {
     const committed = sumBy(frozen, s.userId);
     const left = Math.max(0, s.countMinutes - sumBy(spent, s.userId));
     return { id: s.userId, shiftMins: Math.min(left, Math.max(0, minsUntil(s.shiftEnd))), qualifications: users.find((u) => u.id === s.userId)?.qualifications ?? [], ...(committed ? { availableFromMin: committed } : {}) };

@@ -11,7 +11,8 @@ export default defineConfig({
   timeout: 60_000,
   reporter: [['list'], ['json', { outputFile: '../../artifacts/test-report/e2e.json' }]],
   globalSetup: './tests/e2e/global-setup.ts',
-  use: { baseURL: 'http://localhost:3000', trace: 'retain-on-failure' },
+  // E2E_URL runs the suite against an already-running server, e.g. the production build from `npm start`.
+  use: { baseURL: process.env.E2E_URL ?? 'http://localhost:3000', trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: { command: 'npx next dev --port 3000', url: 'http://localhost:3000/demo', reuseExistingServer: true, timeout: 120_000 },
+  webServer: process.env.E2E_URL ? undefined : { command: 'npx next dev --port 3000', url: 'http://localhost:3000/demo', reuseExistingServer: true, timeout: 120_000 },
 });

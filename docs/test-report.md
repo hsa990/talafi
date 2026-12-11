@@ -15,6 +15,10 @@ The final run was on **2026-12-11** (started 17:40 UTC) on macOS arm64, 8 GB RAM
 | Setup from scratch (env path) | `node scripts/setup.mjs --skip-install` with `services/intelligence/.env` removed | recreated with the same token, mode 600; migrations, seed and saved lab run OK |
 | Screenshots | `node scripts/screenshots.mjs` | 30 captured, 0 console errors |
 | Security probes (2026-12-11) | 41 live HTTP probes: unauthenticated, wrong role, CSRF, malformed input, oversized body, bad ids, blind count, headers, login brute force, agent flood | **41 passed** (`docs/security.md`, Assessment) |
+| Production build, browser suite | `npm start` (port 3100), then `E2E_URL=http://localhost:3100 npx playwright test` | **47 passed** (`artifacts/test-report/e2e-production.log`) |
+| Pre-demo rehearsal | `TALAFI_URL=http://localhost:3100 npm run demo:check -- --runs 3` | all passed: 7 accounts, 14 role pages, plan 42 of 50 (CP-SAT optimal) vs baseline 19, agent 38 → 41 of 52 on 3 of 3 clean resets (`artifacts/test-report/demo-check.log`) |
+| Fallback rehearsal | same, with the intelligence service stopped | plan 42 of 50 (`GREEDY_TS`, labelled fallback), agent 32 → 37 of 51, identical on 3 clean resets after the worker tie-break fix |
+| Backup and restore | `npm run db:backup`, then `db:restore` | 52 MB snapshot restored; servers reconnected; health `ok` |
 | Outage drills | intelligence service stopped, then replaced by a listener that never answers | pages, planning and the agent keep working (`docs/security.md`) |
 
 Root shortcuts: `npm test`, `npm run test:py`, `npm run test:e2e`.

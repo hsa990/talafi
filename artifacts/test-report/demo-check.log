@@ -1,0 +1,36 @@
+
+TALAFI demo check against http://localhost:3100
+  ✓ health: ok · database ok · demo tenant present · intelligence ready · planner cpsat · commit a548f65
+
+Demo accounts
+  ✓ manager (OPS_MANAGER) → /control-tower
+  ✓ controller (INVENTORY_CONTROLLER) → /control-tower
+  ✓ supervisor (SUPERVISOR) → /control-tower
+  ✓ operator (FLOOR_OPERATOR) → /field
+  ✓ operator2 (FLOOR_OPERATOR) → /field
+  ✓ client (CLIENT_VIEWER) → /orders
+  ✓ admin (TENANT_ADMIN) → /admin
+
+Pages by role
+  ✓ manager: /control-tower 200 248ms · /orders 200 58ms · /predict 200 33ms · /insights 200 39ms · /lab 200 40ms · /agent 200 19ms
+  ✓ controller: /reconciliation 200 28ms · /priority 200 17ms · /exceptions 200 18ms · /agent 200 13ms
+  ✓ supervisor: /priority 200 14ms · /exceptions 200 17ms
+  ✓ operator: /field 200 15ms
+  ✓ client: /orders 200 43ms
+  ✓ admin: /admin 200 25ms
+
+Morning plan from a clean reset (180 min, rules)
+  ✓ 42 of 50 order lines protected in 180 min · solver CPSAT (OPTIMAL) · largest-gap baseline 19 · 193 ms
+    documented (docs/demo-runbook.md): 42 of 50, baseline about 19–20
+
+Scenario I: mid-shift disruption + shift agent, 3 run(s), each from a clean reset
+  ✓ run 1: PROPOSED: 38 → 41 of 52 lines · choice REPLAN · solver CPSAT · urgent lines gained 3 · lines given up 1 · 1005 ms
+  ✓ run 2: PROPOSED: 38 → 41 of 52 lines · choice REPLAN · solver CPSAT · urgent lines gained 3 · lines given up 1 · 866 ms
+  ✓ run 3: PROPOSED: 38 → 41 of 52 lines · choice REPLAN · solver CPSAT · urgent lines gained 3 · lines given up 1 · 880 ms
+  ✓ repeatable: 38->41
+    documented (docs/agent.md): PROPOSED, 38 → 41 of 52, 3 urgent lines, 1 line given up
+
+Leaving a clean demo state
+  ✓ demo tenant reset: business time 08:00, nothing proposed yet
+
+All checks passed. Ready to demo.
