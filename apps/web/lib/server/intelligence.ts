@@ -19,6 +19,10 @@ const breaker = { failures: 0, openUntil: 0 };
 export async function callIntelligence<T>(path: string, body: unknown, schema: ZodType<T>, opts: { timeoutMs?: number; method?: 'GET' | 'POST'; retries?: number } = {}): Promise<T> {
   if (Date.now() < breaker.openUntil) throw new IntelligenceUnavailable('CIRCUIT_OPEN');
   if (!TOKEN) throw new IntelligenceUnavailable('NOT_CONFIGURED');
+  // A hung service would otherwise hold a request for the full solver timeout. The readiness probe is capped
+  // at 1.5 s and cached for 15 s, so a dead or hung service sends callers to their fallback almost at once.
+  const st = await intelligenceStatus();
+  if (st.status === 'unavailable') throw new IntelligenceUnavailable(st.reason === 'CIRCUIT_OPEN' ? 'CIRCUIT_OPEN' : 'NOT_READY');
   const attempts = 1 + (opts.retries ?? 0);
   let last: unknown;
   for (let i = 0; i < attempts; i++) {
@@ -48,11 +52,24 @@ export async function callIntelligence<T>(path: string, body: unknown, schema: Z
   }
   breaker.failures++;
   if (breaker.failures >= 3) breaker.openUntil = Date.now() + 30_000;
-  if (last instanceof IntelligenceUnavailable) throw last;
-  throw new IntelligenceUnavailable(last instanceof Error && last.name === 'AbortError' ? 'TIMEOUT' : 'UNREACHABLE');
+  const err = last instanceof IntelligenceUnavailable ? last : new IntelligenceUnavailable(last instanceof Error && last.name === 'AbortError' ? 'TIMEOUT' : 'UNREACHABLE');
+  // Callers fall back to the deterministic path; the log makes the degradation visible.
+  console.warn(JSON.stringify({ level: 'warn', msg: 'intelligence_unavailable', path, reason: err.reason, failures: breaker.failures, circuitOpen: Date.now() < breaker.openUntil }));
+  throw err;
 }
 
-export async function intelligenceStatus(): Promise<{ status: 'ready' | 'degraded' | 'unavailable'; model: string | null; reason?: string }> {
+type Status = { status: 'ready' | 'degraded' | 'unavailable'; model: string | null; reason?: string };
+let statusCache: { at: number; value: Promise<Status> } | null = null;
+
+/** Shown in the app shell on every page, so it is cached for 15 s and never blocks a page for more than 1.5 s. */
+export function intelligenceStatus(): Promise<Status> {
+  if (Date.now() < breaker.openUntil) return Promise.resolve({ status: 'unavailable', model: null, reason: 'CIRCUIT_OPEN' });
+  if (statusCache && Date.now() - statusCache.at < 15_000) return statusCache.value;
+  statusCache = { at: Date.now(), value: probeStatus() };
+  return statusCache.value;
+}
+
+async function probeStatus(): Promise<Status> {
   try {
     const ac = new AbortController();
     const t = setTimeout(() => ac.abort(), 1500);

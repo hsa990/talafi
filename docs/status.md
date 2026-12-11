@@ -88,4 +88,5 @@ historical counts with timestamps **and the book quantity at count time**, SKU/s
     - Teaching empty states for the shift agent and verification plan; shift agent summary on the control tower; reports month names and case-stage bars.
     - Admin tables scroll inside their panel: 0px page overflow at 390, 768, 1440 in EN and AR.
     - eslint, tsc, vitest 57, pytest 13, Playwright 47 (axe, EN+AR) green; 30 screenshots, 0 console errors.
+15. Security, reliability and performance assessment (2026-12-11). Done, Tested: see `docs/security.md`, Assessment. Login limit no longer bypassable by a spoofed client address; bad ids return 404; per-user rate limits on expensive operations; one agent run per tenant with interrupted runs closed out; hung intelligence service falls back in ~1.6 s instead of 12 s; Vitest 5 clears the critical dev findings. vitest 61, pytest 13, Playwright 47, 41/41 live probes.
 

@@ -148,4 +148,20 @@ describe('shift agent', () => {
     expect(next.message).toBe('agent.decide.useLatestRecon');
     expect(['PROPOSED', 'NO_ACTION']).toContain(run.status);
   });
+
+  it('a double click starts one run, not two', async () => {
+    const results = await Promise.allSettled([runShiftAgent(at('controller', 50)), runShiftAgent(at('controller', 50))]);
+    const codes = results.map((r) => (r.status === 'fulfilled' ? 'OK' : (r.reason as { code?: string }).code));
+    expect(codes.sort()).toEqual(['AGENT_BUSY', 'OK']);
+  });
+
+  it('a run left RUNNING by a restart is closed as interrupted instead of blocking every later run', async () => {
+    const orphan = await db.agentRun.create({ data: { tenantId, kind: 'SHIFT_REPLAN', status: 'RUNNING', startedById: U.controller!.id, startedAt: new Date(T0.getTime() + 55 * 60_000), correlationId: randomUUID() } });
+    const run = await runShiftAgent(at('controller', 56));
+    expect(['PROPOSED', 'NO_ACTION']).toContain(run.status);
+    const closed = await db.agentRun.findUniqueOrThrow({ where: { id: orphan.id } });
+    expect(closed.status).toBe('FAILED');
+    expect((closed.outcome as { reason?: string }).reason).toBe('INTERRUPTED');
+    expect(await db.auditEvent.count({ where: { entityId: orphan.id, action: 'AGENT_RUN_FINISHED' } })).toBe(1);
+  });
 });

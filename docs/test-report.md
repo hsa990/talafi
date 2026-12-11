@@ -6,7 +6,7 @@ The final run was on **2026-12-11** (started 17:40 UTC) on macOS arm64, 8 GB RAM
 |---|---|---|
 | Lint | `npx eslint .` | clean (exit 0) |
 | Types | `npx tsc --noEmit -p .` | clean (exit 0) |
-| Unit + integration | `npx vitest run` | **57 passed**, 0 failed (7 files) |
+| Unit + integration | `npx vitest run` (Vitest 5) | **61 passed**, 0 failed (8 files) |
 | Python | `cd services/intelligence && .venv/bin/python -m pytest -q` | **13 passed** |
 | End-to-end | `npx playwright test` (Chromium; resets the demo tenant first) | **47 passed**, 0 failed, 0 flaky |
 | HTTP journeys (audit) | Two scripts drive every role over the API against the running app and check the database | 0 failures |
@@ -14,12 +14,15 @@ The final run was on **2026-12-11** (started 17:40 UTC) on macOS arm64, 8 GB RAM
 | Production build | `NEXT_DIST_DIR=.next-build npx next build` | compiled, all routes built |
 | Setup from scratch (env path) | `node scripts/setup.mjs --skip-install` with `services/intelligence/.env` removed | recreated with the same token, mode 600; migrations, seed and saved lab run OK |
 | Screenshots | `node scripts/screenshots.mjs` | 30 captured, 0 console errors |
+| Security probes (2026-12-11) | 41 live HTTP probes: unauthenticated, wrong role, CSRF, malformed input, oversized body, bad ids, blind count, headers, login brute force, agent flood | **41 passed** (`docs/security.md`, Assessment) |
+| Outage drills | intelligence service stopped, then replaced by a listener that never answers | pages, planning and the agent keep working (`docs/security.md`) |
 
 Root shortcuts: `npm test`, `npm run test:py`, `npm run test:e2e`.
 
 ## What the suites cover
 
-**Unit (35).**
+**Unit (37).**
+- Rate limiter (2): limit then 429 `RATE_LIMITED`; independent keys and a sliding window.
 - Reconciliation (9): three truths; a full outer join where missing is never zero; posting grace; duplicates; reversals; cutoff non-comparability; reservations; partial, stale and rolled-forward counts; determinism.
 - Exposure (6): no double claim of shared stock; unverified or unknown is never ready; pick-face vs warehouse shortage.
 - Planner (10): scenario C 7 vs 3; mid-shift committed minutes and the `COMMITTED_TIME` rejection; keeping counts with their operator unless that loses a line; safety exclusion (F); qualification and access windows; multi-position lines; deadlines; mandatory tasks; ML weighting is dominated by confirmed shortages; a randomised property test for schedule validity.
@@ -39,7 +42,8 @@ Root shortcuts: `npm test`, `npm run test:py`, `npm run test:e2e`.
 - Tenant isolation.
 - Operator case access, and the append-only audit log.
 
-**Integration: shift agent (6), same conditions; the file reseeds before and after.**
+**Integration: shift agent (8), same conditions; the file reseeds before and after.**
+- A double click starts one run (`AGENT_BUSY` for the second); a run left `RUNNING` by a restart is closed as `FAILED`/`INTERRUPTED`, audited, instead of blocking later runs.
 - The registry has no approve, count, correct, export, adjust or close tool, and no tool for floor operators.
 - The decision rule.
 - Operators and client viewers are refused.

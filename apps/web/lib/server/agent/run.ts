@@ -73,10 +73,30 @@ export function chooseOption(staticLines: number, top: PlanOption | null, re: Pl
   return { choice: 'TOP_UP', reason: 'TOP_UP_SAME_WITHOUT_CHANGES' };
 }
 
+/**
+ * One run per tenant at a time. The lock lives in this process, so a double click cannot start two runs.
+ * A RUNNING row with no lock held was left by a restart mid-run: it is closed as FAILED (audited) instead of
+ * blocking every later run. A multi-instance deployment needs a database lock instead (docs/security.md).
+ */
+const activeRuns = new Set<string>();
+
 export async function runShiftAgent(actor: Actor) {
   if (!(PLANNER_ROLES as readonly string[]).includes(actor.role)) throw forbidden('Only a controller, supervisor or operations manager can run the shift agent');
-  const busy = await db.agentRun.findFirst({ where: { tenantId: actor.tenantId, status: 'RUNNING', startedAt: { gt: new Date(actor.now.getTime() - 120_000) } } });
-  if (busy) throw conflict('The shift agent is already running', 'AGENT_BUSY');
+  if (activeRuns.has(actor.tenantId)) throw conflict('The shift agent is already running', 'AGENT_BUSY');
+  activeRuns.add(actor.tenantId);
+  try {
+    const orphans = await db.agentRun.findMany({ where: { tenantId: actor.tenantId, status: 'RUNNING' }, select: { id: true } });
+    for (const o of orphans) {
+      await db.agentRun.update({ where: { id: o.id }, data: { status: 'FAILED', finishedAt: actor.now, outcome: { reason: 'INTERRUPTED' } } });
+      await db.$transaction((tx) => audit(tx, actor, { entity: 'AgentRun', entityId: o.id, action: 'AGENT_RUN_FINISHED', next: { status: 'FAILED', reason: 'INTERRUPTED' }, correlationId: actor.correlationId || randomUUID() }));
+    }
+    return await runLocked(actor);
+  } finally {
+    activeRuns.delete(actor.tenantId);
+  }
+}
+
+async function runLocked(actor: Actor) {
 
   // "Since" = the last agent run, else the last approved plan, else the start of the business day.
   const [lastRun, lastPlan] = await Promise.all([

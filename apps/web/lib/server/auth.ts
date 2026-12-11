@@ -95,11 +95,24 @@ export async function requireSession(roles?: Role[]): Promise<SessionCtx> {
   return s;
 }
 
-/** Login rate limit: max 8 failed attempts per email+ip per 15 minutes. */
-export async function checkLoginRate(key: string) {
+/**
+ * Login rate limit over 15 minutes: 8 failed attempts per email+client, and 20 per email from anywhere,
+ * so rotating a spoofable client address cannot reset the count. Keys are stored, never passwords.
+ */
+export async function checkLoginRate(email: string, client: string) {
   const since = new Date(Date.now() - 15 * 60_000);
-  const n = await db.loginAttempt.count({ where: { key, createdAt: { gte: since } } });
-  if (n >= 8) throw new AppError('RATE_LIMITED', 'Too many attempts. Wait 15 minutes and try again.', 429);
+  const [pair, any] = await Promise.all([
+    db.loginAttempt.count({ where: { key: `${email}|${client}`, createdAt: { gte: since } } }),
+    db.loginAttempt.count({ where: { key: { startsWith: `${email}|` }, createdAt: { gte: since } } }),
+  ]);
+  if (pair >= 8 || any >= 20) throw new AppError('RATE_LIMITED', 'Too many attempts. Wait 15 minutes and try again.', 429);
+}
+
+/** A real Argon2id hash of a random secret, so unknown emails cost the same verify time as known ones. */
+let dummyHash: Promise<string> | null = null;
+export function timingDummyHash() {
+  dummyHash ??= hashPassword(randomBytes(24).toString('base64url'));
+  return dummyHash;
 }
 export async function recordFailedLogin(key: string) {
   await db.loginAttempt.create({ data: { key } });

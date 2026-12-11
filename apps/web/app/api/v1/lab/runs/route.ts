@@ -5,7 +5,7 @@ import { IntelligenceUnavailable } from '@/lib/server/intelligence';
 import { labView, runLive, zLiveRequest } from '@/lib/server/services/lab';
 const ROLES = ['OPS_MANAGER', 'INVENTORY_CONTROLLER'] as const;
 export const GET = route({ roles: [...ROLES] }, async ({ session, requestId }) => labView(actorOf(session, requestId)));
-export const POST = route({ roles: [...ROLES], mutate: true }, async ({ session, req, requestId }) => {
+export const POST = route({ roles: [...ROLES], mutate: true, rate: [6, 60] }, async ({ session, req, requestId }) => {
   const body = await jsonBody(req, zLiveRequest);
   try {
     const r = await runLive(actorOf(session, requestId), body);
