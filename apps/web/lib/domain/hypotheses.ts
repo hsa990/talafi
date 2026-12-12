@@ -2,6 +2,7 @@
  * TALAFI Trace: deterministic evidence checks that rank *suspected* root causes.
  * Each hypothesis lists the exact evidence IDs it rests on and the information still missing.
  * Nothing here confirms a root cause; confirmation requires an authorised review with a reason.
+ * Each code maps to one of the six root-cause categories in FLOW's Challenge 3 brief (FLOW_CATEGORY).
  */
 import type { InputEvent, InputCount, ReconRowResult } from './recon';
 
@@ -21,6 +22,8 @@ export interface Hypothesis {
     | 'UNRECORDED_DAMAGE'
     | 'WRONG_LOCATION'
     | 'PICK_QUANTITY_ERROR'
+    | 'RECEIVING_DISCREPANCY'
+    | 'RETURNS_NOT_BOOKED'
     | 'UNEXPLAINED';
   score: number; // 0-100 evidence strength for ranking only, not a probability
   evidence: { eventIds: string[]; countIds: string[]; reportIds: string[] };
@@ -67,6 +70,25 @@ export function traceHypotheses(row: ReconRowResult, events: InputEvent[], count
     if (picks.length)
       out.push({ code: 'PICK_QUANTITY_ERROR', score: 40, evidence: { ...ev, eventIds: picks.map((p) => p.id), countIds: row.evidence.countIds }, missingInfo: ['PICKER_CONFIRMATION', 'DISPATCH_RECORD'] });
   }
+  // Returns not booked: returned stock reported on the floor but not yet acknowledged in the source records.
+  const surplusQty = row.wmsPhysDelta !== null && row.wmsPhysDelta < 0 ? -row.wmsPhysDelta : 0;
+  const unbookedReturns = reports.filter((r) => r.kind === 'RETURN' && !r.sourceAckAt);
+  if (unbookedReturns.length) {
+    const qty = unbookedReturns.reduce((a, r) => a + r.quantity, 0);
+    out.push({
+      code: 'RETURNS_NOT_BOOKED',
+      score: surplusQty && qty === surplusQty ? 75 : 45,
+      evidence: { ...ev, reportIds: unbookedReturns.map((r) => r.id), countIds: row.evidence.countIds },
+      missingInfo: ['SOURCE_RETURN_RECEIPT'],
+    });
+  }
+  // Receiving discrepancy: the physical difference equals a recent receipt quantity at the same location.
+  const gap = short || surplusQty;
+  if (gap) {
+    const receipts = events.filter((e) => e.type === 'RECEIPT' && mismatchLocs.some((l) => l.locationId === e.locationId) && Math.abs(e.qty) === gap);
+    if (receipts.length)
+      out.push({ code: 'RECEIVING_DISCREPANCY', score: 40, evidence: { ...ev, eventIds: receipts.map((p) => p.id), countIds: row.evidence.countIds }, missingInfo: ['ASN_OR_DELIVERY_NOTE'] });
+  }
   if (!out.length && (row.classification !== 'MATCHED' || row.physicalState === 'MISMATCH'))
     out.push({
       code: 'UNEXPLAINED',
@@ -77,3 +99,18 @@ export function traceHypotheses(row: ReconRowResult, events: InputEvent[], count
   void counts;
   return out.sort((a, b) => b.score - a.score || a.code.localeCompare(b.code));
 }
+
+/** The six root-cause categories of FLOW's Challenge 3 brief; every hypothesis code maps to one (or none, if unexplained). */
+export const FLOW_CATEGORIES = ['POSTING_DELAY', 'DOUBLE_POSTING', 'UNRECORDED_DAMAGE', 'PICKING_ERROR', 'RECEIVING_DISCREPANCY', 'RETURNS_NOT_BOOKED'] as const;
+export type FlowCategory = (typeof FLOW_CATEGORIES)[number];
+export const FLOW_CATEGORY: Record<Hypothesis['code'], FlowCategory | null> = {
+  POSTING_DELAY: 'POSTING_DELAY',
+  POSTING_OVERDUE: 'POSTING_DELAY',
+  DUPLICATE_POSTING: 'DOUBLE_POSTING',
+  UNRECORDED_DAMAGE: 'UNRECORDED_DAMAGE',
+  WRONG_LOCATION: 'PICKING_ERROR',
+  PICK_QUANTITY_ERROR: 'PICKING_ERROR',
+  RECEIVING_DISCREPANCY: 'RECEIVING_DISCREPANCY',
+  RETURNS_NOT_BOOKED: 'RETURNS_NOT_BOOKED',
+  UNEXPLAINED: null,
+};

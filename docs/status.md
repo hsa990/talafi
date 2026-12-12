@@ -27,6 +27,8 @@ Order decisions (hold, reallocate with verified stock, client decision) and disp
 Damage and returns: reported by operators, quarantined or pending inspection, disposed by a supervisor who did not raise the report (scenario H test). No automatic release to sellable. Own page `/returns` (2026-12-12): queue, held units, unsafe count, decided history; controllers and managers see it read-only.
 Exceptions page groups open cases by likely root cause (clickable filter, 2026-12-12).
 
+Aligned with FLOW's full Challenge 3 brief (2026-12-12): two new deterministic hypotheses, *receiving discrepancy* (a receipt at a mismatched location whose quantity equals the gap) and *return not booked* (an unacknowledged floor return report), so the seven checks cover all six of the brief's root-cause categories; each hypothesis maps to one category (`FLOW_CATEGORY`, unit `hypotheses.test.ts` (6)). Presentation Mode, the decks and the judge Q&A now open on the brief's A-1187 case (ERP 120, WMS 64, shelf 18; 22 short) and show FLOW's four KPI targets as targets, not results. The brief's monthly tables are cited in the decks and Q&A only and are not loaded as seed data.
+
 ## Platform
 
 | Item | Status |

@@ -142,19 +142,19 @@ function build(lang, print) {
   {
     const bg = K.night;
     const s = slide(bg, L('Pitch', 'العرض'), 'mark');
-    T(s, L('FLOW Hackathon 2026, challenge 3: One stock, three truths', 'هاكاثون فلو 2026، التحدي الثالث: مخزون واحد وثلاث حقائق'), { x: M, y: 0.62, w: 9, h: 0.3, size: 13, f: 's', color: K.mutedD });
+    T(s, L('FLOW Hackathon 2026, challenge 3. DC 407, article A-1187, Monday 07:40', 'هاكاثون فلو 2026، التحدي الثالث. مركز التوزيع 407، الصنف A-1187، الإثنين 07:40'), { x: M, y: 0.62, w: 11, h: 0.3, size: 13, f: 's', color: K.mutedD });
     T(s, L('The system says yes.', 'النظام يقول نعم.'), { x: M, y: 1.05, w: 11, h: 0.85, size: 46, f: 'x', color: K.ivory });
     const cols = [
-      { r: RAILS[0], n: '15', sub: L("The client's order system", 'نظام الطلبات لدى العميل') },
-      { r: RAILS[1], n: '12', sub: L("FLOW's warehouse system", 'نظام المستودع لدى فلو') },
-      { r: RAILS[2], n: '10', sub: L('Physically counted', 'المعدود فعليًا') },
+      { r: RAILS[0], n: '120', sub: L("The client's order system", 'نظام الطلبات لدى العميل') },
+      { r: RAILS[1], n: '64', sub: L("FLOW's warehouse system", 'نظام المستودع لدى فلو') },
+      { r: RAILS[2], n: '18', sub: L('On the shelf at 07-14-B', 'على الرف في 07-14-B') },
     ];
     const cw = 3.75, gap = (CW - 3 * cw) / 2;
     cols.forEach((c, i) => {
       const x = M + i * (cw + gap);
       rail(s, c.r, x, 5.28, cw, true);
       tag(i < 2 ? 'c1' : 'c2', i < 2 ? i : 0);
-      T(s, c.n, { x, y: 2.7, w: cw, h: 2.5, size: 165, num: 'x', color: c.r.d, align: 'left', valign: 'bottom', ltr: true });
+      T(s, c.n, { x, y: 2.7, w: cw, h: 2.5, size: 132, num: 'x', color: c.r.d, align: 'left', valign: 'bottom', ltr: true });
       T(s, c.r.label, { x, y: 5.45, w: 1.2, h: 0.35, size: 17, f: 's', color: K.ivory });
       T(s, c.sub, { x: x + 1.1, y: 5.47, w: cw - 1.1, h: 0.35, size: 13, color: K.mutedD, valign: 'middle' });
       untag();
@@ -163,11 +163,11 @@ function build(lang, print) {
     T(s, L('The shelf says no.', 'والرف يقول لا.'), { x: M, y: 1.85, w: 11, h: 0.85, size: 46, f: 'x', color: K.shelfD });
     tag('c3', 0);
     T(s, [
-      { text: L('Sell all 15 and ', 'إذا بيعت الخمس عشرة كلها، '), options: { color: K.ivory } },
-      { text: L('5 units cannot ship.', 'فلن تُشحن 5 وحدات.'), options: { color: K.riskD } },
+      { text: L('The ERP accepts an order for 40. ', 'يقبل نظام العميل طلبًا بأربعين وحدة. '), options: { color: K.ivory } },
+      { text: L('It ships 22 short.', 'ويُشحن ناقصًا 22 وحدة'), options: { color: K.riskD } },
     ], { x: M, y: 6.1, w: 10, h: 0.55, size: 24, f: 's' });
     untag();
-    provenance(s, bg, L("Illustrative figures from FLOW's challenge brief, also reproduced in the synthetic demo. Not measurements from DC 407.", 'أرقام توضيحية من وثيقة التحدي من فلو، ومكررة في بيانات العرض الاصطناعية. ليست قياسات من مركز التوزيع 407.'));
+    provenance(s, bg, L("FLOW's own case in the Challenge 3 brief: the position on Mon 16 Nov, 09:15. Not a TALAFI measurement.", 'الحالة الواردة في وثيقة التحدي الثالث من فلو: الوضع يوم الإثنين 16 نوفمبر الساعة 09:15. ليست قياسًا من تلافي.'));
     folio(s, bg, slideNo);
     notes(s, 's1');
     motion('fade', [{ id: 'c1', effect: 'fade', stagger: 0.15 }, { id: 'c2', effect: 'fade', stagger: 0.2 }, { id: 'c3', effect: 'fade' }]);
@@ -178,7 +178,7 @@ function build(lang, print) {
     const bg = K.ivory;
     const s = slide(bg, L('Pitch', 'العرض'), 'ivory');
     title(s, bg, L('The problem is discovered too late', 'المشكلة تُكتشف بعد فوات الأوان'), 9.4);
-    T(s, L('Stock passes five handovers between the dock and the truck. Each one can split the records from the shelf.', 'يمر المخزون بخمس مراحل بين رصيف الاستلام والشاحنة، وكل مرحلة قد تفصل السجلات عن الرف.'), { x: M, y: 1.3, w: 8.4, h: 0.6, size: 16, color: K.ink2 });
+    T(s, L("Article A-1187, 2 to 16 November: five of FLOW's six root causes hit one box in two weeks. Each slip was small.", 'الصنف A-1187 من 2 إلى 16 نوفمبر: خمسة من أسباب فلو الستة أصابت صنفًا واحدًا خلال أسبوعين، وكل خطأ كان صغيرًا.'), { x: M, y: 1.3, w: 8.6, h: 0.6, size: 16, color: K.ink2 });
     // 48-hour commitment
     T(s, '48 h', { x: W - M - 2.0, y: 0.45, w: 2.0, h: 0.85, size: 50, num: 'x', color: K.jadeInk, align: 'right', ltr: true });
     T(s, L("FLOW's order-to-dispatch commitment, including peak periods", 'التزام فلو من الطلب إلى الشحن، بما في ذلك مواسم الذروة'), { x: W - M - 2.7, y: 1.3, w: 2.7, h: 0.55, size: 12, color: K.ink2, align: 'right' });
@@ -192,25 +192,39 @@ function build(lang, print) {
       rail(s, r, M + 0.7, 5.5 + i * 0.2, CW - 0.7, false);
     });
     // faults
-    const faults = [L('Posting delay', 'ترحيل متأخر'), L('Duplicate transaction', 'حركة مكررة'), L('Unrecorded damage', 'تالف لم يُسجَّل'), L('Picking error', 'خطأ التقاط')];
-    PINS.faults.forEach((p, i) => {
+    // The A-1187 history from FLOW's brief, numbered by date and pinned to the station where each slip happened.
+    const faults = [
+      { at: PINS.faults[0], t: L('Double posting', 'ترحيل مزدوج'), d: L('ERP +48, 4 Nov', '48 وحدة وهمية، 4 نوفمبر') },
+      { at: PINS.faults[2], t: L('Unrecorded damage', 'تالف لم يُسجَّل'), d: L('Shelf −30, 9 Nov', `الرف ${iso('−30')}، 9 نوفمبر`) },
+      { at: PINS.faults[3], t: L('Picking error', 'خطأ التقاط'), d: L('Shelf −16, 12 Nov', `الرف ${iso('−16')}، 12 نوفمبر`) },
+      { at: PINS.faults[1], t: L('Return not booked', 'مرتجع لم يُسجَّل'), d: L('12 units waiting, 14 Nov', '12 وحدة تنتظر، 14 نوفمبر') },
+      { at: { x: 10.3, y: 1.5 }, t: L('Posting delay', 'تأخر الترحيل'), d: L('ERP misses −8, 15 Nov', '8 وحدات لم تُرحَّل، 15 نوفمبر'), left: true },
+    ];
+    faults.forEach((f, i) => {
       tag('c1', i);
-      const px = IX + p.x, py = IY + p.y;
+      const px = IX + f.at.x, py = IY + f.at.y, lw = 1.95;
+      const lx = f.left ? px - 0.24 - lw : px + 0.24;
       Ln(s, { x1: px, y1: py + 0.17, x2: px, y2: 5.95, color: K.riskL, lw: 1, dash: 'dash' });
       O(s, { x: px - 0.17, y: py - 0.17, w: 0.34, h: 0.34, fill: K.riskL });
       T(s, String(i + 1), { x: px - 0.17, y: py - 0.17, w: 0.34, h: 0.34, size: 13, num: 's', color: K.white, align: 'center', valign: 'middle', ltr: true });
-      R(s, { x: px + 0.24, y: py - 0.16, w: 1.95, h: 0.32, fill: K.ivory, r: 0.05 });
-      T(s, faults[i], { x: px + 0.3, y: py - 0.16, w: 1.9, h: 0.32, size: 13, f: 's', color: K.riskL, valign: 'middle' });
+      R(s, { x: lx, y: py - 0.26, w: lw, h: 0.52, fill: K.ivory, r: 0.05 });
+      T(s, f.t, { x: lx + 0.07, y: py - 0.25, w: lw - 0.1, h: 0.27, size: 13, f: 's', color: K.riskL, valign: 'middle' });
+      T(s, f.d, { x: lx + 0.07, y: py + 0.0, w: lw - 0.1, h: 0.24, size: 11, color: K.ink2, valign: 'middle' });
       untag();
     });
     tag('c2', 0);
     const fx = IX + PINS.zones[3] - 0.95;
     R(s, { x: fx, y: 6.08, w: CW - (fx - M), h: 0.7, fill: 'FBECEA', r: 0.06 });
-    T(s, L('Found here: at the pick face, after the order is promised', 'يُكتشف هنا: عند الالتقاط، بعد الالتزام بالطلب'), { x: fx + 0.18, y: 6.08, w: CW - (fx - M) - 0.3, h: 0.7, size: 15, f: 's', color: K.riskL, valign: 'middle' });
+    T(s, L('Found here: at the pick face on 16 Nov, 12 days after the first split', 'يُكتشف هنا: عند الالتقاط يوم 16 نوفمبر، بعد 12 يومًا من أول انحراف'), { x: fx + 0.18, y: 6.08, w: CW - (fx - M) - 0.3, h: 0.7, size: 15, f: 's', color: K.riskL, valign: 'middle' });
     tag('c2', 1);
-    T(s, L('And when ERP and WMS agree, that still proves nothing about the shelf.', 'وحتى حين يتطابق ERP وWMS، فهذا لا يثبت شيئًا عمّا على الرف.'), { x: M, y: 6.08, w: fx - M - 0.3, h: 0.7, size: 15, color: K.ink, valign: 'middle' });
+    T(s, ar ? 'بين الرف ونظام المستودع 46 وحدة: 30 تالفة و16 التُقطت خطأً. وبين نظامَي المستودع والعميل 56 وحدة: 48 رُحّلت مرتين و8 لم تُرحَّل.' : [
+      { text: L('46', '46'), options: { bold: true, color: K.shelfL } },
+      { text: L(' between shelf and WMS: 30 damaged plus 16 mispicked. ', ' بين الرف ونظام المستودع: 30 تالفة و16 التُقطت خطأً. ') },
+      { text: L('56', '56'), options: { bold: true, color: K.erpL } },
+      { text: L(' between WMS and ERP: 48 posted twice plus 8 never posted.', ' بين نظامَي المستودع والعميل: 48 رُحّلت مرتين و8 لم تُرحَّل.') },
+    ], { x: M, y: 6.08, w: fx - M - 0.3, h: 0.7, size: 15, color: K.ink, valign: 'middle' });
     untag();
-    provenance(s, bg, L("Conceptual warehouse drawing, not DC 407. The four causes are named in FLOW's challenge brief.", 'رسم توضيحي لمستودع وليس مركز التوزيع 407. الأسباب الأربعة واردة في وثيقة التحدي من فلو.'));
+    provenance(s, bg, L("Conceptual drawing, not DC 407. Events and quantities from the A-1187 history in FLOW's Challenge 3 brief.", 'رسم توضيحي وليس مركز التوزيع 407. الأحداث والكميات من سجل الصنف A-1187 في وثيقة التحدي الثالث من فلو.'));
     folio(s, bg, slideNo);
     notes(s, 's2');
     motion('morph', [{ id: 'c1', effect: 'fade', stagger: 0.12 }, { id: 'c2', effect: 'fade', stagger: 0.15 }]);
@@ -271,7 +285,7 @@ function build(lang, print) {
     { label: L('Counts planned', 'عدّ مخطَّط'), state: L('Plan proposed, awaiting a supervisor', 'خطة مقترحة بانتظار المشرف'), sc: K.jadeL, fig: L('42 of 50', '42 من 50'),
       d: L('CP-SAT picks 25 blind counts that cover 42 of 50 open lines in 180 minutes. Largest record gap first covers 19.', 'يختار CP-SAT خمسًا وعشرين عملية عدّ أعمى تغطي 42 من 50 بندًا مفتوحًا في 180 دقيقة، مقابل 19 لأكبر فجوة أولًا.'), img: 's4-3-plan' },
     { label: L('Shelf verified', 'تحقّق من الرف'), state: L('Confirmed discrepancy', 'فرق مؤكد'), sc: K.riskD, fig: L('17, not 20', '17 لا 20'),
-      d: L('Omar counts 17 without seeing the expected quantity. Five possible causes checked; none explains the gap.', 'يعدّ عمر 17 دون أن يرى الكمية المتوقعة. فُحصت خمسة أسباب محتملة ولم يفسّر أيٌّ منها الفرق.'), img: 's4-4-count',
+      d: L('Omar counts 17 without seeing the expected quantity. Seven possible causes checked; none explains the gap.', 'يعدّ عمر 17 دون أن يرى الكمية المتوقعة. فُحصت سبعة أسباب محتملة ولم يفسّر أيٌّ منها الفرق.'), img: 's4-4-count',
       note: L('Floor app shown on another task. The M-06-01 count is in the case record.', 'تطبيق الأرضية معروض على مهمة أخرى، وعدّ M-06-01 مسجَّل في الحالة.') },
     { label: L('Fix approved', 'تصحيح معتمد'), state: L('Intervention approved', 'تدخّل معتمد'), sc: K.jadeL, fig: iso('WMS −3'),
       d: L('Noura proposes, Khalid approves; nobody approves their own. TALAFI sends an instruction and writes nothing itself.', 'تقترح نورة ويعتمد خالد، ولا يعتمد أحد اقتراحه. يرسل تلافي التعليمات ولا يكتب شيئًا بنفسه.'), img: 's4-5-approved' },
@@ -379,27 +393,27 @@ function build(lang, print) {
     T(s, L(`95% CI ${'−2.32'} to ${'−0.98'}. Against ABC: ${'−0.80'} (${'−1.28'} to ${'−0.32'}).`, `فترة الثقة 95%: من ${iso('−2.32')} إلى ${iso('−0.98')}. ومقارنةً بعدّ ABC الدوري: ${iso('−0.80')}، بفترة ثقة من ${iso('−1.28')} إلى ${iso('−0.32')}.`), { x: fx, y: 3.85, w: W - M - fx, h: 0.6, size: 12.5, color: K.ink2 });
     T(s, L(`The model adds ${'−0.15'} (${'−0.31'} to 0.01): not significant, so the rules are the default.`, `يضيف النموذج ${iso('−0.15')} فقط، بفترة ثقة من ${iso('−0.31')} إلى 0.01، أي دون دلالة إحصائية، لذا تبقى القواعد هي الافتراضي.`), { x: fx, y: 4.5, w: W - M - fx, h: 0.6, size: 12.5, color: K.ink2 });
     untag();
-    // FLOW KPI strip
+    // FLOW KPI strip: the brief's baseline and target, then what our evidence says (synthetic) or that it is not simulated.
     tag('c3', 0);
     Ln(s, { x1: M, y1: 5.72, x2: W - M, y2: 5.72, color: K.lineL, lw: 0.75 });
-    T(s, L("FLOW's four KPIs", 'مؤشرات فلو الأربعة'), { x: M, y: 5.82, w: 2.2, h: 0.3, size: 12, f: 's', color: K.ink3 });
+    T(s, L("FLOW's four KPIs", 'مؤشرات فلو الأربعة'), { x: M, y: 5.82, w: 2.2, h: 0.3, size: 14, f: 's', color: K.ink });
+    T(s, L('Baseline to target, from the brief', 'من خط الأساس إلى الهدف، كما في وثيقة التحدي'), { x: M, y: 6.13, w: 2.05, h: 0.5, size: 11, color: K.ink3 });
     const kpis = [
-      { k: L('Oversold lines', 'البنود المبيعة بلا مخزون'), v: L('From 4.90 to 3.20 in simulation', 'من 4.90 إلى 3.20 في المحاكاة'), t: L('Synthetic', 'اصطناعي'), c: K.jade },
-      { k: L('Inventory accuracy', 'دقة المخزون'), v: L('ABC ends higher: 90.8% vs 84.9%. Target +2 pp', `عدّ ABC أعلى: ${iso('90.8%')} مقابل ${iso('84.9%')}. الهدف ${iso('+2')} نقطة`), t: L('Synthetic, target', 'اصطناعي، هدف'), c: K.jade },
-      { k: L('Adjustment value', 'قيمة التسويات'), v: L('Not simulated. Pilot target −15%', `لم تُحاكَ. هدف التجربة ${iso('−15%')}`), t: L('Target', 'هدف'), c: K.amberL },
-      { k: L('Resolution time', 'زمن الحل'), v: L('Not simulated. Pilot target −30%', `لم يُحاكَ. هدف التجربة ${iso('−30%')}`), t: L('Target', 'هدف'), c: K.amberL },
+      { k: L('Inventory accuracy', 'دقة المخزون'), v: L('96.8% to 99.5%+', `${iso('96.8%')} إلى ${iso('99.5%+')}`), n: L('Simulated: ABC keeps records more accurate, 90.8% vs 84.9%', `في المحاكاة: عدّ ABC أدق للسجلات، ${iso('90.8%')} مقابل ${iso('84.9%')}`), sim: true },
+      { k: L('Oversold lines a month', 'البنود المبيعة بلا مخزون شهريًا'), v: L('149 to under 40', '149 إلى أقل من 40'), n: L('Simulated: short lines 4.90 to 3.20 per 14 days, −35%', `في المحاكاة: من 4.90 إلى 3.20 بندًا ناقصًا كل 14 يومًا، ${iso('−35%')}`), sim: true },
+      { k: L('Adjustment value', 'قيمة التسويات'), v: L('118 to under 50', '118 إلى أقل من 50'), n: L('An index. Not simulated; same-day damage and return booking', 'مؤشر، لم يُحاكَ. تسجيل التالف والمرتجع فورًا') },
+      { k: L('Time to resolve a gap', 'زمن حل الفرق'), v: L('6.5 days to 2 or less', '6.5 أيام إلى يومين'), n: L('Not simulated. Cases open with the evidence attached', 'لم يُحاكَ. الحالة تُفتح ومعها الدليل') },
     ];
     const kx0 = M + 2.3, kw = (W - M - kx0) / 4;
     kpis.forEach((k, i) => {
       const x = kx0 + i * kw;
-      if (i) Ln(s, { x1: x - 0.12, y1: 5.85, x2: x - 0.12, y2: 6.85, color: K.lineL, lw: 0.75 });
-      T(s, k.k, { x, y: 5.82, w: kw - 0.25, h: 0.3, size: 14, f: 's', color: K.ink });
-      T(s, k.v, { x, y: 6.13, w: kw - 0.25, h: 0.5, size: 12, color: K.ink2 });
-      O(s, { x, y: 6.69, w: 0.1, h: 0.1, fill: k.c });
-      T(s, k.t, { x: x + 0.16, y: 6.62, w: kw - 0.4, h: 0.24, size: 10.5, f: 's', color: k.c === K.jade ? K.jadeInk : K.amberL });
+      Ln(s, { x1: x - 0.12, y1: 5.85, x2: x - 0.12, y2: 6.88, color: K.lineL, lw: 0.75 });
+      T(s, k.k, { x, y: 5.82, w: kw - 0.22, h: 0.28, size: 13, f: 's', color: K.ink3 });
+      T(s, k.v, { x, y: 6.08, w: kw - 0.22, h: 0.32, size: ar ? 15 : 16, f: 'x', color: K.ink });
+      T(s, k.n, { x, y: 6.42, w: kw - 0.22, h: 0.46, size: 10.5, color: k.sim ? K.jadeInk : K.amberL });
     });
     untag();
-    provenance(s, bg, L('Synthetic simulation (artifacts/lab/saved-run-v1.json). Targets are pilot hypotheses. No real FLOW outcomes exist yet.', 'محاكاة اصطناعية (artifacts/lab/saved-run-v1.json). الأهداف فرضيات للتجربة، ولا توجد نتائج فعلية من فلو بعد.'));
+    provenance(s, bg, L("Bars: synthetic simulation (artifacts/lab/saved-run-v1.json). Baselines (illustrative) and targets: FLOW's brief. No FLOW outcomes yet.", 'الأعمدة: محاكاة اصطناعية (artifacts/lab/saved-run-v1.json). خطوط الأساس (توضيحية) والأهداف: وثيقة فلو. لا نتائج من فلو بعد.'));
     folio(s, bg, slideNo);
     notes(s, 's5');
     motion('fade', [{ id: 'c1', effect: 'wipe', stagger: 0.1 }, { id: 'c2', effect: 'wipe', stagger: 0.15 }, { id: 'c3', effect: 'fade' }]);
@@ -414,7 +428,7 @@ function build(lang, print) {
       { t: L('Authorised exports', 'ملفات تصدير معتمدة'), d: L('Read-only ERP and WMS files for one zone', 'ملفات ERP وWMS للقراءة فقط لمنطقة واحدة') },
       { t: L('Shadow-mode reconciliation', 'مطابقة في وضع الظل'), d: L('Daily three-way check; each count logged against the book quantity', 'مطابقة ثلاثية يومية، وكل عدّ يُسجَّل مقابل الكمية الدفترية') },
       { t: L('Controlled pilot', 'تجربة مضبوطة'), d: L('Planned blind counts plus a fixed random-audit share', 'عدّ أعمى مخطَّط مع نسبة تدقيق عشوائي ثابتة') },
-      { t: L('Evaluation and calibration', 'تقييم ومعايرة'), d: L('Retrain on FLOW history; test the four hypotheses', 'إعادة تدريب على بيانات فلو واختبار الفرضيات الأربع') },
+      { t: L('Evaluation and calibration', 'تقييم ومعايرة'), d: L("Retrain on FLOW history; measure against FLOW's four KPI targets", 'إعادة تدريب على بيانات فلو والقياس على أهداف مؤشراتها الأربعة') },
       { t: L('Authorised integration', 'تكامل معتمد'), d: L('Only after sign-off; still no automatic adjustments', 'بعد الموافقة فقط، ودون أي تسوية تلقائية') },
     ];
     const sy = 1.95, sw = CW / 5;

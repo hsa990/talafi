@@ -9,8 +9,8 @@ Every figure below is in `PRESENTATION_FACTS.md`, `docs/evaluation.md`, `docs/se
 | Slide | Time | Starts at | Clicks |
 | --- | --- | --- | --- |
 | 1. The system says yes. The shelf says no. | 20 s | 0:00 | 3 |
-| 2. The problem is discovered too late | 35 s | 0:20 | 2 |
-| 3. Predict. Prioritize. Prevent. | 40 s | 0:55 | 3 |
+| 2. The problem is discovered too late | 40 s | 0:20 | 2 |
+| 3. Predict. Prioritize. Prevent. | 35 s | 1:00 | 3 |
 | 4. From hidden risk to an approved fix | 75 s | 1:35 | 5 |
 | 5. Same labour, fewer short orders | 45 s | 2:50 | 3 |
 | 6. Start without replacing existing systems | 45 s | 3:35 | 2 |
@@ -20,39 +20,39 @@ Every figure below is in `PRESENTATION_FACTS.md`, `docs/evaluation.md`, `docs/se
 
 *[Slide opens on the empty rails]*
 
-One bookcase. Three records.
+Monday, 07:40, at DC 407. One grey storage box, article A-1187. Three records.
 
 *[Click 1: ERP and WMS]*
 
-The client's ERP says fifteen. FLOW's warehouse system says twelve.
+The client's ERP says 120. FLOW's warehouse system says 64.
 
 *[Click 2: the shelf]*
 
-The shelf has ten.
+The shelf has 18.
 
 *[Click 3: the consequence]*
 
-Sell all fifteen and five units cannot ship. The system says yes; the shelf says no. That is the example in FLOW's own brief.
+The ERP accepted an order for 40, so it ships 22 short. The system says yes; the shelf says no. This is FLOW's own case.
 
-## Slide 2: The problem is discovered too late (35 s, 0:20 to 0:55)
+## Slide 2: The problem is discovered too late (40 s, 0:20 to 1:00)
 
 *[Slide opens]*
 
-Between the dock and the truck, stock passes five handovers, and at each one a record can slip.
+We rebuilt the history of that box, line by line. In two weeks, five of the six root causes in the brief hit it.
 
-*[Click 1: the four faults]*
+*[Click 1: the five slips]*
 
-A posting arrives late. A move is posted twice. Damage is set aside but never recorded. A picker takes six instead of five. Each slip is small, but together they pull the three records apart.
+A receipt was posted twice: 48 phantom units in the ERP. 30 damaged units were never booked out. 16 were picked from the wrong location. 12 returns sat unbooked. And a failed nightly batch kept 8 picks out of the ERP.
 
 *[Click 2: where it is found]*
 
-And they are found at the pick face, after the order is promised. With a 48-hour dispatch commitment, by then it is already a customer problem. Even when ERP and WMS agree, that tells you nothing about the shelf.
+That explains every unit: 46 between shelf and WMS, 56 between WMS and ERP. Yet it was found at the pick face, twelve days after the first split, inside a 48-hour dispatch promise.
 
-## Slide 3: Predict. Prioritize. Prevent. (40 s, 0:55 to 1:35)
+## Slide 3: Predict. Prioritize. Prevent. (35 s, 1:00 to 1:35)
 
 *[Wordmark appears by itself]*
 
-This is TALAFI. In Arabic, talafi means heading off a problem before it lands. It sits beside the ERP and the WMS and reads the exports they already produce.
+This is TALAFI: in Arabic, heading off a problem before it lands. It sits beside the ERP and the WMS and reads their exports.
 
 *[Click 1: Predict]*
 
@@ -82,7 +82,7 @@ The planner has 180 counting minutes. It picks 25 blind counts that cover 42 of 
 
 *[Click 3: the blind count]*
 
-Omar counts 17. His screen never showed the expected number. TALAFI checks five possible causes, none explains the gap, so it says unexplained instead of guessing.
+Omar counts 17. His screen never showed the expected number. TALAFI checks seven possible causes, none explains the gap, so it says unexplained instead of guessing.
 
 *[Click 4: the approval]*
 
@@ -108,7 +108,7 @@ TALAFI's order-aware rules: 3.2. That is 1.65 fewer than largest gap first, and 
 
 *[Click 3: the four FLOW KPIs]*
 
-Be clear about what this is: synthetic results. ABC keeps the records a little more accurate; TALAFI protects more orders. Adjustment value and resolution time are pilot targets. We have no FLOW outcomes yet.
+FLOW's targets: accuracy from 96.8 to 99.5 percent, oversold lines from 149 a month to under 40. Our evidence is synthetic: 35 percent fewer short lines, while ABC still keeps records more accurate, so we run beside it. The other two we have not simulated. No FLOW outcomes yet.
 
 ## Slide 6: Start without replacing existing systems (45 s, 3:35 to 4:20)
 
@@ -118,7 +118,7 @@ Adoption starts without touching your systems.
 
 *[Click 1: the five stages]*
 
-First, authorised read-only exports for one zone. Then four to six weeks in shadow mode, recording every count against the book quantity. Then a controlled pilot with a fixed random-audit share, recalibration on your own history, and only after sign-off, an authorised integration.
+First, authorised read-only exports for one zone. Then four to six weeks in shadow mode, recording every count against the book quantity. Then a controlled pilot with a fixed random-audit share, recalibration on your own history against your four KPI targets, and only after sign-off, an authorised integration.
 
 *[Click 2: product evidence and guardrails]*
 

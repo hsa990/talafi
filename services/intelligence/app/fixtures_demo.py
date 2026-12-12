@@ -252,7 +252,7 @@ def main():
           [["ERP", "E-70063-DMG", "DMG-70063-1210", "ERP_POSTING", "SKU-70063", "", -2, "EA", "2026-12-10T18:30:00Z", "2026-12-10T22:10:00Z", ""]])
     months = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]
     causes = [("POSTING_DELAY", "CONFIRMED"), ("DUPLICATE_POSTING", "CONFIRMED"), ("UNRECORDED_DAMAGE", "CONFIRMED"), ("PICKING_ERROR", "SUSPECTED"),
-              ("WRONG_LOCATION", "SUSPECTED"), ("UNKNOWN", "UNKNOWN")]
+              ("RECEIVING_DISCREPANCY", "SUSPECTED"), ("RETURNS_NOT_BOOKED", "CONFIRMED")]  # FLOW brief's six categories; counts synthetic
     mm = []
     for mi, m in enumerate(months):
         for ci, (c, st) in enumerate(causes):

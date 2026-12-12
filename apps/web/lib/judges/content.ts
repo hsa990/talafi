@@ -261,8 +261,8 @@ export const ENTRIES: JudgeEntry[] = [
     tags: ['awaiting'],
     q: { en: 'How will you measure value?', ar: 'كيف ستقيسون القيمة؟' },
     a: {
-      en: 'Against FLOW’s four KPIs and a pre-pilot baseline: inventory accuracy, oversold lines per month, adjustment value and resolution time. The hypotheses to test are +2 points accuracy, −25% oversold lines, −15% normalised gross adjustments and −30% median resolution time. These are targets, not results.',
-      ar: 'وفق مؤشرات فلو الأربعة مقارنة بخط أساس قبل التجربة: دقة المخزون، والبنود المباعة بلا مخزون شهريًا، وقيمة التسويات، وزمن المعالجة. والفرضيات المطلوب اختبارها: +2 نقطة في الدقة، وخفض 25% في البنود المباعة بلا مخزون، وخفض 15% في إجمالي التسويات بعد التطبيع، وخفض 30% في وسيط زمن المعالجة. هذه أهداف وليست نتائج.',
+      en: 'Against FLOW’s four KPIs, with the brief’s baselines and targets: inventory accuracy 96.8% to at least 99.5%, oversold lines 149 a month to under 40, adjustment value index 118 to under 50, and time to resolve a gap 6.5 days to 2 days or less. We would measure our own pre-pilot baseline in shadow mode first, then the same four numbers during the pilot. These are FLOW’s targets, not our results.',
+      ar: 'وفق مؤشرات فلو الأربعة بخطوط الأساس والأهداف الواردة في الوثيقة: دقة المخزون من 96.8% إلى 99.5% على الأقل، والبنود المباعة بلا مخزون من 149 شهريًا إلى أقل من 40، ومؤشر قيمة التسويات من 118 إلى أقل من 50، وزمن حل الفرق من 6.5 أيام إلى يومين أو أقل. نقيس خط أساسنا أولًا في وضع الظل، ثم المؤشرات الأربعة نفسها خلال التجربة. هذه أهداف فلو وليست نتائجنا.',
     },
     points: { en: ['Resolution time is not modelled in the simulator, so no synthetic figure is claimed for it.'], ar: ['زمن المعالجة غير مُنمذج في المحاكاة، لذا لا ندّعي له أي رقم اصطناعي.'] },
     links: [L.insights, L.lab],

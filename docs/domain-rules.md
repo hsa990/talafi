@@ -73,7 +73,7 @@ States: `OPEN → TRIAGED → VERIFICATION_ASSIGNED → EVIDENCE_RECEIVED → IN
 - A correction is a proposal (source, location, signed delta, reason). Approval needs a supervisor who did not draft it. The database rejects `approvedById = proposedById`. [integration + E2E self-approval]
 - Approval does not close anything. Instructions are exported, and the case waits for the source. Re-verification needs a later reconciliation in which the records agree.
 - `RESOLVED` is blocked while affected order lines are still short. Use `PARTIALLY_RESOLVED` with a reason.
-- Hypotheses (wrong location, posting delay, duplicate posting, unrecorded damage, picking error, unknown) carry evidence strength 0–100, which is not a probability. A person confirms or rejects with a reason.
+- Hypotheses (posting delay or overdue, duplicate posting, unrecorded damage, wrong location, pick quantity error, receiving discrepancy, return not booked, unexplained; each maps to one of the six root-cause categories in FLOW's brief via `FLOW_CATEGORY` in `lib/domain/hypotheses.ts`) carry evidence strength 0–100, which is not a probability. A person confirms or rejects with a reason.
 
 ## Damage and returns
 

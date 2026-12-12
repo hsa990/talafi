@@ -47,7 +47,7 @@ test.describe('Presentation Mode', () => {
   test('the presenter view opens with notes and a timer', async ({ page }) => {
     await page.goto('/presentation?view=presenter');
     await expect(page.getByText(/0:00|00:00/).first()).toBeVisible();
-    await expect(page.getByText(/This morning an order for fifteen units/)).toBeVisible();
+    await expect(page.getByText(/A store order for 40 grey storage boxes/)).toBeVisible();
   });
 });
 

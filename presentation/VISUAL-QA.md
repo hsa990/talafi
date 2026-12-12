@@ -65,7 +65,7 @@ Each row: the hardest question a sceptical judge could ask from the slide alone,
 | Slide | Hostile question | Answer on the slide or in notes | Verdict |
 | --- | --- | --- | --- |
 | 1 Hook | "Are 15/12/10 your data?" | Provenance line: illustrative, from FLOW's brief, not DC 407 | Holds |
-| 2 Problem | "Is that our warehouse?" | "Conceptual warehouse drawing, not DC 407"; the four causes are credited to the brief | Holds |
+| 2 Problem | "Is that our warehouse?" | "Conceptual drawing, not DC 407"; the five pinned events and their quantities are credited to the A-1187 history in the brief | Holds |
 | 2 Problem | "Why does agreement prove nothing?" | Line on the slide; the SKU-70022 case on slide 4 (20 / 20 vs shelf 17) shows it | Holds |
 | 3 Brand | "Isn't this another WMS?" | "Not a WMS, not an ERP, not a fourth stock record. TALAFI never writes to source systems." | Holds |
 | 4 Product | "Is this a mock-up?" | Real screens from the running app on the synthetic tenant, labelled. The phone shows a different task (A-18-01) from the case, and the step note on the slide says so | Holds, with the disclosure |

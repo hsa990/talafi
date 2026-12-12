@@ -18,10 +18,8 @@ Every figure below comes from a persisted artifact or a run of this repository o
 **Pilot ask:** one zone, read-only CSVs, 4–6 weeks of shadow mode, counts recorded with the book quantity and a fixed random-audit allowance.
 
 Hypotheses to test, not results:
-- +2 pp count accuracy.
-- −25% oversold line rate.
-- −15% normalised gross adjustments.
-- −30% median resolution time.
+- FLOW's targets from the Challenge 3 brief (baselines illustrative): inventory accuracy 96.8% → ≥ 99.5%; oversold lines 149 → < 40 a month; adjustment value index 118 → < 50; time to resolve 6.5 → ≤ 2 days.
+- These are FLOW's targets, not TALAFI results. The pilot measures against them from a shadow-mode baseline.
 
 ## Two-minute Q&A
 

@@ -859,7 +859,10 @@
     "OVERDUE_POSTING": "Overdue posting",
     "SUSPECTED_DUPLICATE": "Suspected duplicate",
     "UNKNOWN": "Cause not established",
-    "PICKING_ERROR": "Picking error"
+    "PICKING_ERROR": "Picking error",
+    "RECEIVING_DISCREPANCY": "Receiving discrepancy",
+    "RETURNS_NOT_BOOKED": "Return not booked same day",
+    "DOUBLE_POSTING": "Double posting"
   },
   "missing": {
     "FRESH_BLIND_COUNT": "a fresh blind count",
@@ -870,7 +873,9 @@
     "SOURCE_DAMAGE_POSTING": "a damage posting in the source",
     "SOURCE_DOCUMENT_REVIEW": "review of the source documents",
     "SOURCE_OWNER_RESPONSE": "a response from the source owner",
-    "MOVE_TRANSACTION_FOR_SURPLUS_LOCATION": "a move transaction for the surplus location"
+    "MOVE_TRANSACTION_FOR_SURPLUS_LOCATION": "a move transaction for the surplus location",
+    "SOURCE_RETURN_RECEIPT": "a return receipt in the source",
+    "ASN_OR_DELIVERY_NOTE": "the ASN or delivery note"
   },
   "event": {
     "RECEIPT": "Receipt",

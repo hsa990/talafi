@@ -859,7 +859,10 @@
     "OVERDUE_POSTING": "ترحيل متأخر",
     "SUSPECTED_DUPLICATE": "ازدواج مشتبه",
     "UNKNOWN": "السبب غير محدد",
-    "PICKING_ERROR": "خطأ في الالتقاط"
+    "PICKING_ERROR": "خطأ في الالتقاط",
+    "RECEIVING_DISCREPANCY": "فرق في الاستلام",
+    "RETURNS_NOT_BOOKED": "مرتجع لم يُسجَّل في اليوم نفسه",
+    "DOUBLE_POSTING": "ترحيل مزدوج"
   },
   "missing": {
     "FRESH_BLIND_COUNT": "عدّ أعمى حديث",
@@ -870,7 +873,9 @@
     "SOURCE_DAMAGE_POSTING": "ترحيل التلف في المصدر",
     "SOURCE_DOCUMENT_REVIEW": "مراجعة مستندات المصدر",
     "SOURCE_OWNER_RESPONSE": "رد من مالك المصدر",
-    "MOVE_TRANSACTION_FOR_SURPLUS_LOCATION": "حركة نقل للموقع الفائض"
+    "MOVE_TRANSACTION_FOR_SURPLUS_LOCATION": "حركة نقل للموقع الفائض",
+    "SOURCE_RETURN_RECEIPT": "استلام المرتجع في المصدر",
+    "ASN_OR_DELIVERY_NOTE": "إشعار الشحن المسبق أو مذكرة التسليم"
   },
   "event": {
     "RECEIPT": "استلام",

@@ -25,7 +25,7 @@ The upgrade builds on the existing application. No service, model, database reco
 | --- | --- |
 | TypeScript strict | Pass |
 | ESLint | 0 errors; 2 warnings, both intentional full-page navigations into and out of Presentation Mode |
-| Unit and integration (vitest) | 70 / 70 |
+| Unit and integration (vitest) | 76 / 76 (re-run 2026-12-12 after the root-cause update) |
 | Python (pytest) | 13 / 13 |
 | Browser (Playwright, full suite) | 78 / 78, including axe WCAG 2 A/AA on 18 screens in EN and AR, and the five-viewport sweep |
 | Viewports | 1920×1080, 1440×900, 1280×720, 820×1180, 390×844, EN and AR: no horizontal overflow on Presentation, Judges, Control Tower, Exceptions, Copilot, Returns, Field. Screenshots inspected |

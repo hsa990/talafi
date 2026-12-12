@@ -1,6 +1,6 @@
 # TALAFI: judge Q&A (English)
 
-There are two minutes for questions. Each answer below takes 15 to 25 seconds to say: lead with the first sentence and stop there unless asked for more. The **Show** line names the pitch slide to go back to, when one helps. There are no backup slides, so the rest is said, not shown. Every figure comes from `PRESENTATION_FACTS.md`, `docs/evaluation.md` or `docs/security.md`. All results are synthetic, so say so.
+There are two minutes for questions. Each answer below takes 15 to 25 seconds to say: lead with the first sentence and stop there unless asked for more. The **Show** line names the pitch slide to go back to, when one helps. There are no backup slides, so the rest is said, not shown. Every figure comes from `PRESENTATION_FACTS.md`, `docs/evaluation.md`, `docs/security.md` or FLOW's Challenge 3 brief. TALAFI results are synthetic, so say so; the A-1187 case, the monthly tables and the KPI targets are FLOW's own.
 
 ## The ten most likely questions
 
@@ -21,7 +21,7 @@ Records that agree can still be wrong: SKU-70022 showed ERP 20 and WMS 20, and t
 
 ### 4. Your data is synthetic. Why should we believe any of it?
 
-Treat the results as evidence that the method works, not as a forecast. The software is real and tested. The world it runs on is simulated, and every figure says so. That is why we ask for a shadow pilot. It needs read-only exports for one zone over 4 to 6 weeks, with counts recorded against the book quantity. It tests four hypotheses: +2 pp accuracy, −25% oversold lines, −15% adjustment value and −30% resolution time. None of these is a result yet.
+Treat the results as evidence that the method works, not as a forecast. The software is real and tested. The world it runs on is simulated, and every figure says so. That is why we ask for a shadow pilot. It needs read-only exports for one zone over 4 to 6 weeks, with counts recorded against the book quantity. It measures FLOW's own four targets from a shadow-mode baseline: accuracy from 96.8% to at least 99.5%, oversold lines from 149 a month to under 40, the adjustment index from 118 to under 50, and time to resolve from 6.5 days to 2 or less. We do not claim we will hit them; the pilot will show how far we get.
 **Show:** slides 5 and 6.
 
 ### 5. What are the model's limits?
@@ -46,7 +46,7 @@ It starts with files you already have: ERP and WMS snapshot and event exports, r
 
 ### 8. Is it secure?
 
-We ran a self-assessment on the synthetic tenant: 41 of 41 live probes passed after we fixed 9 findings, 1 of them high. There are 70 unit and integration tests, 13 Python tests and 78 browser tests. Still open, and disclosed: 4 high npm advisories in the Prisma build-time chain, which are not in the server bundle. The probes date from 11 December; routes added since are covered by the browser role and same-origin tests, and the probes were not re-run. This is not a penetration test or a certification. An independent test comes before real data.
+We ran a self-assessment on the synthetic tenant: 41 of 41 live probes passed after we fixed 9 findings, 1 of them high. There are 76 unit and integration tests, 13 Python tests and 78 browser tests. Still open, and disclosed: 4 high npm advisories in the Prisma build-time chain, which are not in the server bundle. The probes date from 11 December; routes added since are covered by the browser role and same-origin tests, and the probes were not re-run. This is not a penetration test or a certification. An independent test comes before real data.
 
 ### 9. Will it scale to the whole DC?
 
@@ -69,7 +69,7 @@ Before real data: a data processing agreement, a PDPL review, and confirmation o
 
 **What does the copilot do?** It answers questions from the same read-only tools as the screens: exposure, risk, cases, reconciliation, plan. It cannot change, approve or post anything. By default it runs in evidence mode with no language model and no external calls. An optional model provider can be switched on only with an approved key, and the demo runs without one.
 
-**Why should we trust a count over the record?** We do not trust it blindly. The count is blind, the case lists five possible causes with their evidence, and an unexplained gap stays "unexplained". A different person approves before anything is sent.
+**Why should we trust a count over the record?** We do not trust it blindly. The count is blind, the case checks seven possible causes, covering all six of FLOW's root-cause categories, and lists the evidence for each, and an unexplained gap stays "unexplained". A different person approves before anything is sent.
 
 **What about missing or stale data?** It is shown as unknown, not comparable or not counted, never as zero. For example, SKU-70085 is missing in ERP and shows "Not comparable".
 
@@ -81,6 +81,75 @@ Before real data: a data processing agreement, a PDPL review, and confirmation o
 
 **Is the Arabic real?** Yes. The interface, the decks and these answers have real Arabic translations, with right-to-left layouts. Codes and numbers stay left to right.
 
-**Is the warehouse on slide 2 FLOW's DC 407?** No. It is a conceptual drawing, labelled on the slide. The four causes are the ones named in FLOW's challenge brief.
+**Is the warehouse on slide 2 FLOW's DC 407?** No. It is a conceptual drawing, labelled on the slide. The five events pinned on it, with their quantities and dates, are from the A-1187 history in FLOW's brief.
 
-**Is the 15/12/10 example real?** It is the illustrative example from FLOW's brief, reproduced in our synthetic demo. It is not a DC 407 measurement.
+**Is the A-1187 case real data?** It is FLOW's case from the Challenge 3 brief. We rebuilt it line by line (below). The demo tenant is separate and synthetic; its scenario A (SKU-70015: ERP 15, WMS 12, shelf 10) follows the example in FLOW's earlier one-page brief.
+
+**Why does the product say "seven causes" when the brief has six?** We split two of FLOW's categories to point at different evidence: posting delay is either pending or overdue, and picking error is either a wrong location or a wrong quantity. Every hypothesis maps to exactly one of FLOW's six categories (`FLOW_CATEGORY` in `apps/web/lib/domain/hypotheses.ts`).
+
+## FLOW's case: article A-1187, rebuilt
+
+Use this when a judge asks about the item history. Quantities and dates are from the brief.
+
+**Where the three records split**
+
+| # | Date | Event | Shelf | WMS | ERP | Split | Root cause |
+|---|---|---|---|---|---|---|---|
+| 6 | Wed 4 Nov 10:15 | GR 90413 resent after a timeout; ERP posts it twice | 106 | 106 | 154 | **ERP leaves WMS (+48)** | Double posting |
+| 9 | Mon 9 Nov 15:10 | Forklift damages 30 units; moved to Recovery, no WMS transaction | 58 | 88 | 136 | **Shelf leaves WMS (−30)** | Unrecorded damage |
+| 12 | Thu 12 Nov 09:30 | Picker scans 07-14-C (A-1178, white) but takes 16 grey boxes from 07-14-B | 26 | 72 | 120 | **Shelf falls further (−16)** | Picking error |
+| 14 | Sat 14 Nov 12:30 | 12 units returned from Store 198, left in the returns area, not booked | 26 | 72 | 120 | Stock in the building, in no record | Returns not booked same day |
+| 16 | Sun 15 Nov 23:00 | Nightly batch fails; SO 32105 (−8) never reaches the ERP; no alert | 18 | 64 | 120 | **ERP misses −8** | Posting delay |
+
+- **Shelf vs WMS, 46 units** = 30 unrecorded damage + 16 picking error.
+- **WMS vs ERP, 56 units** = 48 double posting + 8 posting delay. ERP vs shelf is 102 = 46 + 56.
+- The receipt itself was right (ASN 96 = 2 × 48 received), so there is no receiving discrepancy in this history.
+
+**Stock still in the building, and how to book it**
+- **30 damaged units in Recovery:** move them in the WMS from 07-14-B to a damaged or Recovery status (not sellable), then decide scrap, repair or return to vendor; the ERP follows through the interface.
+- **12 returned units (RET 4410):** book the return receipt, inspect, and put away to 07-14-B if sellable. Until then they are in no record.
+- **Also:** 07-14-C (A-1178) now holds 16 more white boxes than its WMS shows, and Store 214 has 16 grey boxes it did not order. Link claim CLM 7781 to both locations and correct A-1178's WMS balance.
+- **ERP fixes:** reverse the duplicate GR 90413 (−48) and re-send SO 32105 (−8). After all of the above the records agree.
+
+**Earliest point each gap could have been caught**
+
+| Gap | Earliest catch | Check or alert | In TALAFI today |
+|---|---|---|---|
+| Double posting, 4 Nov | At posting, 10:15 | Reject a second posting of the same GR reference; otherwise the next daily WMS-vs-ERP reconciliation (ERP 154 vs WMS 106) | Daily reconciliation flags it as a suspected duplicate |
+| Unrecorded damage, 9 Nov | Same shift, 15:10 | Damage must be booked before the shift ends; daily Recovery-area count against booked damaged stock | Floor damage report stays unacknowledged until the source books it |
+| Picking error, 12 Nov | At the pick, 09:30 | Scan the product barcode, not only the location label; next chance 13 Nov 16:05, when the claim triggers counts at 07-14-B and 07-14-C | A blind count at 07-14-B shows the gap; the case suggests a wrong location when one position is short and another long |
+| Return not booked, 14 Nov | Same day | Returns area ageing alert at 24 hours | Floor return report stays unbooked until acknowledged (added for this brief) |
+| Posting delay, 15 Nov | 23:00 that night | Interface alert on a failed batch; at the latest the 06:00 daily reconciliation, before the 07:40 order | Pending and overdue postings are flagged after a grace window |
+
+The cycle count rule (every 30 days, last on 2 Nov) would not have counted 07-14-B again until 2 December.
+
+## The brief's five guiding questions
+
+### Which two root causes would you fix first, and why?
+
+**Unrecorded damage and picking error.** Over six months they caused 332 of the 632 adjustments (53%), and both are rising (damage from 28 to 38 discrepancies a month, picking from 35 to 44). They are physical errors, so no system-to-system check finds them; only the floor or a count does. Posting delay has the most discrepancies (278), but three quarters correct themselves when the late posting arrives (69 adjustments). Double posting is the quick win alongside: 69 of 81 end in an adjustment, and a duplicate-reference check stops most of them at the interface.
+
+### How early could each gap be detected?
+
+At the posting: double postings, if the interface rejects a repeated reference. At the daily check: posting delays, failed batches, and damage or returns that were reported on the floor but not booked. Only at picking or by a count: picking errors and damage nobody reported. TALAFI moves the last group earlier by counting the risky positions before the order is picked. In A-1187, every slip was catchable before the 16 Nov order; the last one, the failed batch, at 23:00 the night before.
+
+### Which items deserve more frequent counting, and how would you choose them every week?
+
+Fast movers with orders due, plus anything with a warning sign. TALAFI's risk model already scores each position on signals like the ones in A-1187: recent damage, returns and unposted events, the ERP-WMS gap, ABC class, demand due in the next 48 hours, and days since the last count. Each day, the planner turns that ranking into counts that protect the most order lines within the minutes on shift. A fixed share of random audits keeps the ranking honest. From 4 Nov, A-1187 carried several of these signals: A class, a 48-unit ERP-WMS gap and orders due. The model is trained on synthetic data, so how high it would have ranked on real data is for the pilot to show.
+
+### What should happen in the first hour after an exception alert, and who owns it?
+
+The **inventory controller** owns the case from the moment it opens.
+- **0 to 15 minutes:** TALAFI opens the case with its evidence and the order lines at risk. The controller triages it.
+- **15 to 45 minutes:** a **floor operator** does a blind count. The counter never sees the expected quantity.
+- **45 to 60 minutes:** the controller proposes the correction and a **supervisor** approves it; the proposer cannot approve their own. The instruction goes to the system owner: WMS staff for the WMS, the client for the ERP, IT for a failed interface. Order lines that will still be short go to customer service before the dock.
+
+Every step is in the audit trail. Collecting the evidence first is how we aim to bring the 6.5 days down toward FLOW's 2-day target; we have not simulated resolution time.
+
+### How would you prove to the client that accuracy has really improved?
+
+- Measure FLOW's four KPIs exactly as the brief defines them, starting from a baseline taken in shadow mode before TALAFI chooses any counts.
+- Report accuracy from the **random-audit** counts, not from the counts TALAFI picked. TALAFI's picks are biased toward errors and would understate accuracy.
+- Compare the pilot zone with a similar zone that keeps the current process.
+- Break oversold lines and adjustments down by FLOW's six root causes every week.
+- Every correction carries its evidence and approver, so the client can audit any number.

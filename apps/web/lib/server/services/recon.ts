@@ -215,6 +215,8 @@ export async function traceForSku(actor: Actor, skuId: string) {
   const hypotheses = traceHypotheses(row, inEvents, latest as unknown as InputCount[], reports.map((r) => ({ ...r, kind: r.kind as 'DAMAGE' | 'RETURN' })));
   const unackedDamage = reports.filter((r) => r.kind === 'DAMAGE' && !r.sourceAckAt).length;
   const picks = events.filter((e) => e.type === 'PICK').length;
+  const unbookedReturns = reports.filter((r) => r.kind === 'RETURN' && !r.sourceAckAt).length;
+  const receipts = events.filter((e) => e.type === 'RECEIPT').length;
   // What each rule looked at, so "unexplained" reads as "checked and not matched", never as "not checked".
   const checks = [
     { code: 'POSTING_DELAY', looked: 'ERP vs WMS classification', found: row.classification === 'PENDING_POSTING' || row.classification === 'OVERDUE_POSTING' },
@@ -222,6 +224,8 @@ export async function traceForSku(actor: Actor, skuId: string) {
     { code: 'UNRECORDED_DAMAGE', looked: `${unackedDamage} unacknowledged damage report(s)`, found: unackedDamage > 0 },
     { code: 'WRONG_LOCATION', looked: `${latest.length} counted position(s)`, found: hypotheses.some((h) => h.code === 'WRONG_LOCATION') },
     { code: 'PICK_QUANTITY_ERROR', looked: `${picks} pick event(s) in 14 days`, found: hypotheses.some((h) => h.code === 'PICK_QUANTITY_ERROR') },
+    { code: 'RECEIVING_DISCREPANCY', looked: `${receipts} receipt event(s) in 14 days`, found: hypotheses.some((h) => h.code === 'RECEIVING_DISCREPANCY') },
+    { code: 'RETURNS_NOT_BOOKED', looked: `${unbookedReturns} unbooked return report(s)`, found: unbookedReturns > 0 },
   ];
   return {
     row: { erp: row.erpQty, wms: row.wmsQty, recordedAtCount: latest.length ? recorded : null, observed: latest.length ? observed : null, difference: latest.length ? observed - recorded : null, physicalState: row.physicalState, classification: row.classification },

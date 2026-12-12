@@ -8,61 +8,66 @@ import { DrawnMark, EASE, Headline, Num, Provenance, Reveal, useScene } from './
 /* ───────────────────────────── Scene 01 · The hook ───────────────────────────── */
 
 const RECORDS = [
-  { key: 'erp', qty: 15, color: 'var(--p-erp)' },
-  { key: 'wms', qty: 12, color: 'var(--p-wms)' },
-  { key: 'shelf', qty: 10, color: 'var(--p-shelf)' },
+  { key: 'erp', qty: 120, color: 'var(--p-erp)' },
+  { key: 'wms', qty: 64, color: 'var(--p-wms)' },
+  { key: 'shelf', qty: 18, color: 'var(--p-shelf)' },
 ] as const;
-const UNIT = 24; // block height in stage px
-const GAP = 5;
+// FLOW's case A-1187 (Challenge 3 brief): drawn to scale, one bar per record.
+const SHELF = 18;
+const ORDER = 40;
+const STAGE_H = 435; // stage px for the tallest record
+const PX = STAGE_H / 120;
 
 export function HookScene({ step }: { step: number }) {
   const { locale, instant } = useScene();
   const t = ui(locale);
-  const lineY = 10 * (UNIT + GAP); // height of ten units from the floor
+  const lineY = SHELF * PX; // what the shelf can actually ship
   return (
     <div className="absolute inset-0 px-[110px] pt-[86px]">
       <Headline text={t('hookTitle')} className="pres-h1 max-w-[1180px]" />
       <div className="absolute start-[110px] end-[110px] bottom-[96px] flex items-end gap-[64px]">
-        <div className="relative flex items-end gap-[56px]" style={{ height: 15 * (UNIT + GAP) }}>
-          {/* the physical line: what the shelf can actually ship */}
+        <div className="relative flex items-end gap-[56px]" style={{ height: STAGE_H }}>
           <motion.div
             className="absolute start-[-24px] end-[-24px] border-t-2 border-dashed border-[var(--p-shelf)]"
-            style={{ bottom: lineY - GAP / 2 }}
+            style={{ bottom: lineY }}
             initial={false}
             animate={{ opacity: step >= 2 ? 1 : 0, scaleX: step >= 2 ? 1 : 0.4 }}
             transition={instant ? { duration: 0 } : { duration: 0.5, ease: EASE }}
           />
-          {RECORDS.map((r, ri) => (
-            <div key={r.key} className="flex flex-col items-center gap-4">
-              <div className="flex flex-col-reverse gap-[5px]" style={{ height: 15 * (UNIT + GAP) - GAP }}>
-                {Array.from({ length: r.qty }, (_, i) => {
-                  const over = step >= 2 && i >= 10;
-                  return (
-                    <motion.div
-                      key={i}
-                      className="w-[150px] rounded-[5px]"
-                      style={{ height: UNIT, background: over ? 'transparent' : r.color, border: over ? `2px dashed ${ri === 0 ? 'var(--p-danger)' : 'var(--p-amber)'}` : '2px solid transparent' }}
-                      initial={false}
-                      animate={{ opacity: step >= 1 ? 1 : 0, y: step >= 1 ? 0 : 14 }}
-                      transition={instant ? { duration: 0 } : { duration: 0.32, ease: EASE, delay: step >= 1 && step < 2 ? ri * 0.25 + i * 0.03 : 0 }}
+          {RECORDS.map((r, ri) => {
+            const over = Math.max(0, r.qty - SHELF) * PX;
+            return (
+              <div key={r.key} className="flex flex-col items-center gap-4">
+                <motion.div
+                  className="relative w-[150px] flex flex-col justify-end origin-bottom"
+                  style={{ height: STAGE_H }}
+                  initial={false}
+                  animate={{ opacity: step >= 1 ? 1 : 0, scaleY: step >= 1 ? 1 : 0.92 }}
+                  transition={instant ? { duration: 0 } : { duration: 0.4, ease: EASE, delay: step >= 1 && step < 2 ? ri * 0.2 : 0 }}
+                >
+                  {over > 0 && (
+                    <div
+                      className="w-full rounded-t-[5px]"
+                      style={{ height: over, background: step >= 2 ? 'transparent' : r.color, border: step >= 2 ? `2px dashed ${ri === 0 ? 'var(--p-danger)' : 'var(--p-amber)'}` : '2px solid transparent', transition: instant ? 'none' : 'background-color 240ms ease-out, border-color 240ms ease-out' }}
                     />
-                  );
-                })}
+                  )}
+                  <div className={over > 0 ? 'w-full' : 'w-full rounded-t-[5px]'} style={{ height: lineY, background: r.color }} />
+                </motion.div>
+                <Reveal show={step >= 1} delay={0.2 + ri * 0.2} className="text-center">
+                  <p className="text-[24px] font-bold" style={{ color: r.color }}>
+                    {t(r.key)} <Num value={step >= 1 ? r.qty : 0} className="ms-1 text-[var(--p-ink)]" />
+                  </p>
+                  <p className="text-[17px] text-[var(--p-ink3)]">{t(`${r.key}Sub`)}</p>
+                </Reveal>
               </div>
-              <Reveal show={step >= 1} delay={0.2 + ri * 0.25} className="text-center">
-                <p className="text-[24px] font-bold" style={{ color: r.color }}>
-                  {t(r.key)} <Num value={step >= 1 ? r.qty : 0} className="ms-1 text-[var(--p-ink)]" />
-                </p>
-                <p className="text-[17px] text-[var(--p-ink3)]">{t(`${r.key}Sub`)}</p>
-              </Reveal>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <div className="flex-1 pb-[68px]">
           <Reveal show={step >= 2} delay={0.25}>
             <p className="flex items-baseline gap-5">
               <span className="text-[200px] leading-[0.8] font-extrabold text-[var(--p-danger)]">
-                <Num value={step >= 2 ? 5 : 0} />
+                <Num value={step >= 2 ? ORDER - SHELF : 0} />
               </span>
               <span className="text-[38px] font-bold leading-tight max-w-[360px]">{t('unitsAtRisk')}</span>
             </p>

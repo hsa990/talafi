@@ -1,7 +1,7 @@
 /**
  * Presentation Mode copy: seven scenes, 290 s, English and Saudi business Arabic side by side so a
  * reviewer can check one against the other. Figures in notes come from persisted runs through
- * {placeholders}; nothing here is a hardcoded result except FLOW's own illustrative case (15 / 12 / 10).
+ * {placeholders}; nothing here is a hardcoded result except FLOW's own case A-1187 (ERP 120 / WMS 64 / shelf 18, order of 40).
  */
 import type { Locale } from '@/lib/i18n/core';
 
@@ -23,8 +23,8 @@ export const SCENES: SceneDef[] = [
     steps: 3,
     title: { en: 'The hook', ar: 'المدخل' },
     notes: {
-      en: 'This morning an order for fifteen units is confirmed. The ERP says fifteen. The WMS says twelve. The shelf holds ten. If all fifteen are promised and there is no other stock, five units fail at the pick face, in front of the customer. These are the illustrative figures from FLOW’s case.',
-      ar: 'هذا الصباح تأكد طلب بخمس عشرة وحدة. نظام ERP يقول خمس عشرة، ونظام WMS يقول اثنتي عشرة، والرف فيه عشر فقط. إذا التزمنا بالخمس عشرة كلها ولا يوجد مخزون بديل، تتعثر خمس وحدات عند الالتقاط أمام العميل. هذه أرقام توضيحية من حالة فلو.',
+      en: 'Monday, 07:40, at DC 407. A store order for 40 grey storage boxes, article A-1187, is accepted. The ERP says 120. The WMS says 64. The shelf holds 18. The line ships 22 short and is flagged oversold. This is FLOW’s own case from the Challenge 3 brief.',
+      ar: 'الإثنين، الساعة 07:40، في مركز التوزيع 407. يُقبل طلب متجر بأربعين صندوق تخزين رماديًا، الصنف A-1187. نظام ERP يقول 120، ونظام WMS يقول 64، والرف فيه 18 فقط. فيُشحن البند ناقصًا 22 وحدة ويُوسم بأنه مبيع بلا مخزون. هذه حالة فلو نفسها من وثيقة التحدي الثالث.',
     },
   },
   {
@@ -101,10 +101,10 @@ export const UI: Record<Locale, Record<string, string>> = {
     shelf: 'Physical',
     erpSub: 'Client order system',
     wmsSub: 'Warehouse system',
-    shelfSub: 'On the shelf',
-    unitsAtRisk: 'units cannot ship',
-    atRiskNote: 'if all 15 are committed and no alternative stock exists',
-    illustrative: 'Illustrative figures from FLOW’s case, not measured warehouse performance',
+    shelfSub: 'On the shelf at 07-14-B',
+    unitsAtRisk: 'units ship short',
+    atRiskNote: 'the ERP accepted an order for 40; the shelf held 18',
+    illustrative: 'FLOW’s case A-1187 from the Challenge 3 brief, not measured TALAFI performance',
     driftTitle: 'Small slips, every handover',
     receiving: 'Receiving',
     putaway: 'Put-away',
@@ -150,10 +150,10 @@ export const UI: Record<Locale, Record<string, string>> = {
     shelf: 'الفعلي',
     erpSub: 'نظام طلبات العميل',
     wmsSub: 'نظام إدارة المستودع',
-    shelfSub: 'على الرف',
-    unitsAtRisk: 'وحدات لا يمكن شحنها',
-    atRiskNote: 'إذا التزمنا بالخمس عشرة كلها ولا يوجد مخزون بديل',
-    illustrative: 'أرقام توضيحية من حالة فلو، وليست أداءً مقاسًا في المستودع',
+    shelfSub: 'على الرف في 07-14-B',
+    unitsAtRisk: 'وحدة شُحنت ناقصة',
+    atRiskNote: 'قبل ERP طلبًا بأربعين وحدة، وكان على الرف 18 فقط',
+    illustrative: 'حالة فلو A-1187 من وثيقة التحدي الثالث، وليست أداءً مقاسًا لتلافي',
     driftTitle: 'زلات صغيرة في كل انتقال',
     receiving: 'الاستلام',
     putaway: 'التخزين في الموقع',

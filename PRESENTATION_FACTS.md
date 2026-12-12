@@ -57,13 +57,16 @@ TALAFI is an assurance layer beside the ERP and WMS. It finds where the systems 
 - **Stack:** Next.js 16, React 19, TypeScript, PostgreSQL 17 / Prisma, Python FastAPI, OR-Tools CP-SAT, scikit-learn, CatBoost.
 - **Footprint:** runs entirely on one 8 GB laptop. Client JavaScript for all routes together is 262 KB gzipped. Production pages render in 13–60 ms (control tower 276 ms on a cold first request).
 
-## Pilot ask (hypotheses, not results)
+## FLOW's case and targets (from the Challenge 3 brief, not TALAFI results)
 
-One zone, read-only CSV exports, 4–6 weeks in shadow mode, with counts recorded alongside the book quantity and a fixed random-audit share. Hypotheses to test:
-- +2 pp count accuracy;
-- −25% oversold-line rate;
-- −15% normalised gross adjustments;
-- −30% median time to resolve.
+- **A-1187 at DC 407, Mon 16 Nov 09:15:** ERP **120**, WMS **64**, shelf **18**; an order for **40** ships **22** short.
+- **Gaps explained:** shelf vs WMS **46** = 30 unrecorded damage + 16 picking error; WMS vs ERP **56** = 48 double posting + 8 posting delay. Found **12 days** after the first split (4 Nov).
+- **Six months (Jun–Nov 2026, anonymized):** 1,015 discrepancies, 632 adjustments, 785 oversold lines. Unrecorded damage and picking error cause **332 of 632** adjustments (53%).
+- **KPI targets (baselines illustrative):** accuracy 96.8% → ≥ 99.5%; oversold lines 149 → < 40 a month; adjustment index 118 → < 50; time to resolve 6.5 → ≤ 2 days.
+
+## Pilot ask
+
+One zone, read-only CSV exports, 4–6 weeks in shadow mode, with counts recorded alongside the book quantity and a fixed random-audit share. Measured against FLOW's four KPI targets above, from our own shadow-mode baseline. We do not claim we will reach them.
 
 ## Limits to state if asked
 
