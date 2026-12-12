@@ -1,0 +1,67 @@
+{
+ "note": "Synthetic demo tenant. CSS px at the capture viewport; images are 2x.",
+ "capturedAt": "2026-12-11T23:25:03.493Z",
+ "caseId": "7437a084-bace-4d61-9063-20d4f16665fd",
+ "boxes": {
+  "b-risk-en.png": {
+   "row": {
+    "x": 257,
+    "y": 411.5,
+    "w": 778,
+    "h": 77,
+    "vw": 1440,
+    "vh": 900
+   }
+  },
+  "b-risk-ar.png": {
+   "row": {
+    "x": 405,
+    "y": 420.5,
+    "w": 778,
+    "h": 59,
+    "vw": 1440,
+    "vh": 900
+   }
+  },
+  "g-plan-en.png": {
+   "row": {
+    "x": 1162.90625,
+    "y": 700,
+    "w": 40.1875,
+    "h": 14,
+    "vw": 1440,
+    "vh": 900
+   }
+  },
+  "g-plan-ar.png": {
+   "row": {
+    "x": 236.90625,
+    "y": 663,
+    "w": 40.1875,
+    "h": 15,
+    "vw": 1440,
+    "vh": 900
+   }
+  },
+  "l-orders-after-en.png": {
+   "row": {
+    "x": 257,
+    "y": 560,
+    "w": 1158,
+    "h": 44,
+    "vw": 1440,
+    "vh": 900
+   }
+  },
+  "l-orders-after-ar.png": {
+   "row": {
+    "x": 25,
+    "y": 560,
+    "w": 1158,
+    "h": 44,
+    "vw": 1440,
+    "vh": 900
+   }
+  }
+ }
+}
