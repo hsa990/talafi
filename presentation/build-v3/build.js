@@ -1,4 +1,4 @@
-// TALAFI pitch deck v3: 7 primary slides and an end slide, on backgrounds drawn from the site's brand (backgrounds.mjs).
+// TALAFI pitch deck v3: 7 primary slides, an end slide, and the organisers' "Q&A / Judging" and "Up Next" slides, on backgrounds drawn from the site's brand (backgrounds.mjs).
 // English and Arabic (right-to-left, mirrored layouts and diagrams), editable text, local assets.
 // Usage: node build.js [en|ar|all] [--print]
 //   --print writes the static variant used for the PDFs (slide 4 as a six-step filmstrip).
@@ -531,9 +531,33 @@ function build(lang, print) {
     T(s, 'talafi-demo.netlify.app/demo', { x: qx + qs + 0.3, y: qy + 0.5, w: 5, h: 0.32, size: 14, num: 's', color: K.jadeL, ltr: true, align: 'left' });
     T(s, L('Synthetic data. No model service there, so plans use the fallback solver.', 'بيانات اصطناعية، ودون خدمة النموذج هناك، فتستخدم الخطط المحلّل الاحتياطي.'), { x: qx + qs + 0.3, y: qy + 0.84, w: 5.6, h: 0.32, size: 11.5, color: K.mutedD });
     folio(s, bg, slideNo, false);
-    s.addNotes(L('End slide. Stay here for questions; the answers are in presentation/Judge_QA_EN.md. The QR code opens the live demo.', 'شريحة الختام. ابقَ هنا أثناء الأسئلة؛ الإجابات في presentation/Judge_QA_AR.md. رمز QR يفتح العرض الحي.'));
+    s.addNotes(L('End slide. The QR code opens the live demo. Move to the next slide, Q&A / Judging, for questions.', 'شريحة الختام. رمز QR يفتح العرض الحي. انتقل إلى الشريحة التالية (الأسئلة والتحكيم) لتلقي الأسئلة.'));
     motion('fade');
   }
+
+  // ============ S9, S10 (forest): the organisers' closing slides ============
+  // Required by the judges: "Q&A / Judging", then "Up Next: Team (N)" naming the team that presents after us.
+  // The English wording is the organisers' and stays in both decks; the Arabic deck adds a translation under it.
+  const NEXT_TEAM = 3;
+  function signoff(head, sub, note) {
+    const bg = K.forest;
+    const s = slide(bg, L('Judging', 'التحكيم'), 'end');
+    I(s, `v3/mark-dark${ar ? '-rtl' : ''}.png`, { x: M, y: 0.7, w: 0.62, h: 0.62, alt: 'TALAFI' });
+    T(s, [
+      { text: 'TALAFI', options: { fontFace: 'Manrope ExtraBold', bold: false, charSpacing: 2 } },
+      { text: '  |  ', options: { fontFace: 'Manrope', bold: false, color: K.lineD } },
+      { text: 'تلافي', options: { fontFace: 'IBM Plex Sans Arabic', bold: true } },
+    ], { x: M + 0.8, y: 0.74, w: 4.5, h: 0.55, size: 24, color: K.ivory, align: 'left', valign: 'middle', rtl: true });
+    T(s, head, { x: M, y: 2.75, w: 11, h: 1.3, size: 80, num: 'x', color: K.ivory, ltr: true, align: 'left', valign: 'middle' });
+    if (ar) T(s, sub, { x: M, y: 4.2, w: 11, h: 0.7, size: 30, f: 's', color: K.mutedD });
+    folio(s, bg, slideNo, false);
+    s.addNotes(note);
+    motion('fade');
+  }
+  signoff('Q&A / Judging', 'الأسئلة والتحكيم',
+    L('Questions and judging. Stay on this slide; the answers are in presentation/Judge_QA_EN.md.', 'الأسئلة والتحكيم. ابقَ على هذه الشريحة؛ الإجابات في presentation/Judge_QA_AR.md.'));
+  signoff(`Up Next: Team (${NEXT_TEAM})`, `الفريق التالي: الفريق ${NEXT_TEAM}`,
+    L(`Hand over to Team ${NEXT_TEAM}.`, `سلّم المنصة للفريق ${NEXT_TEAM}.`));
 
   return { pres, ANIM };
 }

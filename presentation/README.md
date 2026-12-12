@@ -4,7 +4,7 @@ For FLOW Hackathon 2026, Challenge 3. The format is 5 minutes of pitch plus 2 mi
 
 ## Decks (v3, 12 Dec 2026)
 
-There are seven pitch slides, timed to 290 seconds, and an end slide (8) for questions, with the logo and a QR code for the live demo. There are no backup slides: the evidence for questions is in the judge Q&A.
+There are seven pitch slides, timed to 290 seconds, an end slide (8) with the logo and a QR code for the live demo, then the two slides the organisers require: 9, "Q&A / Judging", and 10, "Up Next: Team (3)". There are no backup slides: the evidence for questions is in the judge Q&A.
 
 | File | What it is |
 | --- | --- |

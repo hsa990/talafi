@@ -31,6 +31,7 @@ No TALAFI result comes from real FLOW data. The only FLOW figures are the brief'
 | 6 | 4 to 6 weeks, one zone, read-only exports, shadow mode | Proposal | `PRESENTATION_FACTS.md` (pilot ask) |
 | 6 | Reconciliation and exception screens | Demo | Screenshots, `presentation/assets/v3/ev-*.png` |
 | 7 | No figures | | |
+| 9, 10 | "Q&A / Judging"; "Up Next: Team (3)" | Organisers' format | The judges' instruction to every team; Team 3 presents after us |
 
 ## Figures used only in the Q&A
 

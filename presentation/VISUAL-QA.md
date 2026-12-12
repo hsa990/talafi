@@ -1,6 +1,6 @@
 # Visual QA report: v3 pitch decks (12 Dec 2026)
 
-Both decks have 8 slides: 7 for the pitch and an end slide. The backup slides were removed on request; their evidence lives in the judge Q&A. Each build was checked as follows:
+Both decks have 10 slides: 7 for the pitch, an end slide, and the organisers' "Q&A / Judging" and "Up Next: Team (3)" slides (added 12 Dec at the judges' request). The backup slides were removed on request; their evidence lives in the judge Q&A. Each build was checked as follows:
 - the pptx validator, which passed for EN and AR on every build;
 - a LibreOffice render at 1920 px into `previews/`, with contact sheets saved as `contact-sheet-en.png` and `contact-sheet-ar.png`;
 - a look at every slide.
@@ -83,7 +83,7 @@ Each row: the hardest question a sceptical judge could ask from the slide alone,
 | Requirement | Status |
 | --- | --- |
 | At most 7 primary slides, 290 s | 7 slides; the script totals 290 s and the build fails otherwise |
-| End slide; backups | End slide 8. Backups removed at the user's request (12 Dec) |
+| End slide; backups | End slide 8, then the organisers' slides 9 and 10. Backups removed at the user's request (12 Dec) |
 | Full notes with timing | Every slide has notes; the pitch notes come from `build-v3/script.js`, the same source as the presenter scripts |
 | Separate EN and AR decks, real RTL, mirrored diagrams | Yes: the warehouse art, rails, charts and tables are mirrored in AR; no bilingual text except the lockup on S3 and S7 |
 | Brand colours and fonts; no gradients, purple, glass or glow | Yes. Backgrounds are flat opaque tones drawn from the site's mark and sign-in panel |

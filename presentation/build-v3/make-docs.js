@@ -10,7 +10,7 @@ const T = {
   en: {
     title: 'TALAFI pitch: presenter script (English)',
     intro: [
-      `Seven primary slides, ${TOTAL} seconds (${mmss(TOTAL)}), inside the 5-minute slot with 10 seconds spare. Q&A runs 2 minutes on the end slide (slide 8), which carries the logo and a QR code for the live demo. There are no backup slides: the answers are in Judge_QA_EN.md.`,
+      `Seven primary slides, ${TOTAL} seconds (${mmss(TOTAL)}), inside the 5-minute slot with 10 seconds spare. Slide 8 says thank you and carries the logo and a QR code for the live demo. Then move to slide 9, Q&A / Judging, for the 2 minutes of questions, and finish on slide 10, Up Next: Team (3), as the organisers require. There are no backup slides: the answers are in Judge_QA_EN.md.`,
       'Bracketed lines are cues: what to click and what appears. No slide advances by itself. Three builds start on their own once their slide is showing (the wordmark on slide 3, step 1 on slide 4, the rails on slide 7), so you never wait for them.',
       'Every figure below is in `PRESENTATION_FACTS.md`, `docs/evaluation.md`, `docs/security.md` or the demo database. Do not add figures on stage.',
     ],
@@ -27,7 +27,7 @@ const T = {
   ar: {
     title: 'عرض تلافي: نص المقدّم (العربية)',
     intro: [
-      `سبع شرائح رئيسية مدتها ${TOTAL} ثانية (${mmss(TOTAL)})، ضمن فترة الدقائق الخمس مع عشر ثوانٍ احتياطية. تجري الأسئلة لمدة دقيقتين على شريحة الختام (الشريحة 8) التي تحمل الشعار ورمز QR للعرض الحي. لا توجد شرائح احتياطية، والإجابات في Judge_QA_AR.md.`,
+      `سبع شرائح رئيسية مدتها ${TOTAL} ثانية (${mmss(TOTAL)})، ضمن فترة الدقائق الخمس مع عشر ثوانٍ احتياطية. الشريحة 8 للشكر وتحمل الشعار ورمز QR للعرض الحي، ثم انتقل إلى الشريحة 9 (Q&A / Judging) لدقيقتي الأسئلة، واختم بالشريحة 10 (Up Next: Team (3)) كما يطلب المنظمون. لا توجد شرائح احتياطية، والإجابات في Judge_QA_AR.md.`,
       'الأسطر بين القوسين إشارات: متى تنقر وماذا يظهر. لا تنتقل أي شريحة وحدها. ثلاث حركات تبدأ تلقائيًا بعد ظهور شرائحها (الشعار في الشريحة 3، والخطوة 1 في الشريحة 4، والمسارات في الشريحة 7)، فلا تنتظرها.',
       'كل رقم أدناه موثّق في `PRESENTATION_FACTS.md` أو `docs/evaluation.md` أو `docs/security.md` أو قاعدة بيانات العرض. لا تُضف أرقامًا على المسرح.',
     ],

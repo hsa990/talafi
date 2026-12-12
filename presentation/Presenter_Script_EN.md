@@ -1,6 +1,6 @@
 # TALAFI pitch: presenter script (English)
 
-Seven primary slides, 290 seconds (4:50), inside the 5-minute slot with 10 seconds spare. Q&A runs 2 minutes on the end slide (slide 8), which carries the logo and a QR code for the live demo. There are no backup slides: the answers are in Judge_QA_EN.md.
+Seven primary slides, 290 seconds (4:50), inside the 5-minute slot with 10 seconds spare. Slide 8 says thank you and carries the logo and a QR code for the live demo. Then move to slide 9, Q&A / Judging, for the 2 minutes of questions, and finish on slide 10, Up Next: Team (3), as the organisers require. There are no backup slides: the answers are in Judge_QA_EN.md.
 
 Bracketed lines are cues: what to click and what appears. No slide advances by itself. Three builds start on their own once their slide is showing (the wordmark on slide 3, step 1 on slide 4, the rails on slide 7), so you never wait for them.
 

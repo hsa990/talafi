@@ -20,7 +20,7 @@ On slides 1 to 3 the rails carry the same object names, so PowerPoint's Morph mo
 | Role | Hex | Use |
 | --- | --- | --- |
 | Night | `#0B201D` | Cinematic slides: 1, 4, 7 |
-| Forest | `#102D2B` | Reveal and end slides: 3, 8 |
+| Forest | `#102D2B` | Reveal and end slides: 3, 8, 9, 10 |
 | Ivory | `#F8F9F6` | Editorial slides: 2, 5 |
 | Sand | `#F1E9D7` | Rollout slide (6), and callouts on light slides |
 | Charcoal | `#192321` | Ink on light slides |
