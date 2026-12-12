@@ -17,7 +17,7 @@ The upgrade builds on the existing application. No service, model, database reco
 | Mobile fix | The Judge evidence header overflowed by 36 px at 390 px wide; labels collapse to icons with screen-reader text |
 | Lint | Four React purity errors in the new code fixed (impure timing during render, setState in an effect) |
 | Decks | `presentation/TALAFI-pitch-EN/AR.pptx` and PDF rebuilt as 7 scene slides plus 15 backup slides, with notes and timings. Screenshots refreshed from the current build. Scripts, demo script, judge Q&A and evidence map updated to the new slide numbers |
-| Docs | DESIGN.md (presentation surfaces, motion), CLAUDE.md (visual standards), docs/status.md (new rows) |
+| Docs | DESIGN.md (presentation surfaces, motion, visual standards), docs/status.md (new rows) |
 
 ## Verification (all run on 2026-12-12, this machine)
 
@@ -50,12 +50,6 @@ Read-aloud estimate from the scene notes, at 150 words a minute in English and 1
 | **Total** | **290 s** | **242 s** | **265 s** |
 
 Both languages fit inside 290 s, leaving room for the scene 4 clicks. Arabic scene 2 runs about 4 s over its budget at a moderate pace; the slack in scenes 3 and 7 covers it, and the presenter timer turns amber at 80 %. The five live API steps took 45 to 138 ms each when the replay was captured. This is an estimate, not a timed human rehearsal.
-
-## Skills
-
-- **Used:** impeccable, emil-design-eng, frontend-design, design-taste-frontend (only its rules that apply to an Operate-mode tool), pptx, pdf, claude-api.
-- **On disk, not used in this batch:** review-animations.
-- **Missing:** none.
 
 ## Not verified, or still open
 

@@ -1,8 +1,6 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
-> Source of truth: `TALAFI_MASTER_IMPLEMENTATION.md` (v3.0). This file records durable product truth only. Facts below were taken from that brief; nothing here was invented. The Impeccable interview step was replaced by the explicit master brief, because the user asked for autonomous execution.
+> This file records durable product truth only. The case facts below are taken from FLOW's Challenge 3 brief; nothing here was invented.
 
 ## Platform
 

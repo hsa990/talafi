@@ -16,7 +16,12 @@ apps/web/playwright-report/
 *.tsbuildinfo
 next-env.d.ts.bak
 .taste-skill/
-.claude/settings.local.json
+.claude/
+
+# local agent instructions and build brief (not part of the submission)
+CLAUDE.md
+AGENTS.md
+TALAFI_MASTER_IMPLEMENTATION.md
 backups/
 .data/pg.before-restore-*
 .netlify/

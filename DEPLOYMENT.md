@@ -179,7 +179,7 @@ curl -X POST -H "authorization: Bearer $(cat .netlify/demo-reset-token)" https:/
 | Demo reset | about 5–6 s (seed through the real import and reconciliation services: 22 cases) |
 | `demo:check --runs 3` | all passed: 7 accounts, 14 role pages (250–840 ms), morning plan **42 of 50** in 175 min (`GREEDY_TS`, labelled fallback) vs baseline 19; agent **32 → 37 of 51**, 3 urgent lines, 3 given up, identical on 3 clean resets. Same figures as the local fallback rehearsal. Log: `artifacts/test-report/demo-check-netlify.log` |
 | Security headers | CSP, HSTS, `nosniff`, `X-Frame-Options: DENY` present |
-| Exposure | Repo files (`TALAFI_MASTER_IMPLEMENTATION.md`, fixtures, `.env`, Prisma schema, lab artifact) all 404. The reset route without a token returns 401 |
+| Exposure | Repo files (internal docs, fixtures, `.env`, Prisma schema, lab artifact) all 404. The reset route without a token returns 401 |
 
 ### Limits of the hosted demo
 

@@ -4,7 +4,7 @@ This follows the mandate's phase order, which protects the P0 loop first. All ph
 
 | Phase | Scope | Result |
 |---|---|---|
-| 0 | Inspect machine and skills; PRODUCT.md, DESIGN.md, CLAUDE.md; choose versions | Done. No Docker or system Postgres on the machine, so `embedded-postgres` was used |
+| 0 | Inspect the machine; PRODUCT.md, DESIGN.md; choose versions | Done. No Docker or system Postgres on the machine, so `embedded-postgres` was used |
 | 1 | Auth, tenant isolation, schema and migrations, fixtures and seed, shell and design system, import and reconciliation, control tower | Done |
 | 2 | Order exposure, deterministic planner, mobile blind count, cases with approval, simulated acknowledgment, re-verification, reports | Done |
 | 3 | Python features, model training and evaluation, predictions UI, CP-SAT with fallback, simulator with baselines and ablation, saved and live runs | Done |

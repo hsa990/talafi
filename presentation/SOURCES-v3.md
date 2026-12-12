@@ -4,7 +4,7 @@ This file lists every figure in `TALAFI_Pitch_EN.pptx` and `TALAFI_Pitch_AR.pptx
 
 ## Kinds of figure
 
-- **Brief:** stated in FLOW's challenge brief, as restated in `TALAFI_MASTER_IMPLEMENTATION.md` section 1.
+- **Brief:** stated in FLOW's challenge brief, as restated in `PRODUCT.md` (Operating Context).
 - **Demo:** read from the seeded synthetic demo tenant (`fixtures/demo/`), shown in real product screenshots.
 - **Synthetic:** produced by the policy simulation or the model evaluation on synthetic worlds.
 - **Measured:** measured on this laptop against the synthetic demo.
@@ -16,9 +16,9 @@ No figure comes from real FLOW data, because none was used.
 
 | Slide | Figure | Kind | Source |
 | --- | --- | --- | --- |
-| 1 | ERP 15, WMS 12, shelf 10; 5 units cannot ship | Brief, illustrative | `TALAFI_MASTER_IMPLEMENTATION.md` §1 ("illustrative, not actual warehouse measurements"); `PRESENTATION_FACTS.md` |
-| 2 | 48-hour order-to-dispatch commitment, including peaks | Brief | `TALAFI_MASTER_IMPLEMENTATION.md` §1 |
-| 2 | Four causes: posting delay, duplicate, unrecorded damage, picking error | Brief | `TALAFI_MASTER_IMPLEMENTATION.md` §1 |
+| 1 | ERP 15, WMS 12, shelf 10; 5 units cannot ship | Brief, illustrative | `PRODUCT.md` ("Illustrative case"); `PRESENTATION_FACTS.md` |
+| 2 | 48-hour order-to-dispatch commitment, including peaks | Brief | `PRODUCT.md` |
+| 2 | Four causes: posting delay, duplicate, unrecorded damage, picking error | Brief | `PRODUCT.md` |
 | 2 | Warehouse drawing | Original vector art, conceptual | `presentation/build-v3/art.mjs`; labelled "not DC 407" on the slide |
 | 3 | Three mechanisms; never writes to source systems | Product design | `PRODUCT.md`, `docs/architecture.md`, `docs/domain-rules.md` |
 | 4 | Risk rank 12 of 86; 18 of 20 units exposed; plan 42 of 50; shelf 17 vs 20; correction −3; 2 of 3 orders protected | Demo | Screenshots of the demo tenant (seeded scenario, 11 Dec), `presentation/assets/v3/s4-*.png`; order lines SO-10020, SO-10021, SO-10022 for SKU-70022 in the demo database |

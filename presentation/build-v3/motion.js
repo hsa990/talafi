@@ -1,7 +1,7 @@
 // Adds slide transitions (fade, or Morph with a fade fallback) and presenter-controlled builds to a deck
 // written by build-v3/build.js.
 //
-// build-deck.js names every shape that belongs to a build group "<group>.u<unit>.<n>", for example
+// build.js names every shape that belongs to a build group "<group>.u<unit>.<n>", for example
 // "c1.u2.7": click group c1, unit 2. A unit is one visual item (a card, a step, a bar with its value);
 // the shapes of a unit enter together and units follow each other by `stagger` seconds.
 //   c1, c2, c3 ... start on a presenter click, in that order.

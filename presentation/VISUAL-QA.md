@@ -91,5 +91,5 @@ Each row: the hardest question a sceptical judge could ask from the slide alone,
 | Original vector art; no FLOW facility imagery | The warehouse is drawn in `art.mjs` and labelled conceptual; no logos |
 | Motion presenter-controlled, nothing auto-advances | Yes. Three builds start on their own after their slide appears (S3 wordmark, S4 step 1, S7 rails); no slide advances by itself |
 | PDF works without animation | Print variant: all builds complete, S4 as a film strip |
-| Old deck preserved | `archive/v2-2026-12-12/` keeps the v2 decks, PDFs and scripts; the v2 files in `presentation/` were left in place |
+| Old deck preserved | Kept during the redesign; the v2 decks were removed before submission (12 Dec) and remain in git history |
 | Editable, 16:9, offline | Native text and shapes; images are local; no external links except the demo URL on the end slide |
