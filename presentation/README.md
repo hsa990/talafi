@@ -2,9 +2,11 @@
 
 For FLOW Hackathon 2026, Challenge 3. The format is 5 minutes of pitch plus 2 minutes of questions.
 
-## Decks (v3, 12 Dec 2026)
+## Decks (merged v3 + v4, 12 Dec 2026)
 
-There are seven pitch slides, timed to 290 seconds, an end slide (8) with the logo and a QR code for the live demo, then the two slides the organisers require: 9, "Q&A / Judging", and 10, "Up Next: Team (3)". There are no backup slides: the evidence for questions is in the judge Q&A.
+The deck merges our v3 with the team's v4 draft: v4's direct answers to the brief's five questions, with its slips corrected, plus v3's product screens, simulation and pilot ask. The previous v3 is in git commit 2688949.
+
+The pitch runs: 1 the hook (120 / 64 / 18); 2 the true stock was 30, rebuilt from FLOW's log; 3 FLOW's data, the two causes to fix first; 4 five floor rules for Monday; 5 the 06:00 report and the first hour; 6 the weekly count list and the simulation; 7 proof, FLOW's targets and the pilot ask. That is seven pitch slides, timed to 290 seconds, an end slide (8) with the logo and a QR code for the live demo, then the two slides the organisers require: 9, "Q&A / Judging", and 10, "Up Next: Team (3)". There are no backup slides: the evidence for questions is in the judge Q&A.
 
 | File | What it is |
 | --- | --- |
@@ -16,7 +18,7 @@ There are seven pitch slides, timed to 290 seconds, an end slide (8) with the lo
 | `VISUAL-QA.md` | The three refinement passes, the hostile-judge review per slide, and what could not be verified |
 | `SOURCES-v3.md` | Every figure in the decks, its source file and whether it is brief, demo, synthetic, measured or a target |
 | `previews/`, `contact-sheet-en.png`, `contact-sheet-ar.png` | Every slide rendered at 1920 px, and one sheet per language |
-| `assets/v3/` | Original warehouse art, screenshot composites, the backgrounds (`bg-*.png`) and the logo files (`mark-*.png`) |
+| `assets/v3/` | Product screenshots, the previous warehouse art (no longer used), the backgrounds (`bg-*.png`) and the logo files (`mark-*.png`) |
 | `build-v3/` | The generator (see below) |
 
 **Before presenting.** Install the fonts from `fonts/`, or PowerPoint will substitute others and the layout will shift. If you cannot install them, present the PDF.

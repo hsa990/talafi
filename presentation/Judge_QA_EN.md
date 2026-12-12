@@ -127,7 +127,7 @@ The cycle count rule (every 30 days, last on 2 Nov) would not have counted 07-14
 
 ### Which two root causes would you fix first, and why?
 
-**Unrecorded damage and picking error.** Over six months they caused 332 of the 632 adjustments (53%), and both are rising (damage from 28 to 38 discrepancies a month, picking from 35 to 44). They are physical errors, so no system-to-system check finds them; only the floor or a count does. Posting delay has the most discrepancies (278), but three quarters correct themselves when the late posting arrives (69 adjustments). Double posting is the quick win alongside: 69 of 81 end in an adjustment, and a duplicate-reference check stops most of them at the interface.
+**Unrecorded damage and picking error.** Over six months they caused 332 of the 632 adjustments (53%), and both are rising (damage from 28 to 38 discrepancies a month, picking from 35 to 44). They are physical errors, so no system-to-system check finds them; only the floor or a count does. Posting delay has the most discrepancies (278), but three quarters correct themselves when the late posting arrives (69 adjustments). The interface causes (posting delay and double posting, 359 discrepancies, 35%) are fixed in parallel by IT, with no floor labour: the ERP rejects a repeated reference, and a batch not confirmed by 00:30 raises an alert. That is slide 3.
 
 ### How early could each gap be detected?
 
@@ -139,10 +139,11 @@ Fast movers with orders due, plus anything with a warning sign. TALAFI's risk mo
 
 ### What should happen in the first hour after an exception alert, and who owns it?
 
-The **inventory controller** owns the case from the moment it opens.
-- **0 to 15 minutes:** TALAFI opens the case with its evidence and the order lines at risk. The controller triages it.
-- **15 to 45 minutes:** a **floor operator** does a blind count. The counter never sees the expected quantity.
-- **45 to 60 minutes:** the controller proposes the correction and a **supervisor** approves it; the proposer cannot approve their own. The instruction goes to the system owner: WMS staff for the WMS, the client for the ERP, IT for a failed interface. Order lines that will still be short go to customer service before the dock.
+The **inventory controller** owns the case from the moment it opens. This is slide 5; the owners are our proposal, to agree with the site and the client.
+- **0 to 15 minutes, inventory controller:** acknowledges the case and checks the interface log, Recovery and the returns hold. No answer in 15 minutes: it goes to the supervisor.
+- **15 to 30 minutes, client key user:** holds the article's available-to-promise until the count is in. This step is to agree with the client; TALAFI only flags it.
+- **30 to 60 minutes, floor operator:** blind count of the location and its lookalike neighbour, at ground level only. The counter never sees the expected quantity.
+- **At 60 minutes, supervisor:** tags one of FLOW's six causes and approves the correction; the proposer cannot approve their own. The instruction goes to the system owner: WMS staff for the WMS, the client for the ERP, IT for a failed interface. Order lines that will still be short go to customer service before the dock.
 
 Every step is in the audit trail. Collecting the evidence first is how we aim to bring the 6.5 days down toward FLOW's 2-day target; we have not simulated resolution time.
 
@@ -153,3 +154,25 @@ Every step is in the audit trail. Collecting the evidence first is how we aim to
 - Compare the pilot zone with a similar zone that keeps the current process.
 - Break oversold lines and adjustments down by FLOW's six root causes every week.
 - Every correction carries its evidence and approver, so the client can audit any number.
+
+## Questions about the pitch deck
+
+### Slide 2 says the true stock was 30. How do you know?
+
+We undo each split in FLOW's own log. Shelf 18 at 07-14-B plus the 12 returns from Store 198 lying unbooked in the returns area gives 30. That assumes the 12 returns pass inspection, and the slide says so. The 30 damaged units in Recovery are not sellable, and the 16 units shipped as A-1178 are at Store 214. So the honest promise on Monday is 30: the order for 40 ships 10 short, not 22, and the store is told before the dock.
+
+### What about claim CLM 7781?
+
+Store 214 reported the wrong article on 13 Nov (SO 32067), and the claim was logged without being linked to stock. Those are the 16 units of A-1187 that left as A-1178. If Store 214 sends them back and they pass inspection, 46 units become available, but not by Monday 07:40. Rule 5 on slide 4 is what links the claim to stock: a claim on an article triggers a count of the location and its lookalike neighbour.
+
+### Why −20% and not −35%?
+
+The fair comparison is with what FLOW does today, ABC cycle counting: 4.00 short lines per 14 days against 3.20 with TALAFI's order-aware rules, a 20% cut (95% CI −1.28 to −0.32 lines). Against no counting at all it is −35%, but nobody runs a DC with no counting. All of these are synthetic simulations (20 runs of 14 days, same 90 counting minutes a day), not FLOW results. The risk model adds a further −0.15, which is not significant, so the rules stay the default.
+
+### Why are only two causes on the floor list?
+
+The brief asks for two. Damage and picking error are 53% of adjustments, both rising, and only the floor can stop them. Posting delay and double posting are interface problems: IT fixes them in parallel without taking any floor labour, so they do not compete for the same people.
+
+### Will the floor accept five new rules at peak?
+
+Each rule is a scan step, not paperwork. A one-page card goes to each station and a buddy works the first shift. At peak the rules add seconds per carton; counting flexes to outside release waves, and the 06:00 report never stops, because it reads exports and needs nobody on the floor. Upper racks are counted with an order picker, never by climbing.

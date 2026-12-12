@@ -1,22 +1,25 @@
 # TALAFI pitch: presenter script (English)
 
-Seven primary slides, 290 seconds (4:50), inside the 5-minute slot with 10 seconds spare. Slide 8 says thank you and carries the logo and a QR code for the live demo. Then move to slide 9, Q&A / Judging, for the 2 minutes of questions, and finish on slide 10, Up Next: Team (3), as the organisers require. There are no backup slides: the answers are in Judge_QA_EN.md.
+Eight slides, 290 seconds (4:50), inside the 5-minute slot with 10 seconds spare. Slide 8 says thank you and carries the logo and a QR code for the live demo. Then move to slide 9, Q&A / Judging, for the 2 minutes of questions, and finish on slide 10, Up Next: Team (3), as the organisers require. There are no backup slides: the answers are in Judge_QA_EN.md.
 
-Bracketed lines are cues: what to click and what appears. No slide advances by itself. Three builds start on their own once their slide is showing (the wordmark on slide 3, step 1 on slide 4, the rails on slide 7), so you never wait for them.
+The deck answers every item in FLOW's brief on screen: the A-1187 rebuild (slide 2), the two causes to fix first (slide 3), same-day damage and returns controls (slide 4), the daily WMS-vs-ERP report and the first hour (slide 5), smarter cycle counting (slide 6) and the proof for the client (slide 7).
 
-Every figure below is in `PRESENTATION_FACTS.md`, `docs/evaluation.md`, `docs/security.md` or the demo database. Do not add figures on stage.
+Bracketed lines are cues: what to click and what appears. No slide advances by itself, and nothing builds on its own.
+
+Every figure below is in FLOW's Challenge 3 brief, `PRESENTATION_FACTS.md`, `docs/evaluation.md` or the demo database. Do not add figures on stage.
 
 | Slide | Time | Starts at | Clicks |
 | --- | --- | --- | --- |
-| 1. The system says yes. The shelf says no. | 20 s | 0:00 | 3 |
-| 2. The problem is discovered too late | 40 s | 0:20 | 2 |
-| 3. Predict. Prioritize. Prevent. | 35 s | 1:00 | 3 |
-| 4. From hidden risk to an approved fix | 75 s | 1:35 | 5 |
-| 5. Same labour, fewer short orders | 45 s | 2:50 | 3 |
-| 6. Start without replacing existing systems | 45 s | 3:35 | 2 |
-| 7. Protect the next shipment | 30 s | 4:20 | 1 |
+| 1. The system says yes. The shelf says no. | 25 s | 0:00 | 3 |
+| 2. The true stock was 30, not 120 | 40 s | 0:25 | 2 |
+| 3. FLOW's data: fix damage and picking errors first | 35 s | 1:05 | 3 |
+| 4. What changes on the floor on Monday | 40 s | 1:40 | 2 |
+| 5. At 06:00, A-1187 is flagged 11 days early | 55 s | 2:20 | 2 |
+| 6. Same labour, fewer short orders | 35 s | 3:15 | 3 |
+| 7. Easy to prove, and safe to start | 45 s | 3:50 | 3 |
+| 8. Thank you | 15 s | 4:35 | 0 |
 
-## Slide 1: The system says yes. The shelf says no. (20 s, 0:00 to 0:20)
+## Slide 1: The system says yes. The shelf says no. (25 s, 0:00 to 0:25)
 
 *[Slide opens on the empty rails]*
 
@@ -32,111 +35,102 @@ The shelf has 18.
 
 *[Click 3: the consequence]*
 
-The ERP accepted an order for 40, so it ships 22 short. The system says yes; the shelf says no. This is FLOW's own case.
+The ERP accepted an order for 40, so it ships 22 short. The system says yes; the shelf says no. This is FLOW's own case, and we traced it line by line.
 
-## Slide 2: The problem is discovered too late (40 s, 0:20 to 1:00)
-
-*[Slide opens]*
-
-We rebuilt the history of that box, line by line. In two weeks, five of the six root causes in the brief hit it.
-
-*[Click 1: the five slips]*
-
-A receipt was posted twice: 48 phantom units in the ERP. 30 damaged units were never booked out. 16 were picked from the wrong location. 12 returns sat unbooked. And a failed nightly batch kept 8 picks out of the ERP.
-
-*[Click 2: where it is found]*
-
-That explains every unit: 46 between shelf and WMS, 56 between WMS and ERP. Yet it was found at the pick face, twelve days after the first split, inside a 48-hour dispatch promise.
-
-## Slide 3: Predict. Prioritize. Prevent. (35 s, 1:00 to 1:35)
-
-*[Wordmark appears by itself]*
-
-This is TALAFI: in Arabic, heading off a problem before it lands. It sits beside the ERP and the WMS and reads their exports.
-
-*[Click 1: Predict]*
-
-Predict: a model ranks the shelf positions most likely to be wrong, even where both systems agree.
-
-*[Click 2: Prioritize]*
-
-Prioritize: an optimiser picks the few blind counts that protect the most order lines with the labour actually on shift.
-
-*[Click 3: Prevent and the guardrail]*
-
-Prevent: one person reviews the evidence, a different person approves it, and the correction goes to the system owner as an instruction. TALAFI is not a WMS and not a fourth stock record. It never writes to your systems.
-
-## Slide 4: From hidden risk to an approved fix (75 s, 1:35 to 2:50)
-
-*[Step 1 appears by itself]*
-
-One real path through the product, on our synthetic demo tenant. Armchair SKU-70022 at M-06-01. ERP says 20, WMS says 20, so a record check sees nothing. The model still ranks it 12th of 86: the shelf has not been counted for 42 days.
-
-*[Click 1: the orders]*
-
-Three order lines due for picking need 18 of those 20 units. Three missing units and a customer is short.
-
-*[Click 2: the plan]*
-
-The planner has 180 counting minutes. It picks 25 blind counts that cover 42 of 50 open lines. Counting the biggest record gaps first covers 19. A supervisor approves before anyone is sent.
-
-*[Click 3: the blind count]*
-
-Omar counts 17. His screen never showed the expected number. TALAFI checks seven possible causes, none explains the gap, so it says unexplained instead of guessing.
-
-*[Click 4: the approval]*
-
-Noura proposes minus three in the WMS. Khalid approves it; Noura cannot approve her own proposal. TALAFI sends the instruction and writes nothing itself.
-
-*[Click 5: the outcome]*
-
-Two orders are protected. SO-10022 is still one unit short, and the client hears about it now, from the planning desk, not at the dock.
-
-## Slide 5: Same labour, fewer short orders (45 s, 2:50 to 3:35)
+## Slide 2: The true stock was 30, not 120 (40 s, 0:25 to 1:05)
 
 *[Slide opens]*
 
-Does it hold beyond one example? We built a warehouse simulator and gave every policy the same 90 counting minutes a day, over 20 runs of 14 days.
+We rebuilt FLOW's eighteen-event log for this box.
 
-*[Click 1: the baselines]*
+*[Click 1: the five splits]*
 
-Without counting: 4.9 short order lines per fortnight. Random counts, ABC cycle counting and largest gap first land between 4 and 4.9.
+Five splits. A receipt posted twice: 48 phantom units. A failed nightly batch: 8 more. Thirty damaged units never booked, sixteen shipped as the white lookalike, twelve returns left unbooked. That is the whole 46 and the whole 56.
 
-*[Click 2: TALAFI]*
+*[Click 2: the answer]*
 
-TALAFI's order-aware rules: 3.2. That is 1.65 fewer than largest gap first, and the whole confidence interval is below zero. The model on top helps a little but not significantly, so the rules stay the default.
+Undo them and both systems say 30: the 18 on the shelf plus the 12 returns, if they pass inspection. The order still ships 10 short, but the store hears it before the dock. And every split had an earlier catch point, hours or days before the pick.
 
-*[Click 3: the four FLOW KPIs]*
+## Slide 3: FLOW's data: fix damage and picking errors first (35 s, 1:05 to 1:40)
 
-FLOW's targets: accuracy from 96.8 to 99.5 percent, oversold lines from 149 a month to under 40. Our evidence is synthetic: 35 percent fewer short lines, while ABC still keeps records more accurate, so we run beside it. The other two we have not simulated. No FLOW outcomes yet.
+*[Click 1: the six causes]*
 
-## Slide 6: Start without replacing existing systems (45 s, 3:35 to 4:20)
+Six months of FLOW's data: 1,015 discrepancies and 632 adjustments. The brief asks which two causes to fix first.
+
+*[Click 2: the two]*
+
+Ours: unrecorded damage and picking errors. 91 and 68 percent of them end in a stock correction. Together they are more than half of all adjustments, and both need a change on the floor.
+
+*[Click 3: in parallel]*
+
+Posting delay and double posting are 35 percent of discrepancies and why the ERP runs ahead. They need no floor labour, so IT fixes them in parallel. And watch returns: the fastest-growing cause, up 47 percent.
+
+## Slide 4: What changes on the floor on Monday (40 s, 1:40 to 2:20)
 
 *[Slide opens]*
 
-Adoption starts without touching your systems.
+So what changes on Monday morning? Five rules, each a scan step, not paperwork.
 
-*[Click 1: the five stages]*
+*[Click 1: the five rules]*
 
-First, authorised read-only exports for one zone. Then four to six weeks in shadow mode, recording every count against the book quantity. Then a controlled pilot with a fixed random-audit share, recalibration on your own history against your four KPI targets, and only after sign-off, an authorised integration.
+Receiving counts blind against the ASN. Nothing enters Recovery without a scan and a blocked location, so those 30 units are booked on the 9th, not found on the 16th. Returns go into a hold the same day. The ERP rejects a repeated reference, and a batch not confirmed by 00:30 raises an alert. Pickers scan the carton, not the shelf label, and lookalikes never sit side by side.
 
-*[Click 2: product evidence and guardrails]*
+*[Click 2: safety]*
 
-What you get on day one is already built: the daily reconciliation and the exception queue grouped by likely cause. The guardrails hold throughout: read-only, blind counts, four-eyes approval, a full audit trail, and a core that keeps working with the AI offline.
+And safety comes first: no climbing, and no counting in live aisles during release waves.
 
-## Slide 7: Protect the next shipment (30 s, 4:20 to 4:50)
+## Slide 5: At 06:00, A-1187 is flagged 11 days early (55 s, 2:20 to 3:15)
 
-*[Rails join by themselves]*
+*[Slide opens]*
 
-TALAFI does not replace the ERP, the WMS or the people on the floor. It joins three records into one verified decision, made by a person, before the order is picked.
+This is TALAFI, our working product. It checks the ERP against the WMS every morning at six. Here it is replayed on FLOW's own log.
 
-*[Click 1: the close]*
+*[Click 1: three mornings]*
 
-Protect the next shipment, not just the inventory record. TALAFI. Predict. Prioritize. Prevent. Thank you.
+Thursday the 5th: the ERP is 48 ahead, flagged as a suspected duplicate, eleven days before the short pick. Still open on the 10th, so it goes to the supervisor. On the 16th the gap is 56, and the article is on hold before the 07:40 order. It cannot see the shelf; the floor rules and blind counts cover that.
+
+*[Click 2: the first hour]*
+
+Every alert has an owner for its first hour. The inventory controller acknowledges within 15 minutes. The client's key user holds the article's available-to-promise. A floor operator counts blind, never seeing the expected number. A supervisor tags the cause and approves; whoever proposed the fix cannot approve it. These are TALAFI's own screens, on synthetic data.
+
+## Slide 6: Same labour, fewer short orders (35 s, 3:15 to 3:50)
+
+*[Click 1: the count list]*
+
+Which items do we count? A list rebuilt every Monday: fast movers weekly, any open exception or claim within 24 hours, lookalike pairs together, and every location touched by damage or returns.
+
+*[Click 2: the baselines]*
+
+Then the counts go where the open orders are. We tested that in a simulator, every policy with the same 90 counting minutes a day.
+
+*[Click 3: TALAFI]*
+
+Against ABC cycle counting, 20 percent fewer short order lines, with the whole confidence interval below zero. Synthetic evidence, not FLOW results.
+
+## Slide 7: Easy to prove, and safe to start (45 s, 3:50 to 4:35)
+
+*[Click 1: the proof]*
+
+How does the client know it worked? We measure accuracy FLOW's way, on a random blind sample, in a pilot zone against a control zone, and the client sees every approved correction.
+
+*[Click 2: the targets]*
+
+Each of FLOW's four targets has a lever: the report and the interface fix for oversold lines, same-day damage booking for adjustment value, a named first-hour owner for time to resolve.
+
+*[Click 3: the ask]*
+
+Our ask: four to six weeks in one zone, in shadow mode, read-only. New joiners get a one-page card at each station, and at peak the 06:00 report never stops. TALAFI never writes to your systems, and nothing changes stock without a second person's approval.
+
+## Slide 8: Thank you (15 s, 4:35 to 4:50)
+
+*[Slide opens]*
+
+Protect the next shipment, not just the inventory record. TALAFI: predict, prioritize, prevent. The live demo is behind this code. Thank you. Then move to the next slide, Q&A / Judging.
 
 ## Rehearsal notes
 
-- Run `npm run demo:reset` within the hour before presenting if you plan to show the live product; the slide 4 screens are already in the deck, so the pitch does not depend on the app, the network or any external API.
-- Slide 4 is 75 seconds for six steps: about 12 seconds a step. If you run long, drop the second sentence of steps 3 and 4.
-- Slide 5: say "synthetic" out loud. Judges will ask; it is better that they heard it first.
-- If the projector cannot play animations, use the PDF: every slide is complete without builds, and slide 4 shows all six steps at once.
+- Run `npm run demo:reset` within the hour before presenting if you plan to show the live product; the product screens are already in the deck, so the pitch does not depend on the app, the network or any external API.
+- Slide 5 is the longest, at 55 seconds. If you run long, drop the last sentence of the first-hour beat.
+- Slide 6: say "synthetic" out loud. Judges will ask; it is better that they heard it first.
+- Say "if the returns pass inspection" on slide 2 and "to agree with the client" for the first hour: both are assumptions, not facts from the brief.
+- If the projector cannot play animations, use the PDF: every slide is complete without builds.

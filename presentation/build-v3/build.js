@@ -1,9 +1,10 @@
-// TALAFI pitch deck v3: 7 primary slides, an end slide, and the organisers' "Q&A / Judging" and "Up Next" slides, on backgrounds drawn from the site's brand (backgrounds.mjs).
-// English and Arabic (right-to-left, mirrored layouts and diagrams), editable text, local assets.
-// Usage: node build.js [en|ar|all] [--print]
-//   --print writes the static variant used for the PDFs (slide 4 as a six-step filmstrip).
+// TALAFI pitch deck: 7 content slides, an end slide, and the organisers' "Q&A / Judging" and "Up Next" slides, on backgrounds drawn from the site's brand (backgrounds.mjs).
+// Content merges our v3 deck (product, simulation, pilot ask) with the team's v4 deck (FLOW's log, data, floor rules, 06:00 report),
+// with v4's factual slips corrected against FLOW's Challenge 3 brief.
+// English and Arabic (right-to-left, mirrored layouts), editable text, local assets.
+// Usage: node build.js [en|ar|all] [--print]   (--print writes the motion-free copy used for the PDFs)
 // Layout coordinates are written left to right in inches; the Arabic deck mirrors every x.
-// Every figure is in PRESENTATION_FACTS.md, docs/evaluation.md, docs/security.md or the demo data.
+// Every figure is in FLOW's brief, PRESENTATION_FACTS.md, docs/evaluation.md or the demo data; see SOURCES-v3.md.
 
 const path = require('path');
 const fs = require('fs');
@@ -25,7 +26,6 @@ const THEME = {
   name: 'TALAFI', headFontFace: 'Manrope ExtraBold', bodyFontFace: 'Manrope',
   colors: { dk1: K.ink, lt1: K.white, dk2: K.forest, lt2: K.ivory, accent1: K.jade, accent2: K.jadeInk, accent3: K.sand, accent4: K.riskL, accent5: K.erpL, accent6: K.shelfL, hlink: K.jadeInk, folHlink: K.ink2 },
 };
-const PINS = JSON.parse(fs.readFileSync(A('v3/warehouse-pins.json'), 'utf8'));
 
 function build(lang, print) {
   const ar = lang === 'ar';
@@ -54,7 +54,14 @@ function build(lang, print) {
   const mx = (x, w = 0) => (ar ? W - x - w : x);
   const al = (a) => (ar ? ({ left: 'right', right: 'left' }[a] || a) : a);
 
+  const nb = (x) => (ar ? x : x.replace(/(\d) (Nov|Jun|Dec|h|min|days)\b/g, '$1\u00A0$2'));
   function T(s, t, o) {
+    // Arabic paragraphs made of several runs need the direction on each run, or LibreOffice lays them out left to right.
+    // Lockups that set rtl themselves keep their own run order.
+    const runDir = ar && !o.ltr && !o.rtl;
+    t = Array.isArray(t)
+      ? t.map((r) => ({ text: nb(r.text), options: runDir ? { rtlMode: true, lang: 'ar-SA', ...(r.options || {}) } : r.options }))
+      : nb(t);
     const face = o.fontAr ? (o.f === 'x' ? ['IBM Plex Sans Arabic', true] : ['IBM Plex Sans Arabic SemiBold', false]) : o.num ? NUM[o.num] : F[o.f || 'r'];
     s.addText(t, {
       x: mx(o.x, o.w), y: o.y, w: o.w, h: o.h, isTextBox: true, margin: o.margin ?? 0,
@@ -173,341 +180,345 @@ function build(lang, print) {
     motion('fade', [{ id: 'c1', effect: 'fade', stagger: 0.15 }, { id: 'c2', effect: 'fade', stagger: 0.2 }, { id: 'c3', effect: 'fade' }]);
   }
 
-  // ============ S2 (ivory): discovered too late ============
+  // ============ S2 (ivory): the A-1187 log rebuilt, every split with its earliest catch point ============
   {
     const bg = K.ivory;
     const s = slide(bg, L('Pitch', 'العرض'), 'ivory');
-    title(s, bg, L('The problem is discovered too late', 'المشكلة تُكتشف بعد فوات الأوان'), 9.4);
-    T(s, L("Article A-1187, 2 to 16 November: five of FLOW's six root causes hit one box in two weeks. Each slip was small.", 'الصنف A-1187 من 2 إلى 16 نوفمبر: خمسة من أسباب فلو الستة أصابت صنفًا واحدًا خلال أسبوعين، وكل خطأ كان صغيرًا.'), { x: M, y: 1.3, w: 8.6, h: 0.6, size: 16, color: K.ink2 });
-    // 48-hour commitment
-    T(s, '48 h', { x: W - M - 2.0, y: 0.45, w: 2.0, h: 0.85, size: 50, num: 'x', color: K.jadeInk, align: 'right', ltr: true });
-    T(s, L("FLOW's order-to-dispatch commitment, including peak periods", 'التزام فلو من الطلب إلى الشحن، بما في ذلك مواسم الذروة'), { x: W - M - 2.7, y: 1.3, w: 2.7, h: 0.55, size: 12, color: K.ink2, align: 'right' });
-    const IX = M, IY = 2.32, IW = PINS.size.w, IH = PINS.size.h;
-    I(s, ar ? 'v3/warehouse-rtl.png' : 'v3/warehouse.png', { x: IX, y: IY, w: IW, h: IH, alt: L('Conceptual drawing of a warehouse: receiving dock, forklift put-away, pallet racks, pick shelving with a cart, outbound truck', 'رسم توضيحي لمستودع: رصيف استلام، ورافعة شوكية، ورفوف منصات، ورفوف التقاط مع عربة، وشاحنة شحن') });
-    const zones = [L('Receiving', 'الاستلام'), L('Put-away', 'التخزين في الموقع'), L('Storage', 'الحفظ'), L('Picking', 'الالتقاط'), L('Dispatch', 'الشحن')];
-    PINS.zones.forEach((zx, i) => T(s, zones[i], { x: IX + zx - 0.9, y: 2.02, w: 1.8, h: 0.3, size: 13, f: 's', color: K.ink, align: 'center' }));
-    // rails under the floor
-    RAILS.forEach((r, i) => {
-      T(s, r.label, { x: M, y: 5.43 + i * 0.2, w: 0.62, h: 0.2, size: 10.5, f: 's', color: r.l, valign: 'middle' });
-      rail(s, r, M + 0.7, 5.5 + i * 0.2, CW - 0.7, false);
-    });
-    // faults
-    // The A-1187 history from FLOW's brief, numbered by date and pinned to the station where each slip happened.
-    const faults = [
-      { at: PINS.faults[0], t: L('Double posting', 'ترحيل مزدوج'), d: L('ERP +48, 4 Nov', '48 وحدة وهمية، 4 نوفمبر') },
-      { at: PINS.faults[2], t: L('Unrecorded damage', 'تالف لم يُسجَّل'), d: L('Shelf −30, 9 Nov', `الرف ${iso('−30')}، 9 نوفمبر`) },
-      { at: PINS.faults[3], t: L('Picking error', 'خطأ التقاط'), d: L('Shelf −16, 12 Nov', `الرف ${iso('−16')}، 12 نوفمبر`) },
-      { at: PINS.faults[1], t: L('Return not booked', 'مرتجع لم يُسجَّل'), d: L('12 units waiting, 14 Nov', '12 وحدة تنتظر، 14 نوفمبر') },
-      { at: { x: 10.3, y: 1.5 }, t: L('Posting delay', 'تأخر الترحيل'), d: L('ERP misses −8, 15 Nov', '8 وحدات لم تُرحَّل، 15 نوفمبر'), left: true },
+    title(s, bg, L('The true stock was 30, not 120', 'المخزون الحقيقي كان 30 لا 120'), 9.4);
+    T(s, L("We rebuilt FLOW's A-1187 log, events 1 to 18. Undo each split and the WMS and the ERP land on the same number.", 'أعدنا بناء سجل الصنف A-1187 من وثيقة فلو، الأحداث من 1 إلى 18. صحّح كل انحراف، فيتفق WMS وERP على الرقم نفسه.'), { x: M, y: 1.3, w: 8.75, h: 0.6, size: 15, color: K.ink2 });
+    const X = { split: M, cause: M + 3.0, wms: M + 4.75, erp: M + 5.5, ctc: M + 6.5 }, TW = 8.75, CTW = TW - 6.5;
+    const head = (t, x, w, color, al2) => T(s, t, { x, y: 2.0, w, h: 0.3, size: 11.5, f: 's', color: color || K.ink3, align: al2 || 'left', valign: 'bottom' });
+    head(L('Split in the log', 'الانحراف في السجل'), X.split, 2.9);
+    head(L("FLOW's cause", 'السبب حسب فلو'), X.cause, 1.7);
+    head('WMS', X.wms, 0.7, K.wmsL, 'right');
+    head('ERP', X.erp, 0.7, K.erpL, 'right');
+    head(L('Earliest catch', 'أبكر نقطة اكتشاف'), X.ctc, CTW);
+    Ln(s, { x1: M, y1: 2.34, x2: M + TW, y2: 2.34, color: K.ink3, lw: 0.75 });
+    const num = (t, x, y, h, color, size = 15) => T(s, t, { x, y, w: 0.7, h, size, num: 's', color, align: 'right', valign: 'middle', ltr: true });
+    // The position everyone sees on Monday
+    T(s, L('Position, Mon 16 Nov 09:15', 'الوضع، الإثنين 16 نوفمبر 09:15'), { x: X.split, y: 2.38, w: 2.9, h: 0.46, size: 13.5, f: 's', color: K.ink, valign: 'middle' });
+    num('64', X.wms, 2.38, 0.46, K.wmsL);
+    num('120', X.erp, 2.38, 0.46, K.erpL);
+    T(s, L('Found at the pick face: shelf 18', 'اكتُشف عند الالتقاط: على الرف 18'), { x: X.ctc, y: 2.38, w: CTW, h: 0.46, size: 12, color: K.riskL, valign: 'middle' });
+    const rows = [
+      { t: L('GR 90413 posted twice', 'استلام GR 90413 رُحّل مرتين'), d: L('Wed 4 Nov 10:15, event 6', 'الأربعاء 4 نوفمبر 10:15، الحدث 6'), c: L('Double posting', 'ترحيل مزدوج'), k: K.erpL, wms: '', erp: '−48', at: L('At the posting: the ERP rejects a repeat reference', 'عند الترحيل: يرفض ERP المرجع المكرر') },
+      { t: L('SO 32105 missed by the ERP', 'الطلب SO 32105 لم يصل إلى ERP'), d: L('Sun 15 Nov 23:00, event 16', 'الأحد 15 نوفمبر 23:00، الحدث 16'), c: L('Posting delay', 'تأخر الترحيل'), k: K.erpL, wms: '', erp: '−8', at: L('At 00:30, 16 Nov: alert on the failed batch', 'الساعة 00:30 يوم 16: تنبيه بفشل الدفعة') },
+      { t: L('30 damaged units in Recovery', '30 وحدة تالفة في منطقة الاسترداد'), d: L('Mon 9 Nov 15:10, event 9', 'الإثنين 9 نوفمبر 15:10، الحدث 9'), c: L('Unrecorded damage', 'تالف لم يُسجَّل'), k: K.shelfL, wms: '−30', erp: '−30', at: L('At the damage: scan into Recovery', 'عند التلف: مسح ضوئي قبل دخول الاسترداد') },
+      { t: L('16 units shipped as A-1178', '16 وحدة شُحنت على أنها A-1178'), d: L('Thu 12 Nov 09:30, event 12', 'الخميس 12 نوفمبر 09:30، الحدث 12'), c: L('Picking error', 'خطأ التقاط'), k: K.shelfL, wms: '−16', erp: '−16', at: L('At the pick: scan the carton, not the label', 'عند الالتقاط: مسح الكرتونة لا ملصق الموقع') },
+      { t: L('12 returns from Store 198', '12 مرتجعًا من المتجر 198'), d: L('Sat 14 Nov 12:30, event 14', 'السبت 14 نوفمبر 12:30، الحدث 14'), c: L('Returns not booked', 'مرتجع لم يُسجَّل'), k: K.shelfL, wms: '+12', erp: '+12', at: L('At the returns desk: book to a hold', 'عند مكتب المرتجعات: تسجيل في موقع حجز') },
     ];
-    faults.forEach((f, i) => {
+    rows.forEach((r, i) => {
+      const y = 2.9 + i * 0.6;
       tag('c1', i);
-      const px = IX + f.at.x, py = IY + f.at.y, lw = 1.95;
-      const lx = f.left ? px - 0.24 - lw : px + 0.24;
-      Ln(s, { x1: px, y1: py + 0.17, x2: px, y2: 5.95, color: K.riskL, lw: 1, dash: 'dash' });
-      O(s, { x: px - 0.17, y: py - 0.17, w: 0.34, h: 0.34, fill: K.riskL });
-      T(s, String(i + 1), { x: px - 0.17, y: py - 0.17, w: 0.34, h: 0.34, size: 13, num: 's', color: K.white, align: 'center', valign: 'middle', ltr: true });
-      R(s, { x: lx, y: py - 0.26, w: lw, h: 0.52, fill: K.ivory, r: 0.05 });
-      T(s, f.t, { x: lx + 0.07, y: py - 0.25, w: lw - 0.1, h: 0.27, size: 13, f: 's', color: K.riskL, valign: 'middle' });
-      T(s, f.d, { x: lx + 0.07, y: py + 0.0, w: lw - 0.1, h: 0.24, size: 11, color: K.ink2, valign: 'middle' });
+      Ln(s, { x1: M, y1: y - 0.03, x2: M + TW, y2: y - 0.03, color: K.lineL, lw: 0.5 });
+      T(s, r.t, { x: X.split, y: y + 0.02, w: 2.95, h: 0.3, size: 13.5, f: 's', color: K.ink });
+      T(s, r.d, { x: X.split, y: y + 0.3, w: 2.9, h: 0.24, size: 10.5, color: K.ink3 });
+      T(s, r.c, { x: X.cause, y, w: 1.7, h: 0.56, size: 12.5, f: 's', color: r.k, valign: 'middle' });
+      if (r.wms) num(iso(r.wms), X.wms, y, 0.56, K.wmsL);
+      num(iso(r.erp), X.erp, y, 0.56, K.erpL);
+      T(s, r.at, { x: X.ctc, y, w: CTW, h: 0.56, size: 12, color: K.ink2, valign: 'middle' });
       untag();
     });
     tag('c2', 0);
-    const fx = IX + PINS.zones[3] - 0.95;
-    R(s, { x: fx, y: 6.08, w: CW - (fx - M), h: 0.7, fill: 'FBECEA', r: 0.06 });
-    T(s, L('Found here: at the pick face on 16 Nov, 12 days after the first split', 'يُكتشف هنا: عند الالتقاط يوم 16 نوفمبر، بعد 12 يومًا من أول انحراف'), { x: fx + 0.18, y: 6.08, w: CW - (fx - M) - 0.3, h: 0.7, size: 15, f: 's', color: K.riskL, valign: 'middle' });
+    R(s, { x: M, y: 5.93, w: TW, h: 0.44, fill: 'E3ECE7' });
+    T(s, L('After every correction', 'بعد كل التصحيحات'), { x: X.split + 0.1, y: 5.93, w: 2.8, h: 0.44, size: 13.5, f: 's', color: K.ink, valign: 'middle' });
+    num('30', X.wms, 5.93, 0.44, K.jadeInk, 16);
+    num('30', X.erp, 5.93, 0.44, K.jadeInk, 16);
+    T(s, L('Shelf 18 + 12 returns = 30', 'الرف 18 + 12 مرتجعًا = 30'), { x: X.ctc, y: 5.93, w: CTW, h: 0.44, size: 12.5, f: 's', color: K.jadeInk, valign: 'middle' });
+    T(s, L('Shelf vs WMS, 46 = 30 damaged + 16 mispicked. WMS vs ERP, 56 = 48 posted twice + 8 never posted.', 'بين الرف وWMS ‏46 = 30 تالفة + 16 التُقطت خطأً. وبين WMS وERP ‏56 = 48 رُحّلت مرتين + 8 لم تُرحَّل.'), { x: M, y: 6.45, w: TW, h: 0.4, size: 12.5, color: K.ink, valign: 'middle' });
+    // The answer
     tag('c2', 1);
-    T(s, ar ? 'بين الرف ونظام المستودع 46 وحدة: 30 تالفة و16 التُقطت خطأً. وبين نظامَي المستودع والعميل 56 وحدة: 48 رُحّلت مرتين و8 لم تُرحَّل.' : [
-      { text: L('46', '46'), options: { bold: true, color: K.shelfL } },
-      { text: L(' between shelf and WMS: 30 damaged plus 16 mispicked. ', ' بين الرف ونظام المستودع: 30 تالفة و16 التُقطت خطأً. ') },
-      { text: L('56', '56'), options: { bold: true, color: K.erpL } },
-      { text: L(' between WMS and ERP: 48 posted twice plus 8 never posted.', ' بين نظامَي المستودع والعميل: 48 رُحّلت مرتين و8 لم تُرحَّل.') },
-    ], { x: M, y: 6.08, w: fx - M - 0.3, h: 0.7, size: 15, color: K.ink, valign: 'middle' });
+    const PX = 9.95, PW = W - M - PX;
+    T(s, '30', { x: PX, y: 1.95, w: PW, h: 1.25, size: 96, num: 'x', color: K.jadeInk, ltr: true, align: ar ? 'right' : 'left', valign: 'top' });
+    T(s, L('units really available on Monday at 07:40', 'وحدة متاحة فعلًا يوم الإثنين الساعة 07:40'), { x: PX, y: 3.2, w: PW, h: 0.55, size: 14, f: 's', color: K.ink });
+    T(s, L('if the 12 returns pass inspection', 'إن اجتازت المرتجعات الاثنتا عشرة الفحص'), { x: PX, y: 3.75, w: PW, h: 0.3, size: 11.5, color: K.ink3 });
+    Ln(s, { x1: PX, y1: 4.17, x2: W - M, y2: 4.17, color: K.lineL, lw: 0.75 });
+    T(s, L('Still in the building', 'ما زال داخل المبنى'), { x: PX, y: 4.27, w: PW, h: 0.3, size: 13, f: 's', color: K.ink });
+    T(s, L('30 in Recovery: book them to a blocked damage location. 12 in the returns area: book to a hold, inspect, put away.', '30 في منطقة الاسترداد: تُسجَّل في موقع محجوز للتالف. و12 في منطقة المرتجعات: تُسجَّل في موقع حجز، ثم تُفحص وتُخزَّن.'), { x: PX, y: 4.58, w: PW, h: 1.05, size: 12, color: K.ink2 });
+    T(s, L('Promise 30, warn the store before the dock: 10 short, not 22.', 'نَعِد بثلاثين ونُبلغ المتجر قبل الرصيف: ينقص 10 لا 22.'), { x: PX, y: 5.7, w: PW, h: 0.7, size: 12, f: 's', color: K.riskL });
     untag();
-    provenance(s, bg, L("Conceptual drawing, not DC 407. Events and quantities from the A-1187 history in FLOW's Challenge 3 brief.", 'رسم توضيحي وليس مركز التوزيع 407. الأحداث والكميات من سجل الصنف A-1187 في وثيقة التحدي الثالث من فلو.'));
+    provenance(s, bg, L("Balances from the A-1187 log in FLOW's Challenge 3 brief (events 1 to 18). Catch points assume the floor rules on slide 4.", 'الأرصدة من سجل الصنف A-1187 في وثيقة التحدي الثالث من فلو (الأحداث 1 إلى 18). نقاط الاكتشاف تفترض قواعد الأرضية في الشريحة 4.'));
     folio(s, bg, slideNo);
     notes(s, 's2');
-    motion('morph', [{ id: 'c1', effect: 'fade', stagger: 0.12 }, { id: 'c2', effect: 'fade', stagger: 0.15 }]);
+    motion('fade', [{ id: 'c1', effect: 'fade', stagger: 0.12 }, { id: 'c2', effect: 'fade', stagger: 0.2 }]);
   }
 
-  // ============ S3 (forest): the reveal ============
+  // ============ S3 (ivory): FLOW's six months, and the two causes to fix first ============
   {
-    const bg = K.forest;
-    const s = slide(bg, L('Pitch', 'العرض'), 'ledger');
-    tag('a1', 0);
-    T(s, ar ? 'تلافي' : 'TALAFI', { x: M, y: 0.5, w: 4.6, h: 1.15, size: 66, f: 'x', color: K.ivory, ltr: !ar });
-    T(s, ar ? 'TALAFI' : 'تلافي', { x: M + (ar ? 3.0 : 3.85), y: 0.72, w: 2.4, h: 0.85, size: 40, f: 'x', fontAr: !ar, num: ar ? 'x' : undefined, color: K.jadeL, ltr: ar, rtl: !ar });
-    tag('a1', 1);
-    T(s, ar ? 'نتنبأ. نرتّب الأولويات. نستبق.' : 'Predict. Prioritize. Prevent.', { x: M, y: 1.72, w: 7.2, h: 0.6, size: 28, f: 's', color: K.jadeL });
-    untag();
-    T(s, L('An assurance layer beside the ERP and the WMS. It reads the exports they already produce.', 'طبقة ضمان بجانب ERP وWMS، تقرأ الملفات التي يصدّرانها أصلًا.'), { x: 8.35, y: 0.78, w: W - M - 8.35, h: 1.0, size: 16, color: K.mutedD });
-    // sources -> TALAFI
-    const srcs = [L('ERP export', 'ملف ERP'), L('WMS export', 'ملف WMS'), L('Shelf counts', 'عدّ الرف')];
-    RAILS.forEach((r, i) => {
-      const y = 3.55 + i * 0.55;
-      T(s, srcs[i], { x: M, y: y - 0.3, w: 2.2, h: 0.26, size: 12, f: 's', color: r.d });
-      rail(s, r, M, y, 2.55, true);
-    });
-    R(s, { x: M + 2.55, y: 3.0, w: 0.09, h: 2.15, fill: K.jade });
-    // mechanism columns
-    const cols = [
-      { v: L('Predict', 'نتنبأ'), m: L('Predictive inventory intelligence', 'ذكاء تنبؤي للمخزون'), d: L('Ranks the shelf positions most likely to be wrong, even where the two systems agree.', 'يرتّب مواقع الرفوف الأرجح أن يكون سجلها خاطئًا، حتى حين يتطابق النظامان.') },
-      { v: L('Prioritize', 'نرتّب الأولويات'), m: L('Order-aware verification optimisation', 'تحسين التحقق وفق الطلبات'), d: L('Plans the few blind counts that protect the most order lines within the labour on shift.', 'يخطط لعدد محدود من عمليات العدّ الأعمى تحمي أكبر عدد من بنود الطلبات ضمن العمالة المتاحة.') },
-      { v: L('Prevent', 'نستبق'), m: L('Evidence-based intervention', 'تدخّل قائم على الدليل'), d: L('One person reviews the evidence, another approves, and the fix goes to the system owner as an instruction.', 'شخص يراجع الدليل وآخر يعتمده، ثم يُرسل التصحيح إلى مالك النظام في صورة تعليمات.') },
+    const bg = K.ivory;
+    const s = slide(bg, L('Pitch', 'العرض'), 'ivory');
+    title(s, bg, L("FLOW's data: fix damage and picking errors first", 'بيانات فلو: نبدأ بالتالف وأخطاء الالتقاط'), 11.8);
+    T(s, L("Six months, June to November: 1,015 discrepancies and 632 adjustments, by FLOW's six root causes.", 'ستة أشهر من يونيو إلى نوفمبر: 1,015 فرقًا و632 تسوية، موزعة على أسباب فلو الستة.'), { x: M, y: 1.3, w: 11.5, h: 0.4, size: 15, color: K.ink2 });
+    // Colour says where the cause lives: on the floor (the shelf record, ochre) or in the interface (the ERP record, blue).
+    const tone = { floor: [K.shelfL, 'EAD9B8'], ifc: [K.erpL, 'D2DFEB'], other: [K.ink3, 'DCE1DD'] };
+    const rows = [
+      { l: L('Posting delay', 'تأخر الترحيل'), d: 278, a: 69, t: 'ifc' },
+      { l: L('Picking error', 'خطأ الالتقاط'), d: 231, a: 158, t: 'floor', hi: true },
+      { l: L('Unrecorded damage', 'تالف لم يُسجَّل'), d: 191, a: 174, t: 'floor', hi: true },
+      { l: L('Receiving discrepancy', 'فرق الاستلام'), d: 129, a: 89, t: 'other' },
+      { l: L('Returns not booked', 'مرتجعات لم تُسجَّل'), d: 105, a: 73, t: 'other' },
+      { l: L('Double posting', 'ترحيل مزدوج'), d: 81, a: 69, t: 'ifc' },
     ];
-    const c0 = M + 3.05, ccw = (W - M - c0 - 0.5) / 3;
-    Ln(s, { x1: M + 2.64, y1: 3.0, x2: W - M, y2: 3.0, color: K.lineD, lw: 1.25 });
-    cols.forEach((c, i) => {
-      const x = c0 + i * (ccw + 0.25);
-      tag(`c${i + 1}`, 0);
-      Ln(s, { x1: M + 2.64, y1: 3.0, x2: x + 0.11, y2: 3.0, color: K.jade, lw: 2.5 });
-      O(s, { x: x, y: 2.89, w: 0.22, h: 0.22, fill: K.jadeL });
-      T(s, c.v, { x, y: 3.3, w: ccw, h: 0.6, size: 30, f: 'x', color: K.ivory });
-      T(s, c.m, { x, y: 3.95, w: ccw, h: 0.6, size: 15, f: 's', color: K.jadeL });
-      T(s, c.d, { x, y: 4.6, w: ccw, h: 1.1, size: 14, color: K.mutedD });
+    const lw = 2.3, bx = M + 2.45, bw = 3.4, sc = bw / 278, y0 = 2.0, rh = 0.56;
+    rows.forEach((r, i) => {
+      const y = y0 + i * rh, [solid, tint] = tone[r.t];
+      tag('c1', i);
+      T(s, r.l, { x: M, y, w: lw, h: 0.42, size: 14, f: r.hi ? 's' : 'r', color: r.hi ? K.ink : K.ink2, align: 'right', valign: 'middle' });
+      R(s, { x: bx, y: y + 0.07, w: r.d * sc, h: 0.28, fill: tint });
+      R(s, { x: bx, y: y + 0.07, w: r.a * sc, h: 0.28, fill: solid });
+      T(s, L(`${r.d} found, ${r.a} adjusted`, `${r.d} فرقًا، ${r.a} تسوية`), { x: bx + r.d * sc + 0.1, y, w: 2.1, h: 0.42, size: 12, color: K.ink2, valign: 'middle' });
       untag();
     });
+    Ln(s, { x1: bx, y1: y0 - 0.02, x2: bx, y2: y0 + 6 * rh - 0.1, color: K.ink3, lw: 0.75 });
+    T(s, L('Solid: adjusted. Light: found but not adjusted, often a late posting that corrected itself. Ochre: on the floor. Blue: in the interface.', 'الداكن: تسوية. الفاتح: فرق لم يحتج تسوية، غالبًا ترحيل متأخر صحّح نفسه. الأصفر الداكن: على الأرضية. الأزرق: في الواجهة.'), { x: M, y: 5.4, w: 8.0, h: 0.5, size: 11, color: K.ink3 });
+    // Right: the answer to guiding question 1
+    const PX = 9.05, PW = W - M - PX;
+    const pick = (n, head, body, y) => {
+      O(s, { x: PX, y: y + 0.03, w: 0.3, h: 0.3, fill: K.shelfL });
+      T(s, n, { x: PX, y: y + 0.03, w: 0.3, h: 0.3, size: 12, num: 's', color: K.white, align: 'center', valign: 'middle', ltr: true });
+      T(s, head, { x: PX + 0.42, y, w: PW - 0.42, h: 0.36, size: 16, f: 's', color: K.ink, valign: 'middle' });
+      T(s, body, { x: PX + 0.42, y: y + 0.38, w: PW - 0.42, h: 0.55, size: 12, color: K.ink2 });
+    };
+    tag('c2', 0);
+    pick('1', L('Unrecorded damage', 'التالف غير المسجَّل'), L(`191 found, 174 adjusted: 91%. Up 36% since June.`, `191 فرقًا و174 تسوية: 91%. ارتفع 36% منذ يونيو.`), 2.0);
+    tag('c2', 1);
+    pick('2', L('Picking error', 'خطأ الالتقاط'), L('231 found, 158 adjusted: 68%. Lookalikes stored side by side.', '231 فرقًا و158 تسوية: 68%. أصناف متشابهة متجاورة.'), 2.95);
+    tag('c2', 2);
+    T(s, L('Together, 332 of 632 adjustments: 53%. Both happen on the floor, so floor rules fix them.', 'معًا 332 من 632 تسوية: 53%. وكلاهما يقع على الأرضية، فتعالجه قواعد الأرضية.'), { x: PX, y: 3.9, w: PW, h: 0.75, size: 13, f: 's', color: K.ink });
+    tag('c3', 0);
+    Ln(s, { x1: PX, y1: 4.75, x2: W - M, y2: 4.75, color: K.lineL, lw: 0.75 });
+    T(s, L('In parallel, at IT: the interface', 'وبالتوازي لدى تقنية المعلومات: الواجهة'), { x: PX, y: 4.85, w: PW, h: 0.32, size: 14, f: 's', color: K.erpL });
+    T(s, L('Posting delay and double posting: 359 found, 35% of all, and why the ERP runs ahead of the WMS. No floor labour: reject repeat references, alert on a failed batch.', 'تأخر الترحيل والترحيل المزدوج: 359 فرقًا، 35% من الكل، وسبب تقدّم ERP على WMS. دون عمالة أرضية: رفض المرجع المكرر، وتنبيه عند فشل الدفعة.'), { x: PX, y: 5.2, w: PW, h: 1.0, size: 12, color: K.ink2 });
     tag('c3', 1);
-    Ln(s, { x1: M, y1: 6.05, x2: W - M, y2: 6.05, color: K.lineD, lw: 0.75 });
-    T(s, L('Not a WMS, not an ERP, not a fourth stock record. TALAFI never writes to source systems.', 'ليس نظام إدارة مستودع ولا ERP ولا سجلًا رابعًا للمخزون. تلافي لا يكتب في الأنظمة المصدر أبدًا.'), { x: M, y: 6.2, w: CW, h: 0.45, size: 17, f: 's', color: K.ivory });
+    Ln(s, { x1: M, y1: 6.28, x2: W - M, y2: 6.28, color: K.lineL, lw: 0.75 });
+    T(s, ar ? 'من يونيو إلى نوفمبر: الفروق من 150 إلى 200 (+33%)، والبنود المبيعة بلا مخزون من 118 إلى 149 (+26%). والمرتجعات غير المسجّلة الأسرع نموًا: +47%.' : 'Jun to Nov: discrepancies 150 to 200 (+33%), oversold lines 118 to 149 (+26%). Returns not booked grow fastest: +47%.', { x: M, y: 6.33, w: CW, h: 0.45, size: 13, f: 's', color: K.ink, valign: 'middle' });
     untag();
-    folio(s, bg, slideNo, false);
+    provenance(s, bg, L("Source: FLOW's Challenge 3 brief, Tables A to C, Jun to Nov 2026.", 'المصدر: وثيقة التحدي الثالث من فلو، الجداول A إلى C، من يونيو إلى نوفمبر 2026.'));
+    folio(s, bg, slideNo);
     notes(s, 's3');
-    motion('morph', [{ id: 'a1', effect: 'fade', delay: 0.5, stagger: 0.25 }, { id: 'c1', effect: 'fade' }, { id: 'c2', effect: 'fade' }, { id: 'c3', effect: 'fade', stagger: 0.2 }]);
+    motion('fade', [{ id: 'c1', effect: 'wipe', stagger: 0.08 }, { id: 'c2', effect: 'fade', stagger: 0.2 }, { id: 'c3', effect: 'fade', stagger: 0.2 }]);
   }
 
-  // ============ S4 (night): the product, one position end to end ============
-  const STEPS = [
-    { label: L('Risk predicted', 'خطر متوقَّع'), state: L('Predicted, not yet confirmed', 'متوقَّع، لم يتأكد بعد'), sc: K.amberD, fig: L('12th of 86', 'المرتبة 12 من 86'),
-      d: L('Armchair SKU-70022 at M-06-01. ERP and WMS both say 20, so a record check sees nothing. Its shelf was last counted 42 days ago.', 'كرسي بذراعين SKU-70022 في M-06-01. يقول ERP وWMS كلاهما 20، فلا ترى المطابقة شيئًا. وآخر عدّ للرف قبل 42 يومًا.'), img: 's4-1-risk' },
-    { label: L('Orders exposed', 'طلبات معرّضة'), state: L('Exposed if the shelf is short', 'معرّضة إن نقص الرف'), sc: K.amberD, fig: L('18 of 20', '18 من 20'),
-      d: L('Three order lines due for picking need 18 of the 20 units the records show.', 'ثلاثة بنود طلبات مستحقة للالتقاط تحتاج 18 من الوحدات العشرين في السجلات.'), img: null },
-    { label: L('Counts planned', 'عدّ مخطَّط'), state: L('Plan proposed, awaiting a supervisor', 'خطة مقترحة بانتظار المشرف'), sc: K.jadeL, fig: L('42 of 50', '42 من 50'),
-      d: L('CP-SAT picks 25 blind counts that cover 42 of 50 open lines in 180 minutes. Largest record gap first covers 19.', 'يختار CP-SAT خمسًا وعشرين عملية عدّ أعمى تغطي 42 من 50 بندًا مفتوحًا في 180 دقيقة، مقابل 19 لأكبر فجوة أولًا.'), img: 's4-3-plan' },
-    { label: L('Shelf verified', 'تحقّق من الرف'), state: L('Confirmed discrepancy', 'فرق مؤكد'), sc: K.riskD, fig: L('17, not 20', '17 لا 20'),
-      d: L('Omar counts 17 without seeing the expected quantity. Seven possible causes checked; none explains the gap.', 'يعدّ عمر 17 دون أن يرى الكمية المتوقعة. فُحصت سبعة أسباب محتملة ولم يفسّر أيٌّ منها الفرق.'), img: 's4-4-count',
-      note: L('Floor app shown on another task. The M-06-01 count is in the case record.', 'تطبيق الأرضية معروض على مهمة أخرى، وعدّ M-06-01 مسجَّل في الحالة.') },
-    { label: L('Fix approved', 'تصحيح معتمد'), state: L('Intervention approved', 'تدخّل معتمد'), sc: K.jadeL, fig: iso('WMS −3'),
-      d: L('Noura proposes, Khalid approves; nobody approves their own. TALAFI sends an instruction and writes nothing itself.', 'تقترح نورة ويعتمد خالد، ولا يعتمد أحد اقتراحه. يرسل تلافي التعليمات ولا يكتب شيئًا بنفسه.'), img: 's4-5-approved' },
-    { label: L('Orders protected', 'طلبات محمية'), state: L('Remaining shortage, shown early', 'نقص متبقٍّ، ظاهر مبكرًا'), sc: K.riskD, fig: L('2 of 3', '2 من 3'),
-      d: L('Two orders protected. SO-10022 is still one unit short and goes to the client for a decision, before the dock.', 'حُمي طلبان. وما زال SO-10022 ينقصه وحدة واحدة، ويُعرض على العميل لاتخاذ قرار قبل رصيف الشحن.'), img: 's4-6-after' },
-  ];
-
-  function ordersDiagram(s, x, y, w, h, onPrint) {
-    // Built from the demo data: SKU-70022, records 20, open lines SO-10020/21/22 x 6 units.
-    R(s, { x, y, w, h, fill: K.ground });
-    const pad = onPrint ? 0.18 : 0.45, cw = (w - 2 * pad) / 20;
-    T(s, L('SKU-70022 at M-06-01: units the records show', 'الصنف SKU-70022 في M-06-01: الوحدات في السجلات'), { x: x + pad, y: y + pad * 0.7, w: w - 2 * pad, h: 0.35, size: onPrint ? 9 : 15, f: 's', color: K.ink });
-    const by = y + h * 0.32;
-    for (let i = 0; i < 20; i++) R(s, { x: x + pad + i * cw, y: by, w: cw - 0.04, h: h * 0.14, fill: K.wmsL });
-    T(s, L('20 in ERP and WMS', '20 في ERP وWMS'), { x: x + pad, y: by + h * 0.15, w: w - 2 * pad, h: 0.3, size: onPrint ? 8 : 12, color: K.ink2 });
-    const oy = by + h * 0.3;
-    ['SO-10020', 'SO-10021', 'SO-10022'].forEach((o, k) => {
-      R(s, { x: x + pad + k * 6 * cw, y: oy, w: 6 * cw - 0.06, h: h * 0.14, fill: K.white, line: K.amberL, lw: 1.5 });
-      T(s, `${o}: 6`, { x: x + pad + k * 6 * cw, y: oy, w: 6 * cw - 0.06, h: h * 0.14, size: onPrint ? 8 : 13, num: 's', color: K.ink, align: 'center', valign: 'middle', ltr: true });
-    });
-    T(s, L('3 order lines due for picking need 18', '3 بنود طلبات مستحقة تحتاج 18'), { x: x + pad, y: oy + h * 0.16, w: w - 2 * pad, h: 0.3, size: onPrint ? 8 : 12, color: K.ink2 });
-  }
-
-  if (!print) {
-    const bg = K.night;
-    const s = slide(bg, L('Pitch', 'العرض'), 'quiet');
-    title(s, bg, L('From hidden risk to an approved fix', 'من خطر خفي إلى تصحيح معتمد'), 11);
-    // progress rail
-    const px0 = M, pw = CW, step = pw / 6, py = 1.62;
-    Ln(s, { x1: px0 + step / 2, y1: py, x2: px0 + pw - step / 2, y2: py, color: K.lineD, lw: 1.25 });
-    STEPS.forEach((st, i) => {
-      const cx = px0 + step * i + step / 2;
-      O(s, { x: cx - 0.08, y: py - 0.08, w: 0.16, h: 0.16, fill: '0E2724', line: K.mutedD, lw: 1 });
-      T(s, st.label, { x: cx - step / 2, y: py + 0.16, w: step, h: 0.28, size: 12, f: 's', color: K.mutedD, align: 'center' });
-    });
-    const FX = M, FY = 2.25, FW = 8.3, FH = 4.65, PX = M + FW + 0.35, PW = W - M - PX;
-    STEPS.forEach((st, i) => {
-      tag(i === 0 ? 'a1' : `c${i}`, 0);
-      const cx = px0 + step * i + step / 2;
-      O(s, { x: cx - 0.1, y: py - 0.1, w: 0.2, h: 0.2, fill: st.sc });
-      T(s, st.label, { x: cx - step / 2, y: py + 0.16, w: step, h: 0.28, size: 12, f: 's', color: K.ivory, align: 'center' });
-      if (st.img) I(s, shot(st.img), { x: FX, y: FY, w: FW, h: FH, alt: st.d });
-      else ordersDiagram(s, FX, FY, FW, FH, false);
-      R(s, { x: PX - 0.3, y: FY, w: PW + 0.3, h: FH, fill: K.forest, line: K.lineD, lw: 0.75, r: 0.04 });
-      O(s, { x: PX, y: FY + 0.36, w: 0.14, h: 0.14, fill: st.sc });
-      T(s, st.state, { x: PX + 0.24, y: FY + 0.28, w: PW - 0.54, h: 0.32, size: 13, f: 's', color: st.sc, valign: 'middle' });
-      T(s, st.fig, { x: PX, y: FY + 0.75, w: PW - 0.3, h: 0.9, size: ar ? 36 : 40, f: 'x', color: K.ivory, valign: 'top' });
-      T(s, st.d, { x: PX, y: FY + 1.7, w: PW - 0.3, h: 2.0, size: 15, color: K.mutedD });
-      if (st.note) T(s, st.note, { x: PX, y: FY + 3.8, w: PW - 0.3, h: 0.6, size: 10.5, color: K.mutedD });
+  // ============ S4 (sand): five same-day floor rules ============
+  {
+    const bg = K.sand;
+    const s = slide(bg, L('Pitch', 'العرض'), 'sand');
+    title(s, bg, L('What changes on the floor on Monday', 'ما الذي يتغيّر على الأرضية يوم الإثنين'), 11);
+    T(s, L('Five same-day rules. Rules 2 and 3 are the damage and returns controls the brief asks for. Each is a scan step, not paperwork, and each closes a split in A-1187.', 'خمس قواعد في اليوم نفسه، منها ضوابط التالف والمرتجعات التي تطلبها الوثيقة (2 و3). كل قاعدة خطوة مسح ضوئي لا أوراق، وكل واحدة تغلق انحرافًا في A-1187.'), { x: M, y: 1.28, w: 11, h: 0.6, size: 14.5, color: K.ink2 });
+    const X = { rule: M + 0.5, own: M + 6.35, a: M + 8.45 };
+    const head = (t, x, w) => T(s, t, { x, y: 1.98, w, h: 0.3, size: 11.5, f: 's', color: K.ink3, valign: 'bottom' });
+    head(L('The rule', 'القاعدة'), X.rule, 5.7);
+    head(L('Owner', 'المسؤول'), X.own, 1.95);
+    head(L('On A-1187', 'على الصنف A-1187'), X.a, CW - 8.45);
+    Ln(s, { x1: M, y1: 2.32, x2: W - M, y2: 2.32, color: K.ink3, lw: 0.75 });
+    const rules = [
+      { k: L('Receiving. ', 'الاستلام. '), r: L('Blind count against the ASN at the check area. Any variance is booked before put-away.', 'عدّ أعمى مقابل إشعار الشحن المسبق في منطقة الفحص، وأي فرق يُسجَّل قبل التخزين.'), o: L('Receiver', 'موظف الاستلام'), a: L('96 of 96, clean. Still 129 receiving gaps in six months.', '96 من 96، سليم. ومع ذلك 129 فرق استلام في ستة أشهر.') },
+      { k: L('Damage. ', 'التالف. '), r: L('No carton enters Recovery without a scan: article, quantity, location, photo, then a blocked location.', 'لا تدخل كرتونة منطقة الاسترداد دون مسح: الصنف والكمية والموقع وصورة، ثم موقع محجوز.'), o: L('Whoever moves it', 'من ينقلها'), a: L('30 units booked on 9 Nov, not found on 16 Nov.', 'تُسجَّل الوحدات الثلاثون يوم 9 نوفمبر، لا تُكتشف يوم 16.') },
+      { k: L('Returns. ', 'المرتجعات. '), r: L('Scan into a returns hold on arrival: in stock, not sellable. Put away within 24 h or it turns red.', 'مسح إلى موقع حجز المرتجعات عند الوصول: ضمن المخزون وغير قابلة للبيع. تُخزَّن خلال 24 ساعة وإلا تظهر بالأحمر.'), o: L('Returns desk', 'مكتب المرتجعات'), a: L('12 units visible on 14 Nov, not lost.', '12 وحدة ظاهرة يوم 14 نوفمبر، لا ضائعة.') },
+      { k: L('Interface. ', 'الواجهة. '), r: L('The ERP rejects a second GR or SO with the same reference. A batch not confirmed by 00:30 raises an alert.', 'يرفض ERP استلامًا أو طلبًا ثانيًا بالمرجع نفسه، والدفعة التي لا تُؤكَّد بحلول 00:30 تطلق تنبيهًا.'), o: L('IT, interface owner', 'تقنية المعلومات، مالك الواجهة'), a: L('Duplicate stopped on 4 Nov. Failed batch flagged at 00:30 on 16 Nov.', 'يُوقف التكرار يوم 4 نوفمبر، ويُرصد فشل الدفعة الساعة 00:30 يوم 16.') },
+      { k: L('Lookalikes. ', 'الأصناف المتشابهة. '), r: L('Scan the carton barcode, not the location label. Lookalikes never in adjacent slots.', 'مسح باركود الكرتونة لا ملصق الموقع، ولا تُوضع الأصناف المتشابهة في مواقع متجاورة.'), o: L('Picker, layout lead', 'المُلتقِط ومسؤول التخطيط'), a: L('Mispick caught on 12 Nov. The claim on 13 Nov triggers a count.', 'يُكتشف الخطأ يوم 12 نوفمبر، والمطالبة يوم 13 تطلق عدًّا.') },
+    ];
+    rules.forEach((r, i) => {
+      const y = 2.38 + i * 0.72;
+      tag('c1', i);
+      if (i) Ln(s, { x1: M, y1: y - 0.03, x2: W - M, y2: y - 0.03, color: K.lineS, lw: 0.75 });
+      O(s, { x: M, y: y + 0.13, w: 0.32, h: 0.32, fill: K.jadeInk });
+      T(s, String(i + 1), { x: M, y: y + 0.13, w: 0.32, h: 0.32, size: 13, num: 's', color: K.white, align: 'center', valign: 'middle', ltr: true });
+      T(s, [{ text: r.k, options: { fontFace: F.s[0], bold: F.s[1] } }, { text: r.r }], { x: X.rule, y: y + 0.04, w: 5.7, h: 0.62, size: 14, color: K.ink, valign: 'middle' });
+      T(s, r.o, { x: X.own, y: y + 0.04, w: 1.95, h: 0.62, size: 13, f: 's', color: K.ink2, valign: 'middle' });
+      T(s, r.a, { x: X.a, y: y + 0.04, w: CW - 8.45, h: 0.62, size: 12.5, color: K.ink2, valign: 'middle' });
       untag();
     });
-    provenance(s, bg, L('Live product screens and data from the synthetic demo tenant (seeded scenario, 11 Dec). Names are fictional.', 'شاشات وبيانات حية من المنتج على مستأجر العرض الاصطناعي (سيناريو مُعدّ، 11 ديسمبر). الأسماء خيالية.'));
+    tag('c2', 0);
+    R(s, { x: M, y: 6.08, w: CW, h: 0.62, fill: 'E6DCC3', r: 0.05 });
+    T(s, [
+      { text: L('Safety first. ', 'السلامة أولًا. '), options: { fontFace: F.s[0], bold: F.s[1] } },
+      { text: L('Upper racks with an order picker, never by climbing. Counts in live aisles only outside release waves. Leaking or sharp cartons: cordon off and call the supervisor.', 'الرفوف العليا بآلة التقاط لا بالتسلق، والعدّ في الممرات النشطة خارج موجات الإطلاق فقط، والكراتين المسرّبة أو الحادة تُطوَّق ويُستدعى المشرف.') },
+    ], { x: M + 0.2, y: 6.08, w: CW - 0.4, h: 0.62, size: 12.5, color: K.ink, valign: 'middle' });
+    untag();
+    provenance(s, bg, L("Our proposal for DC 407, built from FLOW's six root causes and the A-1187 log. Owners to agree with the site.", 'مقترح منا لمركز التوزيع 407، مبني على أسباب فلو الستة وسجل A-1187. المسؤولون يُتفق عليهم مع الموقع.'));
     folio(s, bg, slideNo);
     notes(s, 's4');
-    motion('fade', [{ id: 'a1', effect: 'fade', delay: 0.4 }, ...[1, 2, 3, 4, 5].map((n) => ({ id: `c${n}`, effect: 'fade' }))]);
-  } else {
-    // Print variant: all six steps at once, so the PDF tells the whole story.
-    const bg = K.night;
-    const s = slide(bg, L('Pitch', 'العرض'), 'quiet');
-    title(s, bg, L('From hidden risk to an approved fix', 'من خطر خفي إلى تصحيح معتمد'), 11);
-    const gw = (CW - 2 * 0.5) / 3, gh = gw * (4.65 / 8.3);
-    STEPS.forEach((st, i) => {
-      const x = M + (i % 3) * (gw + 0.5), y = 1.4 + Math.floor(i / 3) * (gh + 0.75);
-      if (st.img) I(s, shot(st.img), { x, y, w: gw, h: gh, alt: st.d });
-      else ordersDiagram(s, x, y, gw, gh, true);
-      O(s, { x, y: y + gh + 0.12, w: 0.12, h: 0.12, fill: st.sc });
-      T(s, `${i + 1}. ${st.label}: ${st.fig}`, { x: x + 0.2, y: y + gh + 0.04, w: gw - 0.2, h: 0.3, size: 12.5, f: 's', color: K.ivory });
-      T(s, st.state, { x: x + 0.2, y: y + gh + 0.34, w: gw - 0.2, h: 0.3, size: 11, color: st.sc });
-    });
-    provenance(s, bg, L('Live product screens and data from the synthetic demo tenant (seeded scenario, 11 Dec). Names are fictional.', 'شاشات وبيانات حية من المنتج على مستأجر العرض الاصطناعي (سيناريو مُعدّ، 11 ديسمبر). الأسماء خيالية.'));
-    folio(s, bg, slideNo);
-    notes(s, 's4');
+    motion('fade', [{ id: 'c1', effect: 'fade', stagger: 0.12 }, { id: 'c2', effect: 'fade' }]);
   }
 
-  // ============ S5 (ivory): evidence ============
+  // ============ S5 (night): the 06:00 report on FLOW's log, then the first hour in the product ============
+  {
+    const bg = K.night;
+    const s = slide(bg, L('Pitch', 'العرض'), 'quiet');
+    title(s, bg, L('At 06:00, A-1187 is flagged 11 days early', 'تقرير 06:00 يرصد A-1187 قبل 11 يومًا'), 11.8);
+    T(s, L("TALAFI reads the ERP and WMS exports and checks them every morning, replayed here on FLOW's own log. It writes to neither system, and it cannot see the shelf: the floor rules and blind counts cover that.", 'يقرأ تلافي ملفات ERP وWMS ويطابقها كل صباح، وهنا نعيد تشغيله على سجل فلو نفسه. لا يكتب في أي من النظامين، ولا يرى الرف، ولهذا وُضعت قواعد الأرضية والعدّ الأعمى.'), { x: M, y: 1.3, w: 11.6, h: 0.6, size: 13.5, color: K.mutedD });
+    const X = [0, 1.6, 2.4, 3.2, 4.45, 8.25].map((o) => M + o), Wd = [1.6, 0.8, 0.8, 1.0, 3.7, CW - 8.25];
+    const hd = [L('06:00 run', 'تشغيل 06:00'), 'ERP', 'WMS', L('Gap', 'الفرق'), L('Status raised', 'الحالة'), L('Case', 'الإجراء')];
+    const hc = [K.mutedD, K.erpD, K.wmsD, K.mutedD, K.mutedD, K.mutedD];
+    hd.forEach((t, i) => T(s, t, { x: X[i], y: 1.98, w: Wd[i], h: 0.28, size: 11, f: 's', color: hc[i], align: i >= 1 && i <= 3 ? 'right' : 'left', valign: 'bottom', ltr: i >= 1 && i <= 2 }));
+    Ln(s, { x1: M, y1: 2.3, x2: W - M, y2: 2.3, color: K.lineD, lw: 0.75 });
+    const rep = [
+      { d: L('Thu 5 Nov', 'الخميس 5 نوفمبر'), e: '154', w: '106', g: '+48', st: L('Suspected duplicate', 'ازدواج مشتبه'), sc: K.amberD, c: L('GR 90413 posted twice', 'GR 90413 رُحّل مرتين') },
+      { d: L('Tue 10 Nov', 'الثلاثاء 10 نوفمبر'), e: '136', w: '88', g: '+48', st: L('Suspected duplicate, open 5 days', 'ازدواج مشتبه، مفتوح منذ 5 أيام'), sc: K.amberD, c: L('Escalated to the supervisor', 'رُفع إلى المشرف') },
+      { d: L('Mon 16 Nov', 'الإثنين 16 نوفمبر'), e: '120', w: '64', g: '+56', st: L('Suspected duplicate + posting overdue', 'ازدواج مشتبه + ترحيل متأخر'), sc: K.riskD, c: L('SO 32105 missing: hold the article', 'SO 32105 مفقود: حجز الصنف') },
+    ];
+    rep.forEach((r, i) => {
+      const y = 2.33 + i * 0.37;
+      tag('c1', i);
+      T(s, r.d, { x: X[0], y, w: Wd[0], h: 0.36, size: 13, f: 's', color: K.ivory, valign: 'middle' });
+      T(s, r.e, { x: X[1], y, w: Wd[1], h: 0.36, size: 14, num: 's', color: K.erpD, align: 'right', valign: 'middle', ltr: true });
+      T(s, r.w, { x: X[2], y, w: Wd[2], h: 0.36, size: 14, num: 's', color: K.wmsD, align: 'right', valign: 'middle', ltr: true });
+      T(s, iso(r.g), { x: X[3], y, w: Wd[3], h: 0.36, size: 14, num: 's', color: K.ivory, align: 'right', valign: 'middle', ltr: true });
+      O(s, { x: X[4] + 0.05, y: y + 0.13, w: 0.1, h: 0.1, fill: r.sc });
+      T(s, r.st, { x: X[4] + 0.25, y, w: Wd[4] - 0.25, h: 0.36, size: 12.5, color: r.sc, valign: 'middle' });
+      T(s, r.c, { x: X[5], y, w: Wd[5], h: 0.36, size: 12.5, color: K.mutedD, valign: 'middle' });
+      untag();
+    });
+    // The first hour: four owners, each on its product screen
+    tag('c2', 0);
+    T(s, L('First hour after an alert', 'الساعة الأولى بعد التنبيه'), { x: M, y: 3.52, w: 6, h: 0.32, size: 15, f: 's', color: K.ivory });
+    Ln(s, { x1: M, y1: 3.98, x2: W - M, y2: 3.98, color: K.lineD, lw: 1.25 });
+    untag();
+    const hour = [
+      { t: L('0 to 15 min', 'من 0 إلى 15 دقيقة'), o: L('Inventory controller', 'مراقب المخزون'), d: L('Acknowledges; checks the interface log, Recovery and the returns hold. No answer in 15 min: the supervisor.', 'يستلم التنبيه ويفحص سجل الواجهة والاسترداد وحجز المرتجعات. دون رد خلال 15 دقيقة: المشرف.'), img: 'ev-exceptions' },
+      { t: L('15 to 30 min', 'من 15 إلى 30 دقيقة'), o: L('Client key user', 'المستخدم الرئيسي لدى العميل'), d: L("Holds the article's available-to-promise until the count is in. To agree with the client.", 'يوقف الكمية المتاحة للوعد لهذا الصنف حتى يصل العدّ. يُتفق عليه مع العميل.'), img: 's4-6-after' },
+      { t: L('30 to 60 min', 'من 30 إلى 60 دقيقة'), o: L('Floor operator', 'عامل الأرضية'), d: L('Blind count of the location and its lookalike neighbour, at ground level only.', 'عدّ أعمى للموقع وجاره المتشابه، في المستوى الأرضي فقط.'), img: 's4-4-count' },
+      { t: L('At 60 min', 'عند 60 دقيقة'), o: L('Supervisor', 'المشرف'), d: L('Tags one of the six causes and approves the fix. The proposer never approves.', 'يحدد أحد الأسباب الستة ويعتمد التصحيح، ولا يعتمد المقترِح اقتراحه.'), img: 's4-5-approved' },
+    ];
+    const cw = (CW - 3 * 0.3) / 4, ih = 1.5;
+    hour.forEach((h, i) => {
+      const x = M + i * (cw + 0.3);
+      tag('c2', i + 1);
+      O(s, { x: x - 0.0, y: 3.9, w: 0.16, h: 0.16, fill: K.jadeL });
+      R(s, { x: x - 0.02, y: 4.12 - 0.02, w: cw + 0.04, h: ih + 0.04, fill: K.lineD });
+      I(s, shot(h.img), { x, y: 4.12, w: cw, h: ih, alt: h.d });
+      T(s, h.t, { x, y: 5.72, w: cw, h: 0.24, size: 11.5, f: 's', color: K.jadeL, valign: 'middle' });
+      T(s, h.o, { x, y: 5.95, w: cw, h: 0.28, size: 13.5, f: 's', color: K.ivory, valign: 'middle' });
+      T(s, h.d, { x, y: 6.25, w: cw, h: 0.68, size: 11, color: K.mutedD });
+      untag();
+    });
+    provenance(s, bg, L("Report rows replay the A-1187 balances at 06:00. Screens: TALAFI on the synthetic demo tenant. First-hour owners: our proposal.", 'صفوف التقرير تعيد أرصدة A-1187 الساعة 06:00. الشاشات: تلافي على مستأجر العرض الاصطناعي. مسؤولو الساعة الأولى: مقترح منا.'));
+    folio(s, bg, slideNo);
+    notes(s, 's5');
+    motion('fade', [{ id: 'c1', effect: 'fade', stagger: 0.2 }, { id: 'c2', effect: 'fade', stagger: 0.18 }]);
+  }
+
+  // ============ S6 (ivory): what to count each week, and the simulation ============
   {
     const bg = K.ivory;
     const s = slide(bg, L('Pitch', 'العرض'), 'ivory');
     title(s, bg, L('Same labour, fewer short orders', 'العمالة نفسها، ونقص أقل في الطلبات'));
-    T(s, L('Policy simulation: 20 synthetic warehouse runs of 14 days, every policy given the same 90 counting minutes a day.', 'محاكاة السياسات: 20 تشغيلًا لمستودع اصطناعي مدة كل منها 14 يومًا، وكل سياسة تحصل على 90 دقيقة عدّ يوميًا.'), { x: M, y: 1.38, w: 8.8, h: 0.6, size: 15, color: K.ink2 });
-    const rows = [
-      { l: L('No verification', 'بلا عدّ'), v: 4.9, g: 'c1' },
-      { l: L('Random counts', 'عدّ عشوائي'), v: 4.65, g: 'c1' },
-      { l: L('Largest record gap first', 'أكبر فجوة أولًا'), v: 4.85, g: 'c1' },
-      { l: L('ABC cycle counting', 'عدّ دوري ABC'), v: 4.0, g: 'c1' },
-      { l: L('TALAFI order-aware rules', 'قواعد تلافي المرتبطة بالطلبات'), v: 3.2, g: 'c2', hi: true },
-      { l: L('TALAFI rules + risk model', 'قواعد تلافي مع نموذج الخطر'), v: 3.05, g: 'c2', hi: true },
+    T(s, L('Which items to count each week, and where the counting minutes go.', 'أي الأصناف نعدّ كل أسبوع، وأين تذهب دقائق العدّ.'), { x: M, y: 1.3, w: 9, h: 0.4, size: 15, color: K.ink2 });
+    const LW = 4.7;
+    tag('c1', 0);
+    T(s, L('The count list, rebuilt every Monday', 'قائمة العدّ، تُبنى من جديد كل إثنين'), { x: M, y: 1.95, w: LW, h: 0.32, size: 15, f: 's', color: K.ink });
+    untag();
+    const list = [
+      [L('A-class movers', 'الأصناف سريعة الحركة (A)'), L('Weekly, not every 30 days.', 'أسبوعيًا، لا كل 30 يومًا.')],
+      [L('Open exception or claim', 'استثناء أو مطالبة مفتوحة'), L('Counted within 24 hours.', 'تُعدّ خلال 24 ساعة.')],
+      [L('Lookalike pairs', 'الأصناف المتشابهة'), L('Counted together: A-1187 with A-1178.', 'تُعدّ معًا: A-1187 مع A-1178.')],
+      [L('Damage or returns in 7 days', 'تالف أو مرتجعات خلال 7 أيام'), L('Those locations join the list.', 'تنضم مواقعها إلى القائمة.')],
+      [L('A fixed random share', 'نسبة عشوائية ثابتة'), L('Keeps the accuracy sample honest.', 'تُبقي عيّنة الدقة نزيهة.')],
     ];
-    const lx = M, lw = 2.75, bx = M + 2.95, scale = 0.8, ry0 = 2.15, rh = 0.52;
-    rows.forEach((r, i) => {
-      const y = ry0 + i * rh;
-      T(s, r.l, { x: lx, y, w: lw, h: 0.4, size: 14, f: r.hi ? 's' : 'r', color: r.hi ? K.jadeInk : K.ink2, align: 'right', valign: 'middle' });
-      tag(r.g, r.g === 'c1' ? i : i - 4);
-      R(s, { x: bx, y: y + 0.06, w: r.v * scale, h: 0.28, fill: r.hi ? K.jade : K.lineL });
-      T(s, r.v.toFixed(2), { x: bx + r.v * scale + 0.1, y, w: 0.8, h: 0.4, size: 15, num: 's', color: r.hi ? K.jadeInk : K.ink2, valign: 'middle', ltr: true });
+    list.forEach(([k, d], i) => {
+      const y = 2.42 + i * 0.6;
+      tag('c1', i + 1);
+      O(s, { x: M, y: y + 0.1, w: 0.12, h: 0.12, fill: K.jadeInk });
+      T(s, k, { x: M + 0.25, y, w: LW - 0.25, h: 0.3, size: 14, f: 's', color: K.ink });
+      T(s, d, { x: M + 0.25, y: y + 0.28, w: LW - 0.25, h: 0.28, size: 12.5, color: K.ink2 });
       untag();
     });
-    Ln(s, { x1: bx, y1: ry0 - 0.05, x2: bx, y2: ry0 + 6 * rh, color: K.ink3, lw: 0.75 });
-    T(s, L('Short order lines per 14 days, mean of 20 runs. Lower is better.', 'بنود الطلبات الناقصة كل 14 يومًا، متوسط 20 تشغيلًا. الأقل أفضل.'), { x: bx, y: ry0 + 6 * rh + 0.05, w: 5, h: 0.3, size: 11.5, color: K.ink3 });
-    // focal difference
-    tag('c2', 2);
-    const fx = 8.75;
-    T(s, '−1.65', { x: fx, y: 2.05, w: W - M - fx, h: 1.2, size: 80, num: 'x', color: K.jadeInk, ltr: true, align: ar ? 'right' : 'left' });
-    T(s, L('short lines per 14 days vs largest gap first', 'بندًا ناقصًا أقل كل 14 يومًا مقارنة بأكبر فجوة أولًا'), { x: fx, y: 3.25, w: W - M - fx, h: 0.55, size: 14, f: 's', color: K.ink });
-    T(s, L(`95% CI ${'−2.32'} to ${'−0.98'}. Against ABC: ${'−0.80'} (${'−1.28'} to ${'−0.32'}).`, `فترة الثقة 95%: من ${iso('−2.32')} إلى ${iso('−0.98')}. ومقارنةً بعدّ ABC الدوري: ${iso('−0.80')}، بفترة ثقة من ${iso('−1.28')} إلى ${iso('−0.32')}.`), { x: fx, y: 3.85, w: W - M - fx, h: 0.6, size: 12.5, color: K.ink2 });
-    T(s, L(`The model adds ${'−0.15'} (${'−0.31'} to 0.01): not significant, so the rules are the default.`, `يضيف النموذج ${iso('−0.15')} فقط، بفترة ثقة من ${iso('−0.31')} إلى 0.01، أي دون دلالة إحصائية، لذا تبقى القواعد هي الافتراضي.`), { x: fx, y: 4.5, w: W - M - fx, h: 0.6, size: 12.5, color: K.ink2 });
+    tag('c1', 6);
+    R(s, { x: M, y: 5.5, w: LW, h: 1.2, fill: 'E3ECE7', r: 0.05 });
+    T(s, L('Then TALAFI sends the counts where the open orders are. Demo: 25 blind counts cover 42 of 50 open lines in 180 minutes; largest gap first covers 19.', 'ثم يوجّه تلافي العدّ إلى حيث الطلبات المفتوحة. في العرض: 25 عدًّا أعمى تغطي 42 من 50 بندًا مفتوحًا في 180 دقيقة، مقابل 19 لأكبر فجوة أولًا.'), { x: M + 0.18, y: 5.5, w: LW - 0.36, h: 1.2, size: 12.5, color: K.ink, valign: 'middle' });
     untag();
-    // FLOW KPI strip: the brief's baseline and target, then what our evidence says (synthetic) or that it is not simulated.
-    tag('c3', 0);
-    Ln(s, { x1: M, y1: 5.72, x2: W - M, y2: 5.72, color: K.lineL, lw: 0.75 });
-    T(s, L("FLOW's four KPIs", 'مؤشرات فلو الأربعة'), { x: M, y: 5.82, w: 2.2, h: 0.3, size: 14, f: 's', color: K.ink });
-    T(s, L('Baseline to target, from the brief', 'من خط الأساس إلى الهدف، كما في وثيقة التحدي'), { x: M, y: 6.13, w: 2.05, h: 0.5, size: 11, color: K.ink3 });
-    const kpis = [
-      { k: L('Inventory accuracy', 'دقة المخزون'), v: L('96.8% to 99.5%+', `${iso('96.8%')} إلى ${iso('99.5%+')}`), n: L('Simulated: ABC keeps records more accurate, 90.8% vs 84.9%', `في المحاكاة: عدّ ABC أدق للسجلات، ${iso('90.8%')} مقابل ${iso('84.9%')}`), sim: true },
-      { k: L('Oversold lines a month', 'البنود المبيعة بلا مخزون شهريًا'), v: L('149 to under 40', '149 إلى أقل من 40'), n: L('Simulated: short lines 4.90 to 3.20 per 14 days, −35%', `في المحاكاة: من 4.90 إلى 3.20 بندًا ناقصًا كل 14 يومًا، ${iso('−35%')}`), sim: true },
-      { k: L('Adjustment value', 'قيمة التسويات'), v: L('118 to under 50', '118 إلى أقل من 50'), n: L('An index. Not simulated; same-day damage and return booking', 'مؤشر، لم يُحاكَ. تسجيل التالف والمرتجع فورًا') },
-      { k: L('Time to resolve a gap', 'زمن حل الفرق'), v: L('6.5 days to 2 or less', '6.5 أيام إلى يومين'), n: L('Not simulated. Cases open with the evidence attached', 'لم يُحاكَ. الحالة تُفتح ومعها الدليل') },
+    // Simulation
+    const RX = M + 5.25, RW = W - M - RX;
+    T(s, L('Policy simulation: 20 synthetic warehouse runs of 14 days, every policy given the same 90 counting minutes a day.', 'محاكاة السياسات: 20 تشغيلًا لمستودع اصطناعي مدة كل منها 14 يومًا، وكل سياسة تحصل على 90 دقيقة عدّ يوميًا.'), { x: RX, y: 1.95, w: RW, h: 0.5, size: 12, color: K.ink3 });
+    const rows = [
+      { l: L('No verification', 'بلا عدّ'), v: 4.9, g: 'c2' },
+      { l: L('Random counts', 'عدّ عشوائي'), v: 4.65, g: 'c2' },
+      { l: L('Largest record gap first', 'أكبر فجوة أولًا'), v: 4.85, g: 'c2' },
+      { l: L('ABC cycle counting', 'عدّ دوري ABC'), v: 4.0, g: 'c2', base: true },
+      { l: L('TALAFI order-aware rules', 'قواعد تلافي المرتبطة بالطلبات'), v: 3.2, g: 'c3', hi: true },
+      { l: L('TALAFI rules + risk model', 'قواعد تلافي مع نموذج الخطر'), v: 3.05, g: 'c3', hi: true },
     ];
-    const kx0 = M + 2.3, kw = (W - M - kx0) / 4;
-    kpis.forEach((k, i) => {
-      const x = kx0 + i * kw;
-      Ln(s, { x1: x - 0.12, y1: 5.85, x2: x - 0.12, y2: 6.88, color: K.lineL, lw: 0.75 });
-      T(s, k.k, { x, y: 5.82, w: kw - 0.22, h: 0.28, size: 13, f: 's', color: K.ink3 });
-      T(s, k.v, { x, y: 6.08, w: kw - 0.22, h: 0.32, size: ar ? 15 : 16, f: 'x', color: K.ink });
-      T(s, k.n, { x, y: 6.42, w: kw - 0.22, h: 0.46, size: 10.5, color: k.sim ? K.jadeInk : K.amberL });
+    const lw = 2.55, bx = RX + 2.7, scale = 0.5, ry0 = 2.55, rh = 0.43;
+    rows.forEach((r, i) => {
+      const y = ry0 + i * rh;
+      T(s, r.l, { x: RX, y, w: lw, h: 0.36, size: 13, f: r.hi || r.base ? 's' : 'r', color: r.hi ? K.jadeInk : r.base ? K.ink : K.ink2, align: 'right', valign: 'middle' });
+      tag(r.g, r.g === 'c2' ? i : i - 4);
+      R(s, { x: bx, y: y + 0.06, w: r.v * scale, h: 0.24, fill: r.hi ? K.jade : r.base ? K.ink3 : K.lineL });
+      T(s, r.v.toFixed(2), { x: bx + r.v * scale + 0.08, y, w: 0.6, h: 0.36, size: 13.5, num: 's', color: r.hi ? K.jadeInk : K.ink2, valign: 'middle', ltr: true });
+      untag();
     });
+    Ln(s, { x1: bx, y1: ry0 - 0.02, x2: bx, y2: ry0 + 6 * rh - 0.05, color: K.ink3, lw: 0.75 });
+    T(s, L('Short order lines per 14 days, mean of 20 runs. Lower is better.', 'بنود الطلبات الناقصة كل 14 يومًا، متوسط 20 تشغيلًا. الأقل أفضل.'), { x: RX, y: ry0 + 6 * rh + 0.04, w: RW, h: 0.28, size: 11, color: K.ink3, align: 'right' });
+    tag('c3', 2);
+    T(s, iso('−20%'), { x: RX, y: 5.5, w: 2.5, h: 0.9, size: 52, num: 'x', color: K.jadeInk, ltr: true, align: ar ? 'right' : 'left', valign: 'middle' });
+    T(s, L(`short order lines against ABC cycle counting: 4.00 to 3.20. 95% CI ${'−1.28'} to ${'−0.32'} lines.`, `بنود ناقصة أقل مقارنة بعدّ ABC الدوري: من 4.00 إلى 3.20. فترة الثقة 95%: من ${iso('−1.28')} إلى ${iso('−0.32')} بند.`), { x: RX + 2.6, y: 5.52, w: RW - 2.6, h: 0.62, size: 12.5, f: 's', color: K.ink });
+    T(s, L(`Against no counting, ${'−35%'}. The risk model adds ${'−0.15'}, not significant, so the rules stay the default.`, `ومقارنة بعدم العدّ ${iso('−35%')}. ويضيف نموذج الخطر ${iso('−0.15')} دون دلالة إحصائية، فتبقى القواعد هي الافتراضي.`), { x: RX + 2.6, y: 6.2, w: RW - 2.6, h: 0.6, size: 11.5, color: K.ink2 });
     untag();
-    provenance(s, bg, L("Bars: synthetic simulation (artifacts/lab/saved-run-v1.json). Baselines (illustrative) and targets: FLOW's brief. No FLOW outcomes yet.", 'الأعمدة: محاكاة اصطناعية (artifacts/lab/saved-run-v1.json). خطوط الأساس (توضيحية) والأهداف: وثيقة فلو. لا نتائج من فلو بعد.'));
+    provenance(s, bg, L('Bars: synthetic simulation (artifacts/lab/saved-run-v1.json). Plan figures: TALAFI demo tenant, synthetic. No FLOW outcomes yet.', 'الأعمدة: محاكاة اصطناعية (artifacts/lab/saved-run-v1.json). أرقام الخطة: مستأجر العرض في تلافي، اصطناعية. لا نتائج من فلو بعد.'));
     folio(s, bg, slideNo);
-    notes(s, 's5');
-    motion('fade', [{ id: 'c1', effect: 'wipe', stagger: 0.1 }, { id: 'c2', effect: 'wipe', stagger: 0.15 }, { id: 'c3', effect: 'fade' }]);
+    notes(s, 's6');
+    motion('fade', [{ id: 'c1', effect: 'fade', stagger: 0.1 }, { id: 'c2', effect: 'wipe', stagger: 0.1 }, { id: 'c3', effect: 'wipe', stagger: 0.15 }]);
   }
 
-  // ============ S6 (sand): adoption ============
+  // ============ S7 (sand): proof for the client, FLOW's targets, and the pilot ask ============
   {
     const bg = K.sand;
     const s = slide(bg, L('Pitch', 'العرض'), 'sand');
-    title(s, bg, L('Start without replacing existing systems', 'نبدأ دون استبدال الأنظمة القائمة'), 11);
-    const stages = [
-      { t: L('Authorised exports', 'ملفات تصدير معتمدة'), d: L('Read-only ERP and WMS files for one zone', 'ملفات ERP وWMS للقراءة فقط لمنطقة واحدة') },
-      { t: L('Shadow-mode reconciliation', 'مطابقة في وضع الظل'), d: L('Daily three-way check; each count logged against the book quantity', 'مطابقة ثلاثية يومية، وكل عدّ يُسجَّل مقابل الكمية الدفترية') },
-      { t: L('Controlled pilot', 'تجربة مضبوطة'), d: L('Planned blind counts plus a fixed random-audit share', 'عدّ أعمى مخطَّط مع نسبة تدقيق عشوائي ثابتة') },
-      { t: L('Evaluation and calibration', 'تقييم ومعايرة'), d: L("Retrain on FLOW history; measure against FLOW's four KPI targets", 'إعادة تدريب على بيانات فلو والقياس على أهداف مؤشراتها الأربعة') },
-      { t: L('Authorised integration', 'تكامل معتمد'), d: L('Only after sign-off; still no automatic adjustments', 'بعد الموافقة فقط، ودون أي تسوية تلقائية') },
-    ];
-    const sy = 1.95, sw = CW / 5;
-    Ln(s, { x1: M + 0.11, y1: sy, x2: W - M - sw + 0.11, y2: sy, color: K.lineS, lw: 1.25 });
-    stages.forEach((st, i) => {
-      const x = M + i * sw;
-      tag('c1', i);
-      if (i) Ln(s, { x1: M + 0.11, y1: sy, x2: x + 0.11, y2: sy, color: K.jadeInk, lw: 2.5 });
-      O(s, { x, y: sy - 0.11, w: 0.22, h: 0.22, fill: K.jadeInk });
-      T(s, st.t, { x, y: sy + 0.28, w: sw - 0.25, h: 0.6, size: 16, f: 's', color: K.ink });
-      T(s, st.d, { x, y: sy + 0.9, w: sw - 0.3, h: 0.8, size: 13, color: K.ink2 });
-      untag();
+    title(s, bg, L('Easy to prove, and safe to start', 'سهل الإثبات، وآمن البدء'), 11);
+    T(s, L('How the client sees that accuracy really improved, and what we ask from FLOW.', 'كيف يرى العميل أن الدقة تحسّنت فعلًا، وما الذي نطلبه من فلو.'), { x: M, y: 1.3, w: 10, h: 0.4, size: 15, color: K.ink2 });
+    const AX = M, AW = 3.45, BX = M + 3.8, BW = 4.5, CX = M + 8.65, CWd = CW - 8.65;
+    const dots = (items, x, w, y0, step, color) => items.forEach((t, i) => {
+      O(s, { x, y: y0 + i * step + 0.1, w: 0.11, h: 0.11, fill: color });
+      T(s, t, { x: x + 0.24, y: y0 + i * step, w: w - 0.24, h: step - 0.05, size: 13, color: K.ink });
     });
-    tag('c1', 5);
-    R(s, { x: M + sw, y: sy - 0.55, w: sw * 2 - 0.25, h: 0.3, fill: 'E6DCC3', r: 0.05 });
-    T(s, L('4 to 6 weeks, one zone, shadow mode', 'من 4 إلى 6 أسابيع، منطقة واحدة، وضع الظل'), { x: M + sw + 0.12, y: sy - 0.55, w: sw * 2 - 0.4, h: 0.3, size: 12, f: 's', color: K.ink2, valign: 'middle' });
-    untag();
-    // product evidence + guardrails
-    const ey = 4.2, ew = 3.62, eh = ew * (1390 / 2352);
-    [['ev-recon', L('Daily reconciliation report', 'تقرير المطابقة اليومية')], ['ev-exceptions', L('Exception dashboard, by likely cause', 'لوحة الاستثناءات حسب السبب المرجّح')]].forEach(([img, label], i) => {
-      const x = M + i * (ew + 0.3);
-      tag('c2', i);
-      T(s, label, { x, y: ey - 0.36, w: ew, h: 0.3, size: 13, f: 's', color: K.ink });
-      R(s, { x: x - 0.02, y: ey - 0.02, w: ew + 0.04, h: eh + 0.04, fill: K.lineS });
-      I(s, shot(img), { x, y: ey, w: ew, h: eh, alt: label });
-      untag();
-    });
-    const gx = M + 2 * (ew + 0.3) + 0.2, gw = W - M - gx;
-    tag('c2', 2);
-    T(s, L('Safety and oversight', 'السلامة والرقابة'), { x: gx, y: ey - 0.36, w: gw, h: 0.3, size: 13, f: 's', color: K.ink });
-    const guards = [
-      L('Read-only on ERP and WMS', 'قراءة فقط من ERP وWMS'),
-      L('Blind counts: the expected quantity is never shown', 'عدّ أعمى: لا تُعرض الكمية المتوقعة أبدًا'),
-      L('The proposer cannot approve; admins cannot bypass', 'لا يعتمد المقترِح اقتراحه، ولا يتجاوز المدير الضوابط'),
-      L('Every change has an audit trail', 'لكل تغيير سجل تدقيق'),
-      L('The core runs with the AI offline', 'النواة تعمل مع توقف الذكاء الاصطناعي'),
-    ];
-    guards.forEach((g, i) => {
-      O(s, { x: gx, y: ey + 0.1 + i * 0.5, w: 0.11, h: 0.11, fill: K.jadeInk });
-      T(s, g, { x: gx + 0.22, y: ey + i * 0.5, w: gw - 0.22, h: 0.48, size: 13, color: K.ink });
-    });
-    untag();
-    provenance(s, bg, L('Product screens from the synthetic demo tenant. The 4 to 6 week shadow pilot is our proposal, to agree with FLOW.', 'شاشات المنتج من مستأجر العرض الاصطناعي. تجربة الظل من 4 إلى 6 أسابيع مقترح منا يُتفق عليه مع فلو.'));
-    folio(s, bg, slideNo);
-    notes(s, 's6');
-    motion('fade', [{ id: 'c1', effect: 'wipe', stagger: 0.12 }, { id: 'c2', effect: 'fade', stagger: 0.15 }]);
-  }
-
-  // ============ S7 (night): the close ============
-  {
-    const bg = K.night;
-    const s = slide(bg, L('Pitch', 'العرض'), 'node');
-    T(s, L('Protect the next shipment,', 'نحمي الشحنة القادمة،'), { x: M, y: 0.9, w: 10, h: 0.85, size: 44, f: 'x', color: K.ivory });
-    T(s, L('not just the inventory record.', 'لا مجرد أرقام المخزون.'), { x: M, y: 1.75, w: 10, h: 0.85, size: 44, f: 'x', color: K.mutedD });
-    const ny = 4.75, nx = 6.1;
-    tag('a1', 0);
-    RAILS.forEach((r, i) => {
-      const y = ny - 0.5 + i * 0.5;
-      R(s, { x: M, y: y - 0.035, w: 3.6, h: 0.07, fill: r.d });
-      Ln(s, { x1: M + 3.6, y1: y, x2: nx, y2: ny, color: r.d, lw: 5 });
-      T(s, r.label, { x: M, y: y - 0.36, w: 1.5, h: 0.28, size: 12, f: 's', color: r.d });
-    });
-    tag('a1', 1);
-    O(s, { x: nx - 0.3, y: ny - 0.3, w: 0.6, h: 0.6, fill: K.jade });
-    R(s, { x: nx + 0.3, y: ny - 0.035, w: 0.9, h: 0.07, fill: K.jade });
-    T(s, L('One verified decision, made by a person', 'قرار واحد متحقَّق منه، يتخذه إنسان'), { x: nx - 1.6, y: ny + 0.45, w: 3.2, h: 0.6, size: 14, f: 's', color: K.jadeL, align: 'center' });
     tag('c1', 0);
-    const bx = 8.15, bw = W - M - bx;
+    T(s, L("Proof, measured FLOW's way", 'إثبات بطريقة فلو نفسها'), { x: AX, y: 1.95, w: AW, h: 0.32, size: 15, f: 's', color: K.ink });
+    dots([
+      L('Accuracy = locations with no difference ÷ locations counted, on the random blind sample only.', 'الدقة = المواقع المعدودة بلا فرق ÷ المواقع المعدودة، على العيّنة العشوائية العمياء فقط.'),
+      L('A pilot zone against a control zone: same weeks, same KPIs.', 'منطقة تجربة مقابل منطقة مقارنة: الأسابيع نفسها والمؤشرات نفسها.'),
+      L('A read-only client viewer: weekly KPIs and every approved correction.', 'عرض للعميل للقراءة فقط: المؤشرات أسبوعيًا وكل تصحيح معتمد.'),
+    ], AX, AW, 2.42, 0.98, K.jadeInk);
+    tag('c2', 0);
+    T(s, L("FLOW's four targets, and our lever", 'أهداف فلو الأربعة، وأداتنا لكل منها'), { x: BX, y: 1.95, w: BW, h: 0.32, size: 15, f: 's', color: K.ink });
+    const kpi = [
+      [L('Inventory accuracy', 'دقة المخزون'), L('96.8% to 99.5%+', `${iso('96.8%')} إلى ${iso('99.5%+')}`), L('Random blind sample; ABC counting stays the base.', 'عيّنة عشوائية عمياء، ويبقى عدّ ABC هو الأساس.')],
+      [L('Oversold lines a month', 'البنود المبيعة بلا مخزون شهريًا'), L('149 to under 40', '149 إلى أقل من 40'), L('The 06:00 report, the interface fix, order-aware counts.', 'تقرير 06:00، وإصلاح الواجهة، والعدّ المرتبط بالطلبات.')],
+      [L('Adjustment value', 'قيمة التسويات'), L('118 to under 50', '118 إلى أقل من 50'), L('Same-day damage booking: 91% of damage is adjusted.', 'تسجيل التالف في اليوم نفسه: 91% من التالف ينتهي بتسوية.')],
+      [L('Time to resolve a gap', 'زمن حل الفرق'), L('6.5 days to 2 or less', '6.5 أيام إلى يومين أو أقل'), L('A named first-hour owner; cases open with the evidence.', 'مسؤول محدد للساعة الأولى، والحالة تُفتح ومعها الدليل.')],
+    ];
+    kpi.forEach(([k, v, d], i) => {
+      const y = 2.42 + i * 0.78;
+      tag('c2', i + 1);
+      if (i) Ln(s, { x1: BX, y1: y - 0.06, x2: BX + BW, y2: y - 0.06, color: K.lineS, lw: 0.75 });
+      T(s, k, { x: BX, y, w: 2.3, h: 0.3, size: 13, f: 's', color: K.ink });
+      T(s, v, { x: BX + 2.3, y, w: BW - 2.3, h: 0.3, size: 13, f: 's', color: K.jadeInk, align: 'right' });
+      T(s, d, { x: BX, y: y + 0.3, w: BW, h: 0.4, size: 12, color: K.ink2 });
+      untag();
+    });
+    tag('c3', 0);
+    R(s, { x: CX, y: 1.95, w: CWd, h: 3.62, fill: K.forest, r: 0.05 });
+    T(s, L('Our ask', 'ما نطلبه'), { x: CX + 0.25, y: 2.1, w: CWd - 0.5, h: 0.3, size: 13, f: 's', color: K.jadeL });
+    T(s, L('A 4 to 6 week shadow pilot', 'تجربة ظل من 4 إلى 6 أسابيع'), { x: CX + 0.25, y: 2.42, w: CWd - 0.5, h: 0.9, size: ar ? 19 : 20, f: 'x', color: K.ivory });
+    [
+      L('One zone of DC 407, read-only ERP and WMS exports.', 'منطقة واحدة في مركز التوزيع 407، وملفات ERP وWMS للقراءة فقط.'),
+      L('Every count logged against the book. No writes to your systems.', 'كل عدّ يُسجَّل مقابل الكمية الدفترية، ولا كتابة في أنظمتكم.'),
+      L('Week 6: pilot against control on the four targets.', 'في الأسبوع السادس: التجربة مقابل المقارنة على الأهداف الأربعة.'),
+    ].forEach((t, i) => {
+      O(s, { x: CX + 0.25, y: 3.53 + i * 0.72, w: 0.1, h: 0.1, fill: K.jadeL });
+      T(s, t, { x: CX + 0.47, y: 3.43 + i * 0.72, w: CWd - 0.7, h: 0.7, size: 12.5, color: K.ivory });
+    });
+    tag('c3', 1);
     T(s, [
-      { text: 'TALAFI', options: { fontFace: 'Manrope ExtraBold', bold: false } },
-      { text: '  |  ', options: { fontFace: 'Manrope', bold: false, color: K.mutedD } },
-      { text: 'تلافي', options: { fontFace: 'IBM Plex Sans Arabic', bold: true } },
-    ], { x: bx, y: 3.75, w: bw, h: 0.8, size: 38, f: 'x', color: K.ivory, align: 'left', rtl: true });
-    T(s, 'Predict. Prioritize. Prevent.', { x: bx, y: 4.6, w: bw, h: 0.45, size: 20, num: 's', color: K.jadeL, ltr: true, align: 'left' });
-    T(s, 'نتنبأ بالخلل، ونستبق أثره.', { x: bx, y: 5.1, w: bw, h: 0.55, size: 22, fontAr: true, color: K.ivory, rtl: true, align: 'left' });
+      { text: L('People and peak. ', 'الناس والذروة. '), options: { fontFace: F.s[0], bold: F.s[1] } },
+      { text: L('A one-page card at each station and a buddy on the first shift. At peak the rules add seconds per carton; counting flexes, and the 06:00 report never stops.', 'بطاقة من صفحة واحدة عند كل محطة، ورفيق في الوردية الأولى. وفي الذروة تضيف القواعد ثوانيَ لكل كرتونة، ويتكيّف العدّ، ولا يتوقف تقرير 06:00 أبدًا.') },
+    ], { x: M, y: 5.72, w: CW, h: 0.5, size: 12.5, color: K.ink, valign: 'middle' });
+    T(s, L('Built in: read-only, blind counts, the proposer never approves, a full audit trail, and the core runs with the AI offline.', 'مبني فيه: قراءة فقط، وعدّ أعمى، ولا يعتمد المقترِح اقتراحه، وسجل تدقيق كامل، والنواة تعمل مع توقف الذكاء الاصطناعي.'), { x: M, y: 6.25, w: CW, h: 0.45, size: 12.5, f: 's', color: K.jadeInk, valign: 'middle' });
     untag();
-    folio(s, bg, slideNo, false);
+    provenance(s, bg, L("Baselines (illustrative) and targets: FLOW's brief. The pilot is our proposal, to agree with FLOW.", 'خطوط الأساس (توضيحية) والأهداف: وثيقة فلو. التجربة مقترح منا يُتفق عليه مع فلو.'));
+    folio(s, bg, slideNo);
     notes(s, 's7');
-    motion('fade', [{ id: 'a1', effect: 'wipe', delay: 0.4, stagger: 0.3 }, { id: 'c1', effect: 'fade', stagger: 0.15 }]);
+    motion('fade', [{ id: 'c1', effect: 'fade' }, { id: 'c2', effect: 'fade', stagger: 0.12 }, { id: 'c3', effect: 'fade', stagger: 0.2 }]);
   }
 
   // ============ S8 (forest): end slide, the site's logo as the sign-off ============
@@ -531,7 +542,7 @@ function build(lang, print) {
     T(s, 'talafi-demo.netlify.app/demo', { x: qx + qs + 0.3, y: qy + 0.5, w: 5, h: 0.32, size: 14, num: 's', color: K.jadeL, ltr: true, align: 'left' });
     T(s, L('Synthetic data. No model service there, so plans use the fallback solver.', 'بيانات اصطناعية، ودون خدمة النموذج هناك، فتستخدم الخطط المحلّل الاحتياطي.'), { x: qx + qs + 0.3, y: qy + 0.84, w: 5.6, h: 0.32, size: 11.5, color: K.mutedD });
     folio(s, bg, slideNo, false);
-    s.addNotes(L('End slide. The QR code opens the live demo. Move to the next slide, Q&A / Judging, for questions.', 'شريحة الختام. رمز QR يفتح العرض الحي. انتقل إلى الشريحة التالية (الأسئلة والتحكيم) لتلقي الأسئلة.'));
+    notes(s, 's8');
     motion('fade');
   }
 

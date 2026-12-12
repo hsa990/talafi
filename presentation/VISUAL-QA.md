@@ -1,5 +1,20 @@
 # Visual QA report: v3 pitch decks (12 Dec 2026)
 
+## Merged deck check (12 Dec, later)
+
+The merged deck (v3 + the team's v4) was rendered three times. Each round: the pptx validator passed for EN and AR, and every EN and AR preview was looked at. Fixed along the way:
+- slide 2: the catch column crowded the ERP column; the promise line left "22." alone on a line;
+- slide 3: the subtitle wrapped onto a second line;
+- slide 4 (EN): dates broke between day and month ("16" / "Nov"), now joined with a no-break space;
+- slide 5: the "ERP − WMS" header ran into the status column, and the third status ran into the case column; the first-hour labels overlapped in Arabic (time and owner are now on two lines);
+- slide 6: "−20%" broke into "−20" and "%", and the axis caption sat under the focal number;
+- slide 7: the lever text on the third target wrapped onto the next row; the pilot bullets were too tight.
+- Arabic: runs with mixed Latin text are now set right-to-left run by run, so labels such as "الواجهة." no longer flip to the wrong end.
+
+Still unverified: the decks were not opened in PowerPoint in this session; LibreOffice renders the Arabic. Open both decks in PowerPoint once before the event. There is no Morph any more: every transition is a fade.
+
+The sections below are the earlier v3 report. Their slide numbers and the hostile-judge review refer to the previous v3 (git commit 2688949).
+
 Both decks have 10 slides: 7 for the pitch, an end slide, and the organisers' "Q&A / Judging" and "Up Next: Team (3)" slides (added 12 Dec at the judges' request). The backup slides were removed on request; their evidence lives in the judge Q&A. Each build was checked as follows:
 - the pptx validator, which passed for EN and AR on every build;
 - a LibreOffice render at 1920 px into `previews/`, with contact sheets saved as `contact-sheet-en.png` and `contact-sheet-ar.png`;

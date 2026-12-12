@@ -14,23 +14,27 @@ No TALAFI result comes from real FLOW data. The only FLOW figures are the brief'
 
 ## Primary slides
 
+The deck merges v3 with the team's v4 draft; v4's slips are corrected (see the end of this file).
+
 | Slide | Figure | Kind | Source |
 | --- | --- | --- | --- |
 | 1 | A-1187 at DC 407, Mon 16 Nov: ERP 120, WMS 64, shelf 18 at 07-14-B; an order for 40 ships 22 short | Brief | `PRODUCT.md` (Operating Context); `PRESENTATION_FACTS.md` (FLOW's case) |
-| 2 | 48-hour order-to-dispatch commitment, including peaks | Brief | `PRODUCT.md` |
-| 2 | Five A-1187 events: double posting +48 (4 Nov), unrecorded damage −30 (9 Nov), picking error −16 (12 Nov), 12 returns not booked (14 Nov), posting delay −8 (15 Nov); 46 = 30 + 16, 56 = 48 + 8; found 12 days after the first split; five of six root causes | Brief | `PRODUCT.md`; `presentation/Judge_QA_EN.md` (case rebuilt) |
-| 2 | Warehouse drawing | Original vector art, conceptual | `presentation/build-v3/art.mjs`; labelled "not DC 407" on the slide |
-| 3 | Three mechanisms; never writes to source systems | Product design | `PRODUCT.md`, `docs/architecture.md`, `docs/domain-rules.md` |
-| 4 | Seven possible causes checked (covering FLOW's six categories) | Product | `apps/web/lib/server/services/recon.ts` (checks), `apps/web/lib/domain/hypotheses.ts` |
-| 4 | Risk rank 12 of 86; 18 of 20 units exposed; plan 42 of 50; shelf 17 vs 20; correction −3; 2 of 3 orders protected | Demo | Screenshots of the demo tenant (seeded scenario, 11 Dec), `presentation/assets/v3/s4-*.png`; order lines SO-10020, SO-10021, SO-10022 for SKU-70022 in the demo database |
-| 5 | Short lines: none 4.90, random 4.65, largest gap 4.85, ABC 4.00, rules 3.20, rules+model 3.05 | Synthetic | `artifacts/lab/saved-run-v1.json`; `docs/evaluation.md`; `PRESENTATION_FACTS.md` |
-| 5 | −1.65 [−2.32, −0.98] vs largest gap; −0.80 [−1.28, −0.32] vs ABC; model −0.15 [−0.31, 0.01] | Synthetic | same |
-| 5 | Accuracy: ABC 90.8%, rules 84.9% | Synthetic | same |
-| 5 | Accuracy 96.8% → 99.5%+; oversold lines 149 → under 40 a month; adjustment index 118 → under 50; time to resolve 6.5 → 2 days or less | Brief (baselines illustrative), target | `PRODUCT.md`; `PRESENTATION_FACTS.md` (FLOW's case and targets) |
-| 5 | Short lines −35% (4.90 → 3.20) | Synthetic | derived from the bars above |
-| 6 | 4 to 6 weeks, one zone, read-only exports, shadow mode | Proposal | `PRESENTATION_FACTS.md` (pilot ask) |
-| 6 | Reconciliation and exception screens | Demo | Screenshots, `presentation/assets/v3/ev-*.png` |
-| 7 | No figures | | |
+| 2 | Five splits with event numbers and times: GR 90413 posted twice −48 ERP (event 6); SO 32105 not posted −8 (event 16); 30 damaged into Recovery −30/−30 (event 9); 16 shipped as A-1178 −16/−16 (event 12); 12 returns from Store 198 not booked +12/+12 (event 14); 46 = 30 + 16, 56 = 48 + 8 | Brief | A-1187 log in FLOW's brief, events 1 to 18; `Judge_QA_EN.md` (case rebuilt) |
+| 2 | True stock 30 = shelf 18 + 12 returns; promise 30, 10 short, not 22 | Derived from the brief | Same log; assumes the 12 returns pass inspection (stated on the slide) |
+| 2 | Earliest catch per split | Our analysis | Floor rules on slide 4 |
+| 3 | Found / adjusted by cause, Jun to Nov: posting delay 278/69, picking error 231/158, damage 191/174, receiving 129/89, returns 105/73, double posting 81/69; damage and picking 332 of 632 (53%); interface 359 (35%); damage 91% adjusted, up 36%; picking 68% | Brief | FLOW's brief, Tables A to C; `PRESENTATION_FACTS.md` |
+| 3 | Jun to Nov: discrepancies 150 → 200 (+33%), oversold lines 118 → 149 (+26%), returns not booked +47% | Brief | Same tables |
+| 4 | Five floor rules, owners and their effect on A-1187 | Our proposal | Built from FLOW's six causes and the A-1187 log; owners to agree with the site |
+| 5 | 06:00 runs: 5 Nov 154/106 +48; 10 Nov 136/88 +48; 16 Nov 120/64 +56 | Brief balances, replayed | A-1187 log; statuses use the app's labels (`apps/web/messages/en.json`, `ar.json`) |
+| 5 | First-hour owners and times | Our proposal | To agree with the site and the client |
+| 5 | Exceptions, order-risk, blind-count and approved-correction screens | Demo | `presentation/assets/v3/ev-exceptions-*.png`, `s4-6-after-*.png`, `s4-4-count-*.png`, `s4-5-approved-*.png` |
+| 6 | Short lines: none 4.90, random 4.65, largest gap 4.85, ABC 4.00, rules 3.20, rules+model 3.05 | Synthetic | `artifacts/lab/saved-run-v1.json`; `docs/evaluation.md`; `PRESENTATION_FACTS.md` |
+| 6 | −20% vs ABC (4.00 → 3.20), 95% CI −1.28 to −0.32; −35% vs no counting; model −0.15, not significant | Synthetic | Same |
+| 6 | 25 blind counts cover 42 of 50 open lines in 180 min; largest gap first covers 19 | Demo | `docs/test-report.md`, `docs/evaluation.md` |
+| 7 | Accuracy 96.8% → 99.5%+; oversold lines 149 → under 40 a month; adjustment index 118 → under 50; time to resolve 6.5 → 2 days or less | Brief (baselines illustrative), target | `PRODUCT.md`; `PRESENTATION_FACTS.md` (FLOW's case and targets) |
+| 7 | Damage 91% adjusted | Brief | Table A |
+| 7 | 4 to 6 weeks, one zone, read-only exports, shadow mode; week-6 comparison | Proposal | `PRESENTATION_FACTS.md` (pilot ask) |
+| 8 | Live demo QR and URL | Demo | talafi-demo.netlify.app (synthetic data) |
 | 9, 10 | "Q&A / Judging"; "Up Next: Team (3)" | Organisers' format | The judges' instruction to every team; Team 3 presents after us |
 
 ## Figures used only in the Q&A
@@ -56,7 +60,7 @@ There are no backup slides. These figures are spoken in answers (`Judge_QA_EN.md
 
 ## Things the decks deliberately do not claim
 
-- No real FLOW, DC 407 or IKEA outcome. KPI targets are FLOW's, not TALAFI results.
+- No real FLOW, DC 407 or client outcome. The client stays anonymous, as in the brief. KPI targets are FLOW's, not TALAFI results.
 - No integration with FLOW's WMS or the client's ERP. The demo reads CSV exports, and the source-system acknowledgement is simulated and labelled as such.
 - No full-site scale figure, no deployment price, no penetration test and no certification.
 - Morph transitions are written into the file but have not been checked in PowerPoint. See `VISUAL-QA.md`.
@@ -64,3 +68,14 @@ There are no backup slides. These figures are spoken in answers (`Judge_QA_EN.md
 ## Superseded figure
 
 `PRESENTATION_FACTS.md` still lists the older test counts (61 / 13 / 47). The decks use the newer counts from `docs/readiness-report.md`.
+
+## Corrections made to the team's v4 draft
+
+- Rule 2: the 30 damaged units were never booked. The slide says "booked on 9 Nov, not found on 16 Nov" as the rule's effect, not as what happened.
+- The failed batch is flagged at 00:30 on 16 Nov, not 15 Nov.
+- "Deliverable 1/2/3" labels and "agreed with the client" removed: the first-hour owners are our proposal, to agree with the client.
+- The client is not named; the brief anonymizes it.
+- TALAFI reads the exports and writes to neither system. It does not "run" the floor rules; people do.
+- Two root causes, as the brief asks, with the interface fixed in parallel.
+- The headline saving is −20% against ABC, not −35% against no counting.
+- The true stock of 30 states its assumption on the slide: the 12 returns pass inspection.

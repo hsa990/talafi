@@ -1,5 +1,7 @@
 # TALAFI pitch deck: design system (v3, 2026-12-12)
 
+> **Merged deck (12 Dec, later).** The pitch now merges v3 with the team's v4. What changed: grounds run 1 night, 2 and 3 ivory, 4 sand, 5 night (quiet mark), 6 ivory, 7 sand, 8 to 10 forest. Every transition is a fade (no Morph), and every build is a presenter click; nothing plays by itself. The warehouse drawing and the rails on slides 2 and 3 are gone. Slide 3 uses ochre for floor causes and blue for interface causes, the same record colours as everywhere else. The rest of this file describes the previous v3 where it differs, kept in git commit 2688949.
+
 This governs `TALAFI_Pitch_EN.pptx` and `TALAFI_Pitch_AR.pptx`. It applies DESIGN.md to a 16:9 stage watched from the back of a hall, and it replaces the v2 look (rounded white cards, the same title position on every slide, full-page screenshots placed in the middle).
 
 ## The idea
