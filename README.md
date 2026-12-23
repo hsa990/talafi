@@ -18,6 +18,22 @@ Then, when the shift changes, a **shift agent** reacts. A count might be deferre
 
 `docs/status.md` lists exactly what is done, tested, simulated or not built.
 
+## Controls
+
+| Control | How it works here |
+|---|---|
+| Segregation of duties | The person who proposes a correction cannot approve it. The application checks this, and so does a [database constraint](apps/web/prisma/migrations/20261211120345_domain_constraints/migration.sql) |
+| Audit trail | Audit events are append-only: a database trigger blocks updates and deletes, except when the demo data is reset |
+| Blind counts | Floor staff count without seeing the quantity the system expects |
+| Access | Role-based, with every query scoped to one tenant |
+| Source systems | Nothing is written back to the ERP or WMS. In this prototype the source acknowledgement is simulated |
+
+The threat model and open issues are in [docs/security.md](docs/security.md). This is a prototype, and nothing here claims compliance with a standard.
+
+## Team
+
+Hisham Albaiti and Riyadh Barnawi. Hisham did the implementation.
+
 ## Prerequisites
 
 - macOS or Linux, Node.js 22 or newer (tested on 26), npm.
